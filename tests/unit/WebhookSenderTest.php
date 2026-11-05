@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Libraries\WebhookSender;
 use CodeIgniter\Test\CIUnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 /**
@@ -48,5 +49,35 @@ final class WebhookSenderTest extends CIUnitTestCase
         $sender = new WebhookSender(static fn (): int => throw new RuntimeException('호출되면 안 됨'));
 
         $this->assertSame('invalid url', $sender->send('file:///etc/passwd', []));
+    }
+
+    #[DataProvider('provideRejectsInternalAndCredentialUrls')]
+    public function testRejectsInternalAndCredentialUrls(string $url): void
+    {
+        $this->assertFalse(WebhookSender::isSafeUrl($url));
+        $this->assertSame('invalid url', (new WebhookSender(static fn (): int => 200))->send($url, []));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideRejectsInternalAndCredentialUrls(): iterable
+    {
+        yield 'loopback' => ['http://127.0.0.1/hook'];
+
+        yield 'private' => ['https://10.0.0.5/hook'];
+
+        yield 'metadata' => ['http://169.254.169.254/latest'];
+
+        yield 'ipv6 loopback' => ['http://[::1]/hook'];
+
+        yield 'userinfo' => ['https://user:pw@8.8.8.8/hook'];
+
+        yield 'no host' => ['https:///hook'];
+    }
+
+    public function testAcceptsPublicIpUrl(): void
+    {
+        $this->assertTrue(WebhookSender::isSafeUrl('https://8.8.8.8/hook'));
     }
 }
