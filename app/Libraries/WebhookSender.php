@@ -55,7 +55,7 @@ final class WebhookSender
     }
 
     /**
-     * 외부 공개 주소의 http(s) URL 인지 본다(SSRF 방지). 저장 시와 발송 직전에 모두 쓴다.
+     * 외부 공개 주소의 https URL 인지 본다(SSRF 방지). 저장 시와 발송 직전에 모두 쓴다.
      * 사용자 정보(user:pass@)가 있거나, 호스트가 사설·예약·루프백 IP 이거나 그런 IP 로 풀리면 거부한다.
      * 풀리지 않는 호스트는 어차피 발송이 실패하므로 막지 않는다.
      */
@@ -63,7 +63,7 @@ final class WebhookSender
     {
         $parts = parse_url($url);
 
-        if (! is_array($parts) || ! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+        if (! is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https'
                                || ($parts['host'] ?? '') === '' || isset($parts['user']) || isset($parts['pass'])) {
             return false;
         }

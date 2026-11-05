@@ -48,7 +48,12 @@ class NewsletterController extends BaseController
         $subscriber = (new SubscriberModel())->subscribe($email);
         if ($subscriber !== null) {
             (new NewsletterMailer())->sendConfirmation($subscriber, $this->request->getLocale());
-            model(WebhookDeliveryModel::class)->enqueue('subscriber', $email, ['email' => $email]);
+            model(WebhookDeliveryModel::class)->enqueue(
+                'subscriber',
+                '새 구독 신청',
+                // 구독자 개인정보를 외부로 내보내지 않도록 주소는 가린다
+                ['email' => mb_substr($email, 0, 1) . '***' . mb_substr($email, (int) mb_strpos($email, '@'))],
+            );
         }
 
         return $done;

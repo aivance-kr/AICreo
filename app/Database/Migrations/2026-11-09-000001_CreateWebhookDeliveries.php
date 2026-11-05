@@ -16,7 +16,7 @@ class CreateWebhookDeliveries extends Migration
      * @var array<string, array{0: string, 1: string, 2: string}> key => [값, 라벨, 타입]
      */
     private const SETTINGS = [
-        'webhook_url'           => ['', '웹훅 URL (https://…)', 'text'],
+        'webhook_url'           => ['', '웹훅 URL (https:// 만 가능)', 'text'],
         'webhook_on_inquiry'    => ['1', '새 문의 접수 시 알림', 'boolean'],
         'webhook_on_comment'    => ['1', '댓글 작성 시 알림', 'boolean'],
         'webhook_on_subscriber' => ['1', '뉴스레터 구독 신청 시 알림', 'boolean'],
