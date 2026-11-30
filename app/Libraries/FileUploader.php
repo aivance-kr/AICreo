@@ -2,6 +2,7 @@
 
 namespace App\Libraries;
 
+use App\Exceptions\AimagoException;
 use App\Models\PostFileModel;
 use CodeIgniter\HTTP\Files\UploadedFile;
 
@@ -35,10 +36,15 @@ class FileUploader
     private const MAX_SIZE = 10 * 1024 * 1024; // 10MB
 
     private readonly PostFileModel $fileModel;
+    private readonly ?AimagoImageProcessor $aimago;
 
-    public function __construct()
+    /**
+     * $aimago 를 주지 않으면 설정(aimago.apiKey)이 있을 때만 이미지 첨부를 aimago 로 처리한다.
+     */
+    public function __construct(?AimagoImageProcessor $aimago = null)
     {
         $this->fileModel = new PostFileModel();
+        $this->aimago    = $aimago ?? AimagoImageProcessor::fromConfig();
     }
 
     /**
@@ -151,32 +157,48 @@ class FileUploader
             return ['success' => false, 'error' => "{$file->getName()}: 파일 크기 초과 (최대 10MB)"];
         }
 
-        $isImage    = in_array($ext, self::IMAGE_EXTS, true);
-        $subDir     = $isImage ? 'images' : 'files';
-        $uploadPath = FCPATH . "uploads/board/{$subDir}/" . date('Y/m');
+        $isImage      = in_array($ext, self::IMAGE_EXTS, true);
+        $subDir       = $isImage ? 'images' : 'files';
+        $storedName   = bin2hex(random_bytes(16)) . '.' . $ext;
+        $relativePath = "uploads/board/{$subDir}/" . date('Y/m') . "/{$storedName}";
 
+        $row = static fn (int $size, string $mimeType): array => [
+            'post_id'       => $postId,
+            'original_name' => $file->getName(),
+            'stored_name'   => $storedName,
+            'file_path'     => $relativePath,
+            'file_size'     => $size,
+            'mime_type'     => $mimeType,
+            'is_image'      => $isImage ? 1 : 0,
+        ];
+
+        if ($isImage && $this->aimago !== null && $this->aimago->supports($ext)) {
+            try {
+                $this->aimago->process(
+                    $file,
+                    $relativePath,
+                    'post' . $postId,
+                    fn (int $size, string $mimeType): mixed => $this->fileModel->insert($row($size ?: $file->getSize(), $mimeType)),
+                );
+            } catch (AimagoException $e) {
+                return ['success' => false, 'error' => "{$file->getName()}: " . AimagoImageProcessor::errorMessage($e)];
+            }
+
+            return ['success' => true];
+        }
+
+        $uploadPath = FCPATH . "uploads/board/{$subDir}/" . date('Y/m');
         if (! is_dir($uploadPath)) {
             mkdir($uploadPath, 0755, true);
         }
 
-        $storedName = bin2hex(random_bytes(16)) . '.' . $ext;
         $file->move($uploadPath, $storedName);
-
-        $relativePath = "uploads/board/{$subDir}/" . date('Y/m') . "/{$storedName}";
 
         if ($isImage) {
             Thumbnail::create($relativePath);
         }
 
-        $this->fileModel->insert([
-            'post_id'       => $postId,
-            'original_name' => $file->getName(),
-            'stored_name'   => $storedName,
-            'file_path'     => $relativePath,
-            'file_size'     => $file->getSize(),
-            'mime_type'     => $mime,
-            'is_image'      => $isImage ? 1 : 0,
-        ]);
+        $this->fileModel->insert($row($file->getSize(), $mime));
 
         return ['success' => true];
     }
