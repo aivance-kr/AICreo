@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Database;
 
 use App\Libraries\AimagoClient;
+use App\Libraries\AimagoImageProcessor;
+use App\Libraries\FileUploader;
+use App\Libraries\ImageUploader;
 use App\Libraries\MediaUploader;
 use App\Libraries\Thumbnail;
 use CodeIgniter\HTTP\Files\UploadedFile;
@@ -12,12 +15,12 @@ use Config\Aimago;
 use Tests\Support\DatabaseTestCase;
 
 /**
- * aimago 를 켠 미디어 업로드: 스테이징 → 호출 → DB 저장 → 스테이징 삭제.
+ * aimago 를 켠 업로드(미디어·배너/팝업·게시글 첨부): 스테이징 → 호출 → DB 저장 → 스테이징 삭제.
  * aimago 는 전송 대체로 흉내 낸다 (실제 인스턴스 호출은 Tests\Feature\AimagoLiveTest).
  *
  * @internal
  */
-final class MediaUploaderAimagoTest extends DatabaseTestCase
+final class AimagoUploadTest extends DatabaseTestCase
 {
     private string $staging;
 
@@ -57,7 +60,7 @@ final class MediaUploaderAimagoTest extends DatabaseTestCase
     /**
      * @param array{status: int, retry_after: int|null, body: string}|null $fixed 고정 응답 (null 이면 결과 파일을 만들고 성공)
      */
-    private function uploader(?array $fixed = null): MediaUploader
+    private function processor(?array $fixed = null): AimagoImageProcessor
     {
         $config              = new Aimago();
         $config->apiKey      = str_repeat('k', 32);
@@ -75,7 +78,15 @@ final class MediaUploaderAimagoTest extends DatabaseTestCase
             static function (): void {},
         );
 
-        return new MediaUploader($client);
+        return new AimagoImageProcessor($client);
+    }
+
+    /**
+     * @param array{status: int, retry_after: int|null, body: string}|null $fixed
+     */
+    private function uploader(?array $fixed = null): MediaUploader
+    {
+        return new MediaUploader($this->processor($fixed));
     }
 
     /**
@@ -109,6 +120,9 @@ final class MediaUploaderAimagoTest extends DatabaseTestCase
         $mock->method('getSize')->willReturn(2048);
         $mock->method('getName')->willReturn('photo.' . $ext);
         $mock->method('getClientMimeType')->willReturn('image/' . $ext);
+        $mock->method('getMimeType')->willReturn($ext === 'jpg' ? 'image/jpeg' : 'image/' . $ext);
+        $mock->method('isValid')->willReturn(true);
+        $mock->method('getError')->willReturn(UPLOAD_ERR_OK);
         $mock->method('move')->willReturnCallback(static function (string $dir, string $name) use ($width, $height): bool {
             $image = imagecreatetruecolor($width, $height);
             imagepng($image, $dir . '/' . $name);
@@ -178,5 +192,50 @@ final class MediaUploaderAimagoTest extends DatabaseTestCase
 
         $this->assertTrue($uploader->upload($mock)['success']);
         $this->assertSame([], $this->requests);
+    }
+
+    public function testBannerImageGoesThroughAimago(): void
+    {
+        $result = (new ImageUploader('banners', $this->processor()))->upload($this->file('jpg', 800, 600));
+
+        $this->assertTrue($result['success']);
+        $this->assertMatchesRegularExpression('#^uploads/banners/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$#', $result['path']);
+        $this->assertSame('banners_' . pathinfo($result['path'], PATHINFO_FILENAME), $this->requests[0]['request_id']);
+        $this->assertSame(FCPATH . $result['path'], $this->requests[0]['targets'][0]['dest_path']);
+        $this->assertSame([], glob($this->staging . '/*'));
+    }
+
+    public function testBannerFailureReturnsError(): void
+    {
+        $failed = ['status' => 422, 'retry_after' => null, 'body' => json_encode(['status' => 'error', 'code' => 'DECODE_FAILED', 'message' => '', 'details' => []])];
+
+        $result = (new ImageUploader('popups', $this->processor($failed)))->upload($this->file('png', 800, 600));
+
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('손상된 이미지', $result['error']);
+        $this->assertSame([], glob($this->staging . '/*'));
+    }
+
+    public function testPostImageAttachmentGoesThroughAimago(): void
+    {
+        $upload = (new FileUploader($this->processor()))->savePostFiles(987654, [$this->file('png', 800, 600)]);
+
+        $this->assertSame(['saved' => 1, 'errors' => []], $upload);
+        $row = $this->db->table('post_files')->where('post_id', 987654)->get()->getRowArray();
+        $this->assertSame('post987654_' . pathinfo($row['stored_name'], PATHINFO_FILENAME), $this->requests[0]['request_id']);
+        $this->assertStringStartsWith('uploads/board/images/', $row['file_path']);
+        $this->assertSame(1234, (int) $row['file_size']);
+        $this->assertSame(1, (int) $row['is_image']);
+        $this->assertSame([], glob($this->staging . '/*'));
+    }
+
+    public function testPostAttachmentFailureIsReportedAndNotSaved(): void
+    {
+        $busy   = ['status' => 503, 'retry_after' => 1, 'body' => json_encode(['status' => 'error', 'code' => 'SERVER_BUSY', 'message' => '', 'details' => []])];
+        $upload = (new FileUploader($this->processor($busy)))->savePostFiles(987655, [$this->file('jpg', 800, 600)]);
+
+        $this->assertSame(0, $upload['saved']);
+        $this->assertStringContainsString('photo.jpg', $upload['errors'][0]);
+        $this->assertSame(0, $this->db->table('post_files')->where('post_id', 987655)->countAllResults());
     }
 }

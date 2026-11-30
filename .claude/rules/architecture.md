@@ -65,13 +65,13 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 - 원본 삭제 시 `Thumbnail::remove()` 로 썸네일도 지운다.
 - 기존 파일 일괄 생성: `php spark thumbnails:generate [--force]` (`public/uploads` 전체, 이미 있으면 건너뜀).
 
-### aimago 연동 (선택 — 관리자 미디어 업로드 1곳)
+### aimago 연동 (선택 — 이미지 업로드 전체)
 
-- `.env` 에 `aimago.apiKey` 가 있으면 `MediaUploader` 가 jpg·png·webp 를 aimago(이미지 처리 데몬, AIMago 저장소)로 처리한다. 비어 있으면 위 GD 썸네일 방식 그대로다. gif·svg 와 배너·팝업·게시글 첨부는 계속 GD 방식이다.
-- 흐름: `move` 로 스테이징(`aimago.stagingPath`, 기본 `writable/aimago-staging`)에 옮김 → `AimagoClient::process()`(원본 `original` 긴 변 4000px 이하로만 축소, 원본이 400px 보다 크면 썸네일 `thumb` 를 `thumbs/` 에) → `media` 저장(크기는 aimago 결과) → 스테이징 원본 삭제(실패해도 `finally` 에서 삭제). EXIF 등 메타데이터는 결과에 남지 않는다.
-- `request_id` 는 `media_{stored_name 의 hex}` — 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
-- 재시도(`AimagoClient`, 요청당 최대 1회): 503 은 `Retry-After`(최대 5초) 뒤 같은 요청, 504·연결 오류는 `overwrite: true` 로, 그 밖의 오류는 재시도 없음. 실패하면 DB 에 저장하지 않고 재업로드를 안내한다. 로그는 `[Aimago]` 로 request_id·상태·코드만 남긴다(키·경로 제외).
-- 결과 디렉터리는 aimago 가 `create_dirs: true` 로 만든다(0775, setgid). `public/uploads/media` 는 그룹 `www-data` 쓰기 가능 + setgid 여야 하고, 스테이징은 aimago 가 읽을 수 있어야 한다(`AIMAGO_SRC_ROOTS`). 운영 서버는 aimago runbook 을 따른다.
+- `.env` 에 `aimago.apiKey` 가 있으면 세 업로더(`MediaUploader` 미디어, `ImageUploader` 배너·팝업, `FileUploader` 게시글 이미지 첨부)가 jpg·jpeg·png·webp 를 aimago(이미지 처리 데몬, AIMago 저장소)로 처리한다. 비어 있으면 위 GD 썸네일 방식 그대로다. gif·svg 와 이미지가 아닌 첨부는 계속 기존 방식이다.
+- 공용 흐름은 `AimagoImageProcessor::process()`: `move` 로 스테이징(`aimago.stagingPath`, 기본 `writable/aimago-staging`)에 옮김 → `AimagoClient::process()`(원본 `original` 긴 변 4000px 이하로만 축소, 원본이 400px 보다 크면 썸네일 `thumb` 를 `thumbs/` 에) → 저장 콜백(미디어·첨부는 DB insert, 배너·팝업은 없음 — 컨트롤러가 경로를 저장) → 스테이징 원본 삭제(실패해도 `finally` 에서 삭제). EXIF 등 메타데이터는 결과에 남지 않고, 저장 크기·MIME 은 aimago 결과를 쓴다.
+- `request_id` 는 `{접두어}_{저장 파일명 hex}` — 접두어는 `media`, 폴더 이름(`banners`·`popups`), `post{글 번호}`. 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
+- 재시도(`AimagoClient`, 요청당 최대 1회): 503 은 `Retry-After`(최대 5초) 뒤 같은 요청, 504·연결 오류는 `overwrite: true` 로, 그 밖의 오류는 재시도 없음. 실패하면 저장하지 않고 업로더의 기존 에러 형식으로 재업로드를 안내한다(첨부는 파일별 에러, 글은 저장됨). 로그는 `[Aimago]` 로 request_id·상태·코드만 남긴다(키·경로 제외).
+- 결과 디렉터리는 aimago 가 `create_dirs: true` 로 만든다(0775, setgid). `public/uploads/{media,banners,popups,board/images}` 는 그룹 `www-data` 쓰기 가능 + setgid 여야 하고(aimago `AIMAGO_DEST_ROOTS`), 스테이징은 aimago 가 읽을 수 있어야 한다(`AIMAGO_SRC_ROOTS`). 운영 서버는 aimago runbook 을 따른다.
 - 스테이징 정리: `php spark aimago:clean-staging [--hours 24]` — **연동을 켠 서버는 crontab 에 하루 1회 이상 등록한다** (예: `0 * * * * cd /path/to/app && php spark aimago:clean-staging >> /dev/null 2>&1`).
 - 실제 인스턴스 테스트: `tests/feature/AimagoLiveTest.php` 는 `AIMAGO_TEST_API_KEY`·`AIMAGO_TEST_ROOT`(·`AIMAGO_TEST_SOCKET` 또는 `AIMAGO_TEST_URL`)가 있을 때만 돈다.
 
