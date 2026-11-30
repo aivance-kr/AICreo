@@ -60,16 +60,17 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 
 ### 썸네일
 
-- `App\Libraries\Thumbnail` 이 업로드 시 GD 로 썸네일(긴 변 400px)을 `원본폴더/thumbs/원본파일명` 에 만든다 (jpg·png·webp. gif·svg 제외). 세 업로더가 모두 호출한다.
-- 긴 변이 400px 이하이거나 썸네일이 원본보다 작지 않으면 만들지 않는다. 화면에서는 `thumb_url($path)` (`image_helper.php`)가 썸네일이 있으면 썸네일, 없으면 원본 주소를 돌려준다. 목록·미리보기(게시글 첨부, 관리자 미디어·배너·팝업 목록)에 쓰고, 본문·클릭 시 보기는 원본이다.
+- `App\Libraries\Thumbnail` 이 업로드 시 GD 로 썸네일(긴 변 400px)을 `원본폴더/thumbs/원본파일명` 에 만든다 (jpg·png·webp. gif·svg 제외). 세 업로더와 에디터 본문 업로드(`EditorImageUploader`)가 모두 호출한다.
+- 긴 변이 400px 이하이거나 썸네일이 원본보다 작지 않으면 만들지 않는다. 화면에서는 `thumb_url($path)` (`image_helper.php`)가 썸네일이 있으면 썸네일, 없으면 원본 주소를 돌려준다. 목록·미리보기(게시글 첨부, 관리자 미디어·배너·팝업 목록)에 쓴다.
+- 에디터 본문 이미지(`POST board/image-upload` → `EditorImageUploader`)는 본문에 **썸네일 주소**(작아서 없으면 원본)를 넣는다. 글 보기에서 본문 이미지를 누르면 `public/js/post-image-viewer.js` 가 `thumbs/` 를 뺀 원본을 레이어로 띄운다(링크로 감싼 이미지는 제외, Esc·배경 클릭으로 닫기). 에디터 이미지는 DB 기록이 없어 글 삭제 시 파일이 남는다.
 - 원본 삭제 시 `Thumbnail::remove()` 로 썸네일도 지운다.
 - 기존 파일 일괄 생성: `php spark thumbnails:generate [--force]` (`public/uploads` 전체, 이미 있으면 건너뜀).
 
 ### aimago 연동 (선택 — 이미지 업로드 전체)
 
-- `.env` 에 `aimago.apiKey` 가 있으면 세 업로더(`MediaUploader` 미디어, `ImageUploader` 배너·팝업, `FileUploader` 게시글 이미지 첨부)가 jpg·jpeg·png·webp 를 aimago(이미지 처리 데몬, AIMago 저장소)로 처리한다. 비어 있으면 위 GD 썸네일 방식 그대로다. gif·svg 와 이미지가 아닌 첨부는 계속 기존 방식이다.
+- `.env` 에 `aimago.apiKey` 가 있으면 세 업로더(`MediaUploader` 미디어, `ImageUploader` 배너·팝업, `FileUploader` 게시글 이미지 첨부, `EditorImageUploader` 에디터 본문 이미지)가 jpg·jpeg·png·webp 를 aimago(이미지 처리 데몬, AIMago 저장소)로 처리한다. 비어 있으면 위 GD 썸네일 방식 그대로다. gif·svg 와 이미지가 아닌 첨부는 계속 기존 방식이다.
 - 공용 흐름은 `AimagoImageProcessor::process()`: `move` 로 스테이징(`aimago.stagingPath`, 기본 `writable/aimago-staging`)에 옮김 → `AimagoClient::process()`(원본 `original` 긴 변 4000px 이하로만 축소, 원본이 400px 보다 크면 썸네일 `thumb` 를 `thumbs/` 에) → 저장 콜백(미디어·첨부는 DB insert, 배너·팝업은 없음 — 컨트롤러가 경로를 저장) → 스테이징 원본 삭제(실패해도 `finally` 에서 삭제). EXIF 등 메타데이터는 결과에 남지 않고, 저장 크기·MIME 은 aimago 결과를 쓴다.
-- `request_id` 는 `{접두어}_{저장 파일명 hex}` — 접두어는 `media`, 폴더 이름(`banners`·`popups`), `post{글 번호}`. 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
+- `request_id` 는 `{접두어}_{저장 파일명 hex}` — 접두어는 `media`, 폴더 이름(`banners`·`popups`), `post{글 번호}`, `editor`. 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
 - 재시도(`AimagoClient`, 요청당 최대 1회): 503 은 `Retry-After`(최대 5초) 뒤 같은 요청, 504·연결 오류는 `overwrite: true` 로, 그 밖의 오류는 재시도 없음. 실패하면 저장하지 않고 업로더의 기존 에러 형식으로 재업로드를 안내한다(첨부는 파일별 에러, 글은 저장됨). 로그는 `[Aimago]` 로 request_id·상태·코드만 남긴다(키·경로 제외).
 - 결과 디렉터리는 aimago 가 `create_dirs: true` 로 만든다(0775, setgid). `public/uploads/{media,banners,popups,board/images}` 는 그룹 `www-data` 쓰기 가능 + setgid 여야 하고(aimago `AIMAGO_DEST_ROOTS`), 스테이징은 aimago 가 읽을 수 있어야 한다(`AIMAGO_SRC_ROOTS`). 운영 서버는 aimago runbook 을 따른다.
 - 운영 적용 절차(디렉터리 권한·처리 확인·`.env`·크론·끄기): `docs/aimago-deploy.md`. aimago 허용 루트·systemd 경로는 AIMago 저장소 runbook 이 맡는다.
