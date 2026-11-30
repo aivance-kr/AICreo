@@ -157,6 +157,7 @@ $routes->group('admin', ['filter' => 'auth:admin'], static function ($routes): v
     $routes->get('media', 'Admin\MediaController::index');
     $routes->get('media/list', 'Admin\MediaController::pickerList');
     $routes->post('media/upload', 'Admin\MediaController::upload');
+    $routes->post('media/board/delete', 'Admin\MediaController::deleteBoard');
     $routes->post('media/(:num)/alt', 'Admin\MediaController::updateAlt/$1');
     $routes->post('media/(:num)/delete', 'Admin\MediaController::delete/$1');
 
