@@ -109,7 +109,7 @@ final class Thumbnail
         }
 
         $target = FCPATH . self::pathFor($relativePath);
-        if (! is_dir(dirname($target)) && ! mkdir(dirname($target), 0755, true)) {
+        if (! UploadDir::ensure(dirname($target))) {
             return false;
         }
 
