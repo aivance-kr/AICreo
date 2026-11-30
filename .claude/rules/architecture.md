@@ -72,7 +72,7 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 - `request_id` 는 `{접두어}_{저장 파일명 hex}` — 접두어는 `media`, 폴더 이름(`banners`·`popups`), `post{글 번호}`. 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
 - 재시도(`AimagoClient`, 요청당 최대 1회): 503 은 `Retry-After`(최대 5초) 뒤 같은 요청, 504·연결 오류는 `overwrite: true` 로, 그 밖의 오류는 재시도 없음. 실패하면 저장하지 않고 업로더의 기존 에러 형식으로 재업로드를 안내한다(첨부는 파일별 에러, 글은 저장됨). 로그는 `[Aimago]` 로 request_id·상태·코드만 남긴다(키·경로 제외).
 - 결과 디렉터리는 aimago 가 `create_dirs: true` 로 만든다(0775, setgid). `public/uploads/{media,banners,popups,board/images}` 는 그룹 `www-data` 쓰기 가능 + setgid 여야 하고(aimago `AIMAGO_DEST_ROOTS`), 스테이징은 aimago 가 읽을 수 있어야 한다(`AIMAGO_SRC_ROOTS`). 운영 서버는 aimago runbook 을 따른다.
-- 운영 적용 절차(디렉터리 권한·aimago 허용 루트·systemd drop-in `deploy/aimago/aicreo.conf.example`·`.env`·크론·끄기): `docs/aimago-deploy.md`.
+- 운영 적용 절차(디렉터리 권한·처리 확인·`.env`·크론·끄기): `docs/aimago-deploy.md`. aimago 허용 루트·systemd 경로는 AIMago 저장소 runbook 이 맡는다.
 - PHP 가 만드는 업로드 디렉터리는 `UploadDir::ensure()` 가 umask 와 무관하게 0775 로 맞춘다 — GD 경로가 먼저 만든 월별·`thumbs` 디렉터리에도 aimago 가 써야 하기 때문.
 - 스테이징 정리: `php spark aimago:clean-staging [--hours 24]` — **연동을 켠 서버는 crontab 에 하루 1회 이상 등록한다** (예: `0 * * * * cd /path/to/app && php spark aimago:clean-staging >> /dev/null 2>&1`).
 - 실제 인스턴스 테스트: `tests/feature/AimagoLiveTest.php` 는 `AIMAGO_TEST_API_KEY`·`AIMAGO_TEST_ROOT`(·`AIMAGO_TEST_SOCKET` 또는 `AIMAGO_TEST_URL`)가 있을 때만 돈다.
