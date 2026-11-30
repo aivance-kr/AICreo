@@ -54,9 +54,7 @@ class ImageUploader
         }
 
         $uploadPath = FCPATH . "uploads/{$this->folder}/{$subDir}";
-        if (! is_dir($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
+        UploadDir::ensure($uploadPath);
 
         $file->move($uploadPath, $storedName);
         Thumbnail::create($relativePath);
