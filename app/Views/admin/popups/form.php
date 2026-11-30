@@ -149,6 +149,7 @@
 <script>
 tinymce.init({
     selector: '#popup-content-editor',
+    promotion: false,
     language: 'ko_KR',
     language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@latest/langs6/ko_KR.js',
     height: 300,
