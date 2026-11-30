@@ -188,9 +188,7 @@ class FileUploader
         }
 
         $uploadPath = FCPATH . "uploads/board/{$subDir}/" . date('Y/m');
-        if (! is_dir($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
+        UploadDir::ensure($uploadPath);
 
         $file->move($uploadPath, $storedName);
 
