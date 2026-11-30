@@ -3,6 +3,8 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\BoardImageLibrary;
+use App\Libraries\ImageUsage;
 use App\Libraries\MediaUploader;
 use App\Models\MediaModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -20,12 +22,28 @@ class MediaController extends BaseController
 
     public function index(): string
     {
-        $page   = (int) ($this->request->getGet('page') ?? 1);
+        $page   = max(1, (int) ($this->request->getGet('page') ?? 1));
         $limit  = 24;
         $offset = ($page - 1) * $limit;
-        $total  = $this->mediaModel->countAllResults();
+
+        // 게시판 탭: 글 첨부 이미지 + 에디터 본문 이미지
+        if ($this->request->getGet('source') === 'board') {
+            $result = (new BoardImageLibrary())->paginate($limit, $offset);
+
+            return $this->render('admin/media/index', [
+                'source'      => 'board',
+                'boardImages' => $result['items'],
+                'mediaList'   => [],
+                'totalPages'  => (int) ceil($result['total'] / $limit),
+                'currentPage' => $page,
+            ]);
+        }
+
+        $total = $this->mediaModel->countAllResults();
 
         return $this->render('admin/media/index', [
+            'source'      => 'media',
+            'boardImages' => [],
             'mediaList'   => $this->mediaModel->getList($limit, $offset),
             'totalPages'  => (int) ceil($total / $limit),
             'currentPage' => $page,
@@ -78,8 +96,43 @@ class MediaController extends BaseController
 
     public function delete(int $id): ResponseInterface|string
     {
-        $this->mediaModel->deleteWithFile($id);
+        $media = $this->mediaModel->find($id);
+        if ($media !== null) {
+            $usages = (new ImageUsage())->find((string) $media['file_path']);
+            if ($usages !== []) {
+                return redirect()->to('/admin/media')->with('error', self::inUseMessage($usages));
+            }
+            $this->mediaModel->deleteWithFile($id);
+        }
 
         return redirect()->to('/admin/media')->with('success', '삭제되었습니다.');
+    }
+
+    /**
+     * 게시판 이미지(첨부·본문) 삭제 — DB id 가 없어 경로로 지정한다.
+     */
+    public function deleteBoard(): ResponseInterface
+    {
+        $result   = (new BoardImageLibrary())->delete((string) $this->request->getPost('path'));
+        $redirect = redirect()->to('/admin/media?source=board');
+
+        if ($result['deleted']) {
+            return $redirect->with('success', '삭제되었습니다.');
+        }
+
+        return $redirect->with('error', isset($result['usages'])
+            ? self::inUseMessage($result['usages'])
+            : ($result['error'] ?? '삭제하지 못했습니다.'));
+    }
+
+    /**
+     * @param list<string> $usages
+     */
+    private static function inUseMessage(array $usages): string
+    {
+        $shown = array_slice($usages, 0, 5);
+        $more  = count($usages) > 5 ? ' 외 ' . (count($usages) - 5) . '곳' : '';
+
+        return '사용 중인 이미지라 삭제할 수 없습니다: ' . implode(', ', $shown) . $more;
     }
 }

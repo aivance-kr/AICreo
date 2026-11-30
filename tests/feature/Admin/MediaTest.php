@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Models\BoardModel;
 use App\Models\MediaModel;
+use App\Models\PostModel;
 use Tests\Support\AdminTestCase;
 
 /**
@@ -12,6 +14,8 @@ use Tests\Support\AdminTestCase;
  */
 final class MediaTest extends AdminTestCase
 {
+    private const BOARD_DIR = 'uploads/board/images/zz-media-test';
+
     private function makeMedia(): int
     {
         return (int) (new MediaModel())->insert([
@@ -73,5 +77,83 @@ final class MediaTest extends AdminTestCase
 
         $result->assertRedirectTo('/admin/media');
         $this->assertNull((new MediaModel())->find($id));
+    }
+
+    public function testDeleteIsBlockedWhenMediaIsUsed(): void
+    {
+        $id = $this->makeMedia();
+        $this->db->table('banners')->insert(['image_path' => 'uploads/media/abc123.jpg']);
+
+        $result = $this->withSession($this->adminSession)->post("admin/media/{$id}/delete");
+
+        $result->assertRedirectTo('/admin/media');
+        $result->assertSessionHas('error');
+        $this->assertNotNull((new MediaModel())->find($id));
+    }
+
+    private function makeBoardImage(string $name): string
+    {
+        $dir = FCPATH . self::BOARD_DIR;
+        if (! is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        file_put_contents($dir . '/' . $name, 'img');
+
+        return self::BOARD_DIR . '/' . $name;
+    }
+
+    protected function tearDown(): void
+    {
+        $dir = FCPATH . self::BOARD_DIR;
+        if (is_dir($dir)) {
+            array_map('unlink', glob($dir . '/*') ?: []);
+            rmdir($dir);
+        }
+        parent::tearDown();
+    }
+
+    public function testBoardTabListsBoardImages(): void
+    {
+        $this->makeBoardImage('zz-board-listed.jpg');
+
+        $result = $this->withSession($this->adminSession)->get('admin/media?source=board');
+
+        $result->assertStatus(200);
+        $result->assertSee('zz-board-listed.jpg');
+    }
+
+    public function testBoardImageDeleteRemovesUnusedFile(): void
+    {
+        $path = $this->makeBoardImage('zz-board-unused.jpg');
+
+        $result = $this->withSession($this->adminSession)->post('admin/media/board/delete', ['path' => $path]);
+
+        $result->assertRedirectTo('/admin/media?source=board');
+        $result->assertSessionHas('success');
+        $this->assertFileDoesNotExist(FCPATH . $path);
+    }
+
+    public function testBoardImageDeleteIsBlockedWhenUsedInPost(): void
+    {
+        $path    = $this->makeBoardImage('zz-board-used.jpg');
+        $boardId = (int) (new BoardModel())->getBySlug('notice')['id'];
+        (new PostModel())->insert([
+            'board_id' => $boardId, 'title' => '제목', 'content' => '<img src="/' . $path . '">', 'author_name' => '작성자',
+        ]);
+
+        $result = $this->withSession($this->adminSession)->post('admin/media/board/delete', ['path' => $path]);
+
+        $result->assertSessionHas('error');
+        $this->assertFileExists(FCPATH . $path);
+    }
+
+    public function testBoardImageDeleteRejectsPathOutsideBoardImages(): void
+    {
+        $result = $this->withSession($this->adminSession)->post('admin/media/board/delete', [
+            'path' => 'uploads/board/images/../../../index.php',
+        ]);
+
+        $result->assertSessionHas('error');
+        $this->assertFileExists(FCPATH . 'index.php');
     }
 }
