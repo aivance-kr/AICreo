@@ -83,11 +83,13 @@ if [ -z "$TOKEN" ]; then
   echo "토큰을 읽지 못했습니다 — /home/aicreo/AIMago/aimago.env 확인"
 else
   grep -q '^aimago\.apiKey' "$APP/.env" || printf '\naimago.apiKey = %s\naimago.stagingPath = %s\n' "$TOKEN" "$APP/writable/aimago-staging" >> "$APP/.env"
-  grep -cE '^aimago\.apiKey *= *[^ ]' "$APP/.env"
+  sed -i '/^aimago\.socketPath *= *$/d' "$APP/.env"
+  grep -E '^aimago\.' "$APP/.env" | sed -E 's/^(aimago\.apiKey *= *).+/\1(설정됨)/'
 fi
 ```
 
-- 기대값: `1` (값이 채워진 `aimago.apiKey` 한 줄). 소켓은 기본값(`/run/aimago/aimago.sock`)을 쓴다.
+- 기대값: `aimago.apiKey = (설정됨)` 줄이 있고, `aimago.socketPath` 줄은 **없다**(기본값 `/run/aimago/aimago.sock` 사용).
+- ⚠️ `aimago.socketPath=` 처럼 **빈 값 줄이 있으면 소켓 대신 TCP `http://localhost`(=Apache 80번)로 요청**해 aimago 에 닿지 않는다. 위 `sed` 가 그 줄을 지운다. 빈 `aimago.stagingPath=` 는 기본값을 쓰므로 그대로 둬도 된다.
 - `aimago.stagingPath` 가 비어 있으면 앱 기본값(`writable/aimago-staging`)을 쓴다.
 - 1장에서 TCP 로 바꿨다면 같은 방식으로 `aimago.socketPath = ''` 와 `aimago.baseURL = http://127.0.0.1:8090` 두 줄을 더한다.
 
@@ -148,6 +150,7 @@ grep -c '^aimago\.' "$APP/.env"
 | 증상 | 확인 |
 |------|------|
 | 업로드 시 "이미지를 처리하지 못했습니다" | `grep '\[Aimago\]' writable/logs/log-*.log` 의 `status`·`code`. `status=0 code=CONNECTION_FAILED` 면 aimago 미기동 또는 소켓 권한(AIMago runbook 7장) |
+| 업로드했는데 aimago 접근 로그에 요청이 안 찍힘 | 앱 `.env` 에 빈 `aimago.socketPath=` 줄 — 소켓 대신 Apache 로 간다. 4장 `sed` 로 지운다 |
 | `401 UNAUTHORIZED` | 앱 `.env` 의 `aimago.apiKey` 가 `/home/aicreo/AIMago/aimago.env` 의 `AIMAGO_TOKEN` 과 다르거나 비어 있음 |
 | `403 PATH_NOT_ALLOWED` | 요청 경로가 `aimago.env` 의 `AIMAGO_SRC_ROOTS`·`AIMAGO_DEST_ROOTS` 밖 — 링크 경로(`/home/aicreo/jblove/...`)를 넘기지 않았는지 |
 | `404 SOURCE_NOT_FOUND` | 유닛이 그 경로를 바인드하지 않음 — `systemctl cat aimago` 의 `BindReadOnlyPaths` 에 스테이징 실제 경로가 있는지, 유닛 변경 후 `daemon-reload`·`restart` 했는지 |
