@@ -25,7 +25,7 @@ AIMago runbook 1~4장을 그대로 실행한다. AICreo 경로는 거기서 이�
 
 - 2장이 스테이징·결과 디렉터리를 만들고, 3.5장이 `aimago.env` 의 `AIMAGO_SRC_ROOTS`·`AIMAGO_DEST_ROOTS` 를 AICreo 실제 경로로 채운다.
 - 유닛(`systemd/aimago.service`)이 같은 실제 경로를 `BindPaths`·`BindReadOnlyPaths` 로 연다. 별도 systemd drop-in 은 필요 없다.
-- 1장의 웹 PHP 확인은 PHP-FPM 이므로 `apache2ctl -M` 대신 `php-fpm8.5 -i | grep -i 'curl\|SAPI'` 로도 할 수 있다. 미지원이면 TCP 로 바꾸고 이 문서 4장의 TCP 줄을 쓴다.
+- 1장의 웹 PHP 확인: 운영 웹 PHP 는 mod_php 가 아니라 PHP-FPM 8.5(`proxy_fcgi`)라 `apache2ctl -M` 에 php 모듈이 나오지 않는다. 대신 `php-fpm8.5 -m | grep -x curl` 로 curl 확장을 확인한다. CLI(`/usr/bin/php` = 8.5)와 같은 빌드라 CLI 의 `CURLOPT_UNIX_SOCKET_PATH` 확인 결과가 그대로 적용된다. 미지원이면 TCP 로 바꾸고 이 문서 4장의 TCP 줄을 쓴다.
 
 ## 2. AICreo 디렉터리 권한
 
@@ -68,7 +68,7 @@ ls -l "$DST"
 rm -f "$SRC" "$DST"
 ```
 
-- 기대값: `"status":"success"` 와 `"width":400,"height":300`, 결과 파일 `-rw-rw-r-- aicreo www-data`.
+- 기대값: `"status":"success"` 와 `results` 의 `"width":400,"height":300`, 결과 파일 소유 `aicreo www-data`, 모드 `-rw-rw-r--` (디렉터리에 기본 ACL 이 있으면 끝에 `+`).
 - `401 UNAUTHORIZED` 면 `TOKEN` 이 비었다 — `grep -c '^AIMAGO_TOKEN=.' /home/aicreo/AIMago/aimago.env` 가 `1` 인지 본다.
 - `403 PATH_NOT_ALLOWED` 면 `APP` 이 링크 경로이거나 `aimago.env` 루트에 없는 경로다. `404 SOURCE_NOT_FOUND`·`500` 은 8장 표를 본다.
 
@@ -114,13 +114,15 @@ sudo -u www-data "$PHP" spark aimago:clean-staging
 
 ```bash
 APP=$(pwd -P)
-journalctl -u aimago --since '10 min ago' --no-pager | grep '"request_id":"media_' | tail -3
+journalctl -u aimago --since '10 min ago' --no-pager -o cat | grep '"route":"/v1/process"' | tail -3
 ls -l "$APP/public/uploads/media/$(date +%Y/%m)" "$APP/public/uploads/media/$(date +%Y/%m)/thumbs" | tail -6
 ls -A "$APP/writable/aimago-staging"
 grep -h '\[Aimago\]' "$APP"/writable/logs/log-*.log 2>/dev/null | tail -3
 ```
 
-기대값: aimago 로그에 `"status":200` 인 `media_<hex>` 요청, 월별 폴더와 `thumbs/` 에 같은 이름의 파일, 스테이징 비어 있음, 앱 로그에 `[Aimago]` 실패 없음. 배너·팝업(`banners_`·`popups_`)과 게시글 이미지 첨부(`post<번호>_`)도 같은 방식으로 확인한다.
+기대값: aimago 접근 로그에 업로드 시각의 `"status":200` 요청, 월별 폴더와 `thumbs/` 에 같은 이름의 파일, 스테이징 비어 있음, 앱 로그에 `[Aimago]` 실패 없음. 배너·팝업·게시글 이미지 첨부도 같은 방식으로 확인한다.
+
+- aimago 접근 로그의 `request_id` 는 aimago 가 만든 `req_…` 값이다. 앱이 보내는 `request_id`(`media_<파일명>`·`banners_…`·`popups_…`·`post<번호>_…`)는 로그에 남지 않고 응답 본문과 앱의 `[Aimago]` 실패 로그에만 나온다. 그래서 시각과 `route` 로 맞춰 본다.
 
 운영 1주 관찰(AIMago #20 완료 기준, 에러율 0.1% 미만)은 aimago 접근 로그의 `status` 로 센다:
 
