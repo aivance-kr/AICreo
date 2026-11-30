@@ -206,11 +206,7 @@ class FileUploader
      */
     public function deleteFile(array $fileRecord): void
     {
-        $fullPath = FCPATH . $fileRecord['file_path'];
-        if (file_exists($fullPath)) {
-            unlink($fullPath);
-        }
-        Thumbnail::remove($fileRecord['file_path']);
+        UploadFile::remove((string) $fileRecord['file_path']);
         $this->fileModel->delete($fileRecord['id']);
     }
 }

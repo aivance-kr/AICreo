@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Libraries\Thumbnail;
+use App\Libraries\UploadFile;
 use CodeIgniter\Model;
 
 class MediaModel extends Model
@@ -31,11 +31,10 @@ class MediaModel extends Model
             return false;
         }
 
-        $fullPath = FCPATH . $media['file_path'];
-        if (file_exists($fullPath)) {
-            unlink($fullPath);
+        // 파일을 못 지우면 행을 남긴다 — 지운 것처럼 보이면서 디스크에 고아 파일이 쌓이지 않게
+        if (! UploadFile::remove($media['file_path'])) {
+            return false;
         }
-        Thumbnail::remove($media['file_path']);
 
         return (bool) $this->delete($id);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Libraries\UploadFile;
 use CodeIgniter\Model;
 
 class PostFileModel extends Model
@@ -41,10 +42,7 @@ class PostFileModel extends Model
         $files = $this->getByPost($postId);
 
         foreach ($files as $file) {
-            $fullPath = FCPATH . $file['file_path'];
-            if (file_exists($fullPath)) {
-                unlink($fullPath);
-            }
+            UploadFile::remove((string) $file['file_path']);
         }
         $this->where('post_id', $postId)->delete();
     }

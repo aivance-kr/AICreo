@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Libraries\Thumbnail;
+use App\Libraries\UploadFile;
 use CodeIgniter\Model;
 
 class BannerModel extends Model
@@ -71,11 +71,7 @@ class BannerModel extends Model
             return false;
         }
 
-        $fullPath = FCPATH . $banner['image_path'];
-        if (file_exists($fullPath)) {
-            unlink($fullPath);
-        }
-        Thumbnail::remove($banner['image_path']);
+        UploadFile::remove((string) $banner['image_path']);
 
         return (bool) $this->delete($id);
     }

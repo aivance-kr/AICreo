@@ -78,7 +78,9 @@ class MediaController extends BaseController
 
     public function delete(int $id): ResponseInterface|string
     {
-        $this->mediaModel->deleteWithFile($id);
+        if (! $this->mediaModel->deleteWithFile($id)) {
+            return redirect()->to('/admin/media')->with('error', '파일을 삭제하지 못했습니다. 서버의 업로드 폴더 권한을 확인해 주세요.');
+        }
 
         return redirect()->to('/admin/media')->with('success', '삭제되었습니다.');
     }
