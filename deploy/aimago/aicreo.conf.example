@@ -1,0 +1,9 @@
+# aimago systemd 유닛 drop-in — AICreo 업로드·스테이징 경로를 aimago 에 연다.
+# aimago 유닛은 ProtectHome=true 라 /home 아래 앱 경로가 보이지 않는다.
+# docs/aimago-deploy.md 4장이 @APP@ 를 앱 경로로 바꿔 aicreo.conf(gitignore)를 만들고
+# /etc/systemd/system/aimago.service.d/ 에 심볼릭 링크로 건다.
+[Service]
+ProtectHome=tmpfs
+BindReadOnlyPaths=@APP@/writable/aimago-staging
+BindPaths=@APP@/public/uploads/media @APP@/public/uploads/banners @APP@/public/uploads/popups @APP@/public/uploads/board/images
+ReadWritePaths=@APP@/public/uploads/media @APP@/public/uploads/banners @APP@/public/uploads/popups @APP@/public/uploads/board/images
