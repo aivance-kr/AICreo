@@ -58,6 +58,11 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 | `ImageUploader` | Banner / popup images — images only, max 2 MB |
 | `MediaUploader` | Admin media library — drag and drop, stores paths in the `media` table |
 
+### 미디어 라이브러리 — 게시판 이미지 탭·사용 중 삭제 방지
+
+- `/admin/media?source=board` 탭은 `App\Libraries\BoardImageLibrary` 가 `public/uploads/board/images/` 를 직접 훑어(`thumbs/` 제외, 최신순) 글 첨부 이미지(`post_files` 에서 원래 이름·글 번호)와 에디터 본문 이미지(DB 기록 없음)를 함께 보인다. 삭제는 DB id 가 없어 `POST admin/media/board/delete`(`path`)로 하고, 경로는 그 폴더 안 실제 이미지 파일만 허용한다(`normalize()`).
+- 미디어·게시판 이미지 모두 삭제 전 `App\Libraries\ImageUsage::find()` 로 사용처를 찾고, 있으면 삭제하지 않고 사용처를 에러 메시지로 보인다. 대상: 글 본문·서명, 글 첨부(글이 남아 있을 때), 페이지 본문·OG 이미지, 배너, 팝업(이미지·본문), 사이트 설정 값, 서명, 광고 코드. 휴지통 글·페이지도 사용 중으로 본다. 본문은 `uploads/...` 상대 경로(및 썸네일 경로) 문자열 포함 여부로 판단하므로 주소 형태와 무관하다. 이미지 경로를 저장하는 새 테이블·컬럼을 만들면 `ImageUsage` 에도 추가한다.
+
 ### 썸네일
 
 - `App\Libraries\Thumbnail` 이 업로드 시 GD 로 썸네일(긴 변 400px)을 `원본폴더/thumbs/원본파일명` 에 만든다 (jpg·png·webp. gif·svg 제외). 세 업로더가 모두 호출한다.
@@ -72,7 +77,7 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 - `request_id` 는 `{접두어}_{저장 파일명 hex}` — 접두어는 `media`, 폴더 이름(`banners`·`popups`), `post{글 번호}`. 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
 - 재시도(`AimagoClient`, 요청당 최대 1회): 503 은 `Retry-After`(최대 5초) 뒤 같은 요청, 504·연결 오류는 `overwrite: true` 로, 그 밖의 오류는 재시도 없음. 실패하면 저장하지 않고 업로더의 기존 에러 형식으로 재업로드를 안내한다(첨부는 파일별 에러, 글은 저장됨). 로그는 `[Aimago]` 로 request_id·상태·코드만 남긴다(키·경로 제외).
 - 결과 디렉터리는 aimago 가 `create_dirs: true` 로 만든다(0775, setgid). `public/uploads/{media,banners,popups,board/images}` 는 그룹 `www-data` 쓰기 가능 + setgid 여야 하고(aimago `AIMAGO_DEST_ROOTS`), 스테이징은 aimago 가 읽을 수 있어야 한다(`AIMAGO_SRC_ROOTS`). 운영 서버는 aimago runbook 을 따른다.
-- 운영 적용 절차(디렉터리 권한·aimago 허용 루트·systemd drop-in `deploy/aimago/aicreo.conf.example`·`.env`·크론·끄기): `docs/aimago-deploy.md`.
+- 운영 적용 절차(디렉터리 권한·처리 확인·`.env`·크론·끄기): `docs/aimago-deploy.md`. aimago 허용 루트·systemd 경로는 AIMago 저장소 runbook 이 맡는다.
 - PHP 가 만드는 업로드 디렉터리는 `UploadDir::ensure()` 가 umask 와 무관하게 0775 로 맞춘다 — GD 경로가 먼저 만든 월별·`thumbs` 디렉터리에도 aimago 가 써야 하기 때문.
 - 스테이징 정리: `php spark aimago:clean-staging [--hours 24]` — **연동을 켠 서버는 crontab 에 하루 1회 이상 등록한다** (예: `0 * * * * cd /path/to/app && php spark aimago:clean-staging >> /dev/null 2>&1`).
 - 실제 인스턴스 테스트: `tests/feature/AimagoLiveTest.php` 는 `AIMAGO_TEST_API_KEY`·`AIMAGO_TEST_ROOT`(·`AIMAGO_TEST_SOCKET` 또는 `AIMAGO_TEST_URL`)가 있을 때만 돈다.
