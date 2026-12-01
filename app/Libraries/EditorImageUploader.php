@@ -10,8 +10,8 @@ use CodeIgniter\HTTP\Files\UploadedFile;
 /**
  * 글쓰기 에디터(TinyMCE) 본문 이미지 업로드.
  *
- * 원본을 `uploads/board/images/Y/m/` 에 두고 썸네일(긴 변 400px)을 `thumbs/` 에 만든 뒤,
- * 본문에 넣을 주소로 썸네일(작아서 없으면 원본)을 돌려준다. 원본은 글 보기에서 이미지를 누르면 레이어로 보인다.
+ * 원본을 `uploads/board/images/Y/m/` 에 두고 본문 표시용 사본(가로 700px)을 `display/`, 목록용 썸네일(긴 변 400px)을 `thumbs/` 에 만든다.
+ * 본문에 넣을 주소로 표시용 사본(가로가 700px 이하라 없으면 원본)을 돌려준다. 원본은 글 보기에서 이미지를 누르면 레이어로 보인다.
  * aimago 설정이 있으면 jpg·png·webp 를 aimago 로 처리하고(EXIF 제거·4000px 축소), 없으면 GD 썸네일 방식이다.
  */
 final class EditorImageUploader
@@ -41,7 +41,7 @@ final class EditorImageUploader
 
     /**
      * @return array{success: false, error: string}|array{success: true, path: string}
-     *                                                                                 path 는 본문에 넣을 상대 경로(썸네일이 있으면 썸네일)
+     *                                                                                 path 는 본문에 넣을 상대 경로(표시용 사본이 있으면 사본)
      */
     public function upload(UploadedFile $file): array
     {
@@ -59,16 +59,17 @@ final class EditorImageUploader
 
         if ($this->aimago !== null && $this->aimago->supports($ext)) {
             try {
-                $this->aimago->process($file, $relativePath, 'editor', static fn (): null => null);
+                $this->aimago->process($file, $relativePath, 'editor', static fn (): null => null, true);
             } catch (AimagoException $e) {
                 return ['success' => false, 'error' => AimagoImageProcessor::errorMessage($e)];
             }
         } else {
             UploadDir::ensure(FCPATH . dirname($relativePath));
             $file->move(FCPATH . dirname($relativePath), $storedName);
+            Thumbnail::createDisplay($relativePath);
             Thumbnail::create($relativePath);
         }
 
-        return ['success' => true, 'path' => Thumbnail::resolve($relativePath)];
+        return ['success' => true, 'path' => Thumbnail::resolveDisplay($relativePath)];
     }
 }

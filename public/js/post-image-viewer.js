@@ -1,6 +1,6 @@
 /*
  * 게시글 본문 이미지 원본 보기 레이어.
- * 에디터로 올린 본문 이미지는 썸네일(uploads/.../thumbs/파일)이 들어가 있다. 누르면 thumbs/ 를 뺀 원본을 레이어로 띄운다.
+ * 에디터로 올린 본문 이미지는 가로 700px 사본(uploads/.../display/파일)이 들어가 있다. 누르면 display/(옛 thumbs/)를 뺀 원본을 레이어로 띄운다.
  * 링크로 감싼 이미지는 링크 동작을 그대로 둔다. Esc·배경·닫기 버튼으로 닫는다.
  */
 (function () {
@@ -15,12 +15,12 @@
         return;
     }
 
-    // /uploads/.../thumbs/파일 → /uploads/.../파일 (썸네일이 아니면 그대로)
+    // /uploads/.../display/파일·/uploads/.../thumbs/파일 → /uploads/.../파일 (사본이 아니면 그대로)
     var originalOf = function (src) {
         try {
             var url = new URL(src, window.location.href);
-            if (url.origin === window.location.origin && /^\/uploads\/.+\/thumbs\/[^/]+$/.test(url.pathname)) {
-                url.pathname = url.pathname.replace(/\/thumbs\/([^/]+)$/, '/$1');
+            if (url.origin === window.location.origin && /^\/uploads\/.+\/(?:display|thumbs)\/[^/]+$/.test(url.pathname)) {
+                url.pathname = url.pathname.replace(/\/(?:display|thumbs)\/([^/]+)$/, '/$1');
             }
             return url.href;
         } catch (e) {

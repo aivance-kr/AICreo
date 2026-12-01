@@ -41,7 +41,7 @@ final class EditorImageUploaderTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         foreach ($this->created as $path) {
-            foreach ([FCPATH . $path, FCPATH . Thumbnail::pathFor($path)] as $file) {
+            foreach ([FCPATH . $path, FCPATH . Thumbnail::pathFor($path), FCPATH . Thumbnail::displayPathFor($path)] as $file) {
                 if (is_file($file)) {
                     unlink($file);
                 }
@@ -66,9 +66,11 @@ final class EditorImageUploaderTest extends CIUnitTestCase
         $mock->method('move')->willReturnCallback(function (string $dir, string $name) use ($width, $height): bool {
             $image = imagecreatetruecolor($width, $height);
 
-            // 썸네일이 원본보다 작아야 남으므로 무늬를 넣는다
-            for ($x = 0; $x < $width; $x += 7) {
-                imageline($image, $x, 0, $width - $x, $height, (int) imagecolorallocate($image, $x % 256, 80, 160));
+            // 줄인 사본이 원본보다 작아야 남으므로 압축이 안 되는 노이즈를 채운다
+            for ($y = 0; $y < $height; $y++) {
+                for ($x = 0; $x < $width; $x++) {
+                    imagesetpixel($image, $x, $y, mt_rand(0, 0xFFFFFF));
+                }
             }
             imagepng($image, rtrim($dir, '/') . '/' . $name);
             $this->created[] = 'uploads/board/images/' . date('Y/m') . '/' . $name;
@@ -125,15 +127,24 @@ final class EditorImageUploaderTest extends CIUnitTestCase
         return $uploader;
     }
 
-    public function testLargeImageReturnsThumbnailPath(): void
+    public function testWideImageReturnsDisplayCopyPath(): void
     {
         $result = $this->gdUploader()->upload($this->file('png', 'image/png', 1200, 800));
 
         $this->assertTrue($result['success']);
-        $this->assertTrue(Thumbnail::isThumbPath($result['path']));
-        $this->assertFileExists(FCPATH . $result['path']);
+        $this->assertSame(Thumbnail::displayPathFor($this->created[0]), $result['path']);
+        $this->assertSame(Thumbnail::DISPLAY_WIDTH, getimagesize(FCPATH . $result['path'])[0]);
         $this->assertFileExists(FCPATH . $this->created[0], '원본도 남아 있어야 한다');
-        $this->assertSame(Thumbnail::pathFor($this->created[0]), $result['path']);
+        $this->assertFileExists(FCPATH . Thumbnail::pathFor($this->created[0]), '목록용 썸네일도 만든다');
+    }
+
+    public function testImageUpTo700WideKeepsOriginalInBody(): void
+    {
+        $result = $this->gdUploader()->upload($this->file('png', 'image/png', 600, 500));
+
+        $this->assertTrue($result['success']);
+        $this->assertSame($this->created[0], $result['path']);
+        $this->assertFileExists(FCPATH . Thumbnail::pathFor($this->created[0]), '긴 변이 400px 를 넘으면 목록용 썸네일은 만든다');
     }
 
     public function testSmallImageReturnsOriginalPath(): void
@@ -176,19 +187,20 @@ final class EditorImageUploaderTest extends CIUnitTestCase
         $this->assertSame([], $this->created);
     }
 
-    public function testAimagoReturnsThumbnailPathAndUsesEditorPrefix(): void
+    public function testAimagoReturnsDisplayCopyPathAndUsesEditorPrefix(): void
     {
         $result = (new EditorImageUploader($this->aimagoProcessor()))->upload($this->file('png', 'image/png', 1200, 800));
 
         $this->assertTrue($result['success']);
         $this->assertCount(1, $this->requests);
         $this->assertStringStartsWith('editor_', $this->requests[0]['request_id']);
-        $this->assertSame(['original', 'thumb'], array_column($this->requests[0]['targets'], 'key'));
+        $this->assertSame(['original', 'display', 'thumb'], array_column($this->requests[0]['targets'], 'key'));
+        $this->assertSame(Thumbnail::DISPLAY_WIDTH, $this->requests[0]['targets'][1]['width']);
 
         // 스테이징 이름이 아닌 실제 저장 경로로 원본·썸네일 정리 목록을 맞춘다
         $original      = 'uploads/board/images/' . date('Y/m') . '/' . basename($this->requests[0]['src_path']);
         $this->created = [$original];
-        $this->assertSame(Thumbnail::pathFor($original), $result['path']);
+        $this->assertSame(Thumbnail::displayPathFor($original), $result['path']);
         $this->assertFileDoesNotExist($this->requests[0]['src_path'], '스테이징 원본은 지워져야 한다');
     }
 }
