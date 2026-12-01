@@ -59,9 +59,12 @@ final class Thumbnail
         return is_file(FCPATH . $display) ? $display : $relativePath;
     }
 
+    /**
+     * 원본에서 만든 사본(목록용 `thumbs/`, 본문 표시용 `display/`)인지 — 목록·일괄 생성·삭제 대상에서 뺄 때 쓴다.
+     */
     public static function isThumbPath(string $relativePath): bool
     {
-        return basename(dirname($relativePath)) === self::DIR;
+        return in_array(basename(dirname($relativePath)), [self::DIR, self::DISPLAY_DIR], true);
     }
 
     /**

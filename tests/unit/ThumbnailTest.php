@@ -136,4 +136,11 @@ final class ThumbnailTest extends CIUnitTestCase
 
         $this->assertSame('/' . self::DIR . '/thumbs/d.jpg', content_thumb_url('/' . Thumbnail::displayPathFor($rel)));
     }
+
+    public function testDisplayCopyCountsAsDerivedPath(): void
+    {
+        $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/display/a.png'));
+        $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/thumbs/a.png'));
+        $this->assertFalse(Thumbnail::isThumbPath('uploads/board/images/2026/12/a.png'));
+    }
 }

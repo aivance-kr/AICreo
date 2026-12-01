@@ -67,7 +67,7 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 
 - `App\Libraries\Thumbnail` 이 업로드 시 GD 로 썸네일(긴 변 400px)을 `원본폴더/thumbs/원본파일명` 에 만든다 (jpg·png·webp. gif·svg 제외). 세 업로더와 에디터 본문 업로드(`EditorImageUploader`)가 모두 호출한다.
 - 긴 변이 400px 이하이거나 썸네일이 원본보다 작지 않으면 만들지 않는다. 화면에서는 `thumb_url($path)` (`image_helper.php`)가 썸네일이 있으면 썸네일, 없으면 원본 주소를 돌려준다. 목록·미리보기(게시글 첨부, 관리자 미디어·배너·팝업 목록)에 쓴다.
-- 에디터 본문 이미지(`POST board/image-upload` → `EditorImageUploader`)는 목록용 썸네일과 별개로 **본문 표시용 사본(가로 700px, `Thumbnail::DISPLAY_WIDTH`)** 을 `원본폴더/display/원본파일명` 에 만들고, 본문에는 그 주소(가로 700px 이하라 없으면 원본)를 넣는다. 목록 썸네일 추출(`content_thumb_url`)은 `display/` 주소를 같은 원본의 `thumbs/` 로 바꾼다. 글 보기에서 본문 이미지를 누르면 `public/js/post-image-viewer.js` 가 `display/`(또는 `thumbs/`)를 뺀 원본을 레이어로 띄운다(링크로 감싼 이미지는 제외, Esc·배경 클릭으로 닫기). 에디터 이미지는 DB 기록이 없어 글 삭제 시 파일이 남는다. `thumbnails:generate` 는 `display/` 를 만들지 않는다.
+- 에디터 본문 이미지(`POST board/image-upload` → `EditorImageUploader`)는 목록용 썸네일과 별개로 **본문 표시용 사본(가로 700px, `Thumbnail::DISPLAY_WIDTH`)** 을 `원본폴더/display/원본파일명` 에 만들고, 본문에는 그 주소(가로 700px 이하라 없으면 원본)를 넣는다. 목록 썸네일 추출(`content_thumb_url`)은 `display/` 주소를 같은 원본의 `thumbs/` 로 바꾼다. 글 보기에서 본문 이미지를 누르면 `public/js/post-image-viewer.js` 가 `display/`(또는 `thumbs/`)를 뺀 원본을 레이어로 띄운다(링크로 감싼 이미지는 제외, Esc·배경 클릭으로 닫기). 에디터 이미지는 DB 기록이 없어 글 삭제 시 파일이 남는다. `thumbnails:generate` 는 `display/` 를 만들지 않는다. `Thumbnail::isThumbPath()` 는 `thumbs/`·`display/` 를 모두 사본으로 보므로 미디어 라이브러리 게시판 이미지 탭·`thumbnails:generate` 가 사본을 원본처럼 다루지 않고, `ImageUsage` 는 `display/` 주소도 사용 중으로 판정한다.
 - 원본 삭제 시 `Thumbnail::remove()` 로 썸네일·표시용 사본도 지운다.
 - 기존 파일 일괄 생성: `php spark thumbnails:generate [--force]` (`public/uploads` 전체, 이미 있으면 건너뜀).
 
