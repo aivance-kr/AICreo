@@ -18,10 +18,11 @@ final class ThumbnailTest extends CIUnitTestCase
     {
         $base = FCPATH . self::DIR;
 
-        foreach ([...glob($base . '/thumbs/*') ?: [], ...glob($base . '/*') ?: []] as $f) {
+        foreach ([...glob($base . '/thumbs/*') ?: [], ...glob($base . '/display/*') ?: [], ...glob($base . '/*') ?: []] as $f) {
             is_file($f) && unlink($f);
         }
         is_dir($base . '/thumbs') && rmdir($base . '/thumbs');
+        is_dir($base . '/display') && rmdir($base . '/display');
         is_dir($base) && rmdir($base);
 
         parent::tearDown();
@@ -96,5 +97,50 @@ final class ThumbnailTest extends CIUnitTestCase
         $this->assertSame('/' . self::DIR . '/none.jpg', content_thumb_url('/' . self::DIR . '/none.jpg'));
         $this->assertSame('https://other.example/' . $rel, content_thumb_url('https://other.example/' . $rel));
         $this->assertSame('/' . $rel . '?v=1', content_thumb_url('/' . $rel . '?v=1'));
+    }
+
+    public function testDisplayCopyIsLimitedToWidth700(): void
+    {
+        // 세로로 긴 이미지도 가로 기준으로 줄인다
+        $rel = $this->makeImage('tall.jpg', 1400, 2000);
+
+        $this->assertTrue(Thumbnail::createDisplay($rel));
+        $this->assertSame(Thumbnail::displayPathFor($rel), Thumbnail::resolveDisplay($rel));
+        [$w, $h] = getimagesize(FCPATH . Thumbnail::displayPathFor($rel));
+        $this->assertSame(Thumbnail::DISPLAY_WIDTH, $w);
+        $this->assertSame(1000, $h);
+    }
+
+    public function testNarrowImageHasNoDisplayCopy(): void
+    {
+        $rel = $this->makeImage('narrow.jpg', 600, 1200);
+
+        $this->assertFalse(Thumbnail::createDisplay($rel));
+        $this->assertSame($rel, Thumbnail::resolveDisplay($rel));
+    }
+
+    public function testRemoveDeletesDisplayCopy(): void
+    {
+        $rel = $this->makeImage('rmd.jpg', 1400, 1000);
+        Thumbnail::createDisplay($rel);
+        Thumbnail::remove($rel);
+
+        $this->assertSame($rel, Thumbnail::resolveDisplay($rel));
+    }
+
+    public function testContentThumbUrlMapsDisplayCopyToThumbnail(): void
+    {
+        $rel = $this->makeImage('d.jpg', 1400, 1000);
+        Thumbnail::createDisplay($rel);
+        Thumbnail::create($rel);
+
+        $this->assertSame('/' . self::DIR . '/thumbs/d.jpg', content_thumb_url('/' . Thumbnail::displayPathFor($rel)));
+    }
+
+    public function testDisplayCopyCountsAsDerivedPath(): void
+    {
+        $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/display/a.png'));
+        $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/thumbs/a.png'));
+        $this->assertFalse(Thumbnail::isThumbPath('uploads/board/images/2026/12/a.png'));
     }
 }

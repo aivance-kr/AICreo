@@ -19,6 +19,7 @@ if (! function_exists('content_thumb_url')) {
      * 본문 HTML 에서 뽑은 이미지 src 의 목록용 주소. 우리 uploads 이미지이고 썸네일이 있으면 썸네일 주소로 바꾼다.
      *
      * 외부 이미지, 쿼리스트링이 붙은 주소, 썸네일이 없는(작은) 이미지는 그대로 돌려준다.
+     * 에디터 본문의 표시용 사본(`.../display/파일`)은 같은 원본의 썸네일(`.../thumbs/파일`)로 바꾼다.
      */
     function content_thumb_url(string $src): string
     {
@@ -29,11 +30,12 @@ if (! function_exists('content_thumb_url')) {
             return $src;
         }
 
-        $dir  = rawurldecode($m[2]);
+        $base = (string) preg_replace('~display/$~', '', $m[2]);
+        $dir  = rawurldecode($base);
         $name = rawurldecode($m[3]);
 
         return is_file(FCPATH . $dir . 'thumbs/' . $name)
-            ? $m[1] . $m[2] . 'thumbs/' . $m[3]
+            ? $m[1] . $base . 'thumbs/' . $m[3]
             : $src;
     }
 }

@@ -55,6 +55,13 @@ final class ImageUsageTest extends DatabaseTestCase
         $this->assertSame(["글 #{$id} 본문"], $this->usage->find(self::PATH));
     }
 
+    public function testFindsDisplayCopyReference(): void
+    {
+        $id = $this->makePost('<img src="/uploads/media/2026/11/display/usage-test.jpg">');
+
+        $this->assertSame(["글 #{$id} 본문"], $this->usage->find(self::PATH));
+    }
+
     public function testTrashedPostStillCountsAsUsage(): void
     {
         $id = $this->makePost('<img src="/' . self::PATH . '">');
