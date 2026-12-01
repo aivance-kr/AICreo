@@ -39,7 +39,8 @@ final class ImageUsage
         if ($path === '') {
             return [];
         }
-        $needles = [$path, Thumbnail::pathFor($path)];
+        // 에디터 본문에는 표시용 사본(display/) 주소가 들어간다
+        $needles = [$path, Thumbnail::pathFor($path), Thumbnail::displayPathFor($path)];
 
         return [
             ...$this->posts($needles),

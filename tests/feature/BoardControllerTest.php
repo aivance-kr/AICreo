@@ -222,6 +222,21 @@ final class BoardControllerTest extends FeatureTestCase
         $this->assertSame(1, (int) $postModel->find($postId)['views']);
     }
 
+    public function testViewLoadsImageViewerForOriginalImages(): void
+    {
+        $postId = (int) (new PostModel())->insert([
+            'board_id'    => $this->boardId('qna'),
+            'title'       => '이미지 글',
+            'content'     => '<p><img src="/uploads/board/images/2026/11/thumbs/a.png" alt="사진"></p>',
+            'author_name' => '작성자',
+        ]);
+
+        $body = $this->get("board/qna/{$postId}")->getBody();
+
+        $this->assertStringContainsString('js/post-image-viewer.js', $body);
+        $this->assertStringContainsString('/uploads/board/images/2026/11/thumbs/a.png', $body);
+    }
+
     public function testShortUrlRedirectsToPostView(): void
     {
         $postId = (int) (new PostModel())->insert([

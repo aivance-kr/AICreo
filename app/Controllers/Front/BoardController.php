@@ -4,6 +4,7 @@ namespace App\Controllers\Front;
 
 use App\Controllers\BaseController;
 use App\Libraries\CommentSpamFilter;
+use App\Libraries\EditorImageUploader;
 use App\Libraries\FileUploader;
 use App\Libraries\HtmlSanitizer;
 use App\Libraries\OgImageGenerator;
@@ -781,26 +782,13 @@ class BoardController extends BaseController
             return $this->response->setJSON(['error' => lang('Board.fileNotFound')])->setStatusCode(400);
         }
 
-        $ext = strtolower($file->getClientExtension());
-        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
-            return $this->response->setJSON(['error' => lang('Board.imageOnly')])->setStatusCode(400);
+        // 본문에는 썸네일을 넣고, 원본은 글 보기에서 클릭하면 레이어로 보인다 (public/js/post-image-viewer.js)
+        $result = (new EditorImageUploader())->upload($file);
+        if (! $result['success']) {
+            return $this->response->setJSON(['error' => $result['error']])->setStatusCode(400);
         }
 
-        if ($file->getSize() > 10 * 1024 * 1024) {
-            return $this->response->setJSON(['error' => lang('Board.fileSizeLimit')])->setStatusCode(400);
-        }
-
-        $uploadPath = FCPATH . 'uploads/board/images/' . date('Y/m');
-        if (! is_dir($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
-
-        $storedName = bin2hex(random_bytes(16)) . '.' . $ext;
-        $file->move($uploadPath, $storedName);
-
-        return $this->response->setJSON([
-            'location' => base_url('uploads/board/images/' . date('Y/m') . '/' . $storedName),
-        ]);
+        return $this->response->setJSON(['location' => base_url($result['path'])]);
     }
 
     // ─── 시리즈 AI 추천 ─────────────────────────────────────────────────────
