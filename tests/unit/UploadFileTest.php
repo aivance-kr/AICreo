@@ -64,4 +64,18 @@ final class UploadFileTest extends CIUnitTestCase
         $this->assertFalse(UploadFile::remove($rel));
         $this->assertFileExists(FCPATH . $rel);
     }
+
+    public function testRejectsPathOutsideUploads(): void
+    {
+        $outside = FCPATH . '_outside_uploadfiletest.txt';
+        file_put_contents($outside, 'x');
+
+        try {
+            $this->assertFalse(UploadFile::remove('uploads/../_outside_uploadfiletest.txt'));
+            $this->assertFalse(UploadFile::remove('/etc/hosts'));
+            $this->assertFileExists($outside);
+        } finally {
+            is_file($outside) && unlink($outside);
+        }
+    }
 }
