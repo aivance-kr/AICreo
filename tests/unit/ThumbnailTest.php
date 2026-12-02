@@ -99,21 +99,21 @@ final class ThumbnailTest extends CIUnitTestCase
         $this->assertSame('/' . $rel . '?v=1', content_thumb_url('/' . $rel . '?v=1'));
     }
 
-    public function testDisplayCopyIsLimitedToWidth700(): void
+    public function testDisplayCopyIsLimitedToDisplayWidth(): void
     {
         // 세로로 긴 이미지도 가로 기준으로 줄인다
-        $rel = $this->makeImage('tall.jpg', 1400, 2000);
+        $rel = $this->makeImage('tall.jpg', 2800, 2000);
 
         $this->assertTrue(Thumbnail::createDisplay($rel));
         $this->assertSame(Thumbnail::displayPathFor($rel), Thumbnail::resolveDisplay($rel));
         [$w, $h] = getimagesize(FCPATH . Thumbnail::displayPathFor($rel));
         $this->assertSame(Thumbnail::DISPLAY_WIDTH, $w);
-        $this->assertSame(1000, $h);
+        $this->assertSame(1000, $h);  // 2800x2000 → 1400x1000
     }
 
     public function testNarrowImageHasNoDisplayCopy(): void
     {
-        $rel = $this->makeImage('narrow.jpg', 600, 1200);
+        $rel = $this->makeImage('narrow.jpg', 1000, 1200);
 
         $this->assertFalse(Thumbnail::createDisplay($rel));
         $this->assertSame($rel, Thumbnail::resolveDisplay($rel));
@@ -121,7 +121,7 @@ final class ThumbnailTest extends CIUnitTestCase
 
     public function testRemoveDeletesDisplayCopy(): void
     {
-        $rel = $this->makeImage('rmd.jpg', 1400, 1000);
+        $rel = $this->makeImage('rmd.jpg', 1800, 1000);
         Thumbnail::createDisplay($rel);
         Thumbnail::remove($rel);
 
@@ -130,7 +130,7 @@ final class ThumbnailTest extends CIUnitTestCase
 
     public function testContentThumbUrlMapsDisplayCopyToThumbnail(): void
     {
-        $rel = $this->makeImage('d.jpg', 1400, 1000);
+        $rel = $this->makeImage('d.jpg', 1800, 1000);
         Thumbnail::createDisplay($rel);
         Thumbnail::create($rel);
 
@@ -142,5 +142,20 @@ final class ThumbnailTest extends CIUnitTestCase
         $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/display/a.png'));
         $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/thumbs/a.png'));
         $this->assertFalse(Thumbnail::isThumbPath('uploads/board/images/2026/12/a.png'));
+    }
+
+    public function testHugeDimensionsAreNotDecoded(): void
+    {
+        // 헤더만 있는 PNG(20000×20000) — 디코딩하면 메모리가 바닥난다
+        $dir = FCPATH . self::DIR;
+        is_dir($dir) || mkdir($dir, 0755, true);
+        $ihdr = pack('NNCCCCC', 20000, 20000, 8, 2, 0, 0, 0);
+        $png  = "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $ihdr . pack('N', crc32('IHDR' . $ihdr));
+        file_put_contents($dir . '/bomb.png', $png);
+        $rel = self::DIR . '/bomb.png';
+
+        $this->assertFalse(Thumbnail::create($rel));
+        $this->assertFalse(Thumbnail::createDisplay($rel));
+        $this->assertSame($rel, Thumbnail::resolveDisplay($rel));
     }
 }
