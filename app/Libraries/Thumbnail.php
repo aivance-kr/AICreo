@@ -18,11 +18,19 @@ final class Thumbnail
     private const DIR     = 'thumbs';
 
     /**
-     * 본문 표시용 사본(에디터 본문 이미지) — 가로 700px 로 줄여 `display/` 에 둔다. 목록용 썸네일(400px)과 별개다.
+     * 본문 표시용 사본(에디터 본문 이미지)의 가로 상한 — `display/` 에 둔다. 목록용 썸네일(400px)과 별개다.
+     * 화면에는 700px 로 보이게 하고(post-content.css), 파일은 그 2배로 만들어 레티나 화면에서도 선명하다.
      */
-    public const DISPLAY_WIDTH = 700;
+    public const DISPLAY_WIDTH = 1400;
 
     private const DISPLAY_DIR = 'display';
+
+    /**
+     * JPEG·WebP 저장 품질 (목록 썸네일 / 본문 표시용 사본)
+     */
+    private const QUALITY = 82;
+
+    private const DISPLAY_QUALITY = 92;
 
     /**
      * GD 로 리사이즈할 수 있는 확장자 (gif 는 움직이는 이미지가 깨지고 svg 는 벡터라 제외)
@@ -111,21 +119,21 @@ final class Thumbnail
      */
     public static function create(string $relativePath): bool
     {
-        return self::createVariant($relativePath, self::pathFor($relativePath), static fn (int $w, int $h): int => max($w, $h), self::MAX_EDGE);
+        return self::createVariant($relativePath, self::pathFor($relativePath), static fn (int $w, int $h): int => max($w, $h), self::MAX_EDGE, self::QUALITY);
     }
 
     /**
-     * 본문 표시용 사본(가로 700px)을 (재)생성한다. 가로가 그 이하면 만들지 않는다.
+     * 본문 표시용 사본(가로 {@see self::DISPLAY_WIDTH}px)을 (재)생성한다. 가로가 그 이하면 만들지 않는다.
      */
     public static function createDisplay(string $relativePath): bool
     {
-        return self::createVariant($relativePath, self::displayPathFor($relativePath), static fn (int $w, int $h): int => $w, self::DISPLAY_WIDTH);
+        return self::createVariant($relativePath, self::displayPathFor($relativePath), static fn (int $w, int $h): int => $w, self::DISPLAY_WIDTH, self::DISPLAY_QUALITY);
     }
 
     /**
      * @param callable(int, int): int $measure 줄일 기준 길이 (긴 변 또는 가로)
      */
-    private static function createVariant(string $relativePath, string $targetPath, callable $measure, int $limit): bool
+    private static function createVariant(string $relativePath, string $targetPath, callable $measure, int $limit, int $quality): bool
     {
         $source = FCPATH . $relativePath;
         if (! self::supports($relativePath) || ! is_file($source)) {
@@ -157,10 +165,8 @@ final class Thumbnail
         }
 
         $ratio = $limit / $measure($width, $height);
-        $thumb = imagescale($image, max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
-        if ($thumb === false) {
-            return false;
-        }
+        // imagescale 기본 보간(bilinear)은 줄인 사진이 뭉개져 보여 imagecopyresampled 로 줄인다
+        $thumb = self::resample($image, max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
 
         $target = FCPATH . $targetPath;
         $dir    = dirname($target);
@@ -171,7 +177,7 @@ final class Thumbnail
             return false;
         }
 
-        $saved = self::save($thumb, $target, strtolower(pathinfo($target, PATHINFO_EXTENSION)));
+        $saved = self::save($thumb, $target, strtolower(pathinfo($target, PATHINFO_EXTENSION)), $quality);
 
         // 줄인 파일이 원본보다 작지 않으면 굳이 쓰지 않는다
         if ($saved && filesize($target) >= filesize($source)) {
@@ -181,6 +187,25 @@ final class Thumbnail
         }
 
         return $saved;
+    }
+
+    /**
+     * 투명도를 유지한 채 줄인다 (png·webp 알파).
+     */
+    private static function resample(GdImage $image, int $width, int $height): false|GdImage
+    {
+        $target = imagecreatetruecolor($width, $height);
+        if ($target === false) {
+            return false;
+        }
+
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        imagefill($target, 0, 0, (int) imagecolorallocatealpha($target, 0, 0, 0, 127));
+
+        imagecopyresampled($target, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+
+        return $target;
     }
 
     private static function removeFile(string $relativePath): void
@@ -203,7 +228,7 @@ final class Thumbnail
         return $image === false ? null : $image;
     }
 
-    private static function save(GdImage $image, string $path, string $ext): bool
+    private static function save(GdImage $image, string $path, string $ext, int $quality): bool
     {
         if ($ext === 'png' || $ext === 'webp') {
             imagealphablending($image, false);
@@ -212,8 +237,8 @@ final class Thumbnail
 
         return match ($ext) {
             'png'   => imagepng($image, $path, 6),
-            'webp'  => imagewebp($image, $path, 82),
-            default => imagejpeg($image, $path, 82),
+            'webp'  => imagewebp($image, $path, $quality),
+            default => imagejpeg($image, $path, $quality),
         };
     }
 
