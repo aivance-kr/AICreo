@@ -33,7 +33,7 @@ final class Thumbnail
     private const DISPLAY_QUALITY = 92;
 
     /**
-     * 사본을 만들 원본의 화소 상한 (6천만 ≈ 8000×7500). 넘으면 디코딩하지 않는다.
+     * memory_limit 이 무제한일 때의 화소 상한 (6천만 ≈ 8000×7500). 제한이 있으면 남은 메모리로 다시 계산한다.
      */
     private const MAX_PIXELS = 60_000_000;
 
@@ -153,8 +153,8 @@ final class Thumbnail
             return false;
         }
 
-        // 헤더만 큰 이미지(디코딩 폭탄)로 메모리가 바닥나지 않게, 화소가 너무 많으면 사본을 만들지 않는다 (원본이 그대로 쓰인다)
-        if ($info[0] * $info[1] > self::MAX_PIXELS) {
+        // 헤더만 큰 이미지(디코딩 폭탄)로 메모리가 바닥나지 않게, 지금 남은 메모리로 디코딩할 수 없는 크기면 사본을 만들지 않는다 (원본이 그대로 쓰인다)
+        if (self::maxDecodablePixels() < $info[0] * $info[1]) {
             return false;
         }
 
@@ -200,6 +200,31 @@ final class Thumbnail
         }
 
         return $saved;
+    }
+
+    /**
+     * 지금 남은 메모리로 안전하게 디코딩할 수 있는 최대 화소 수.
+     * GD 는 화소당 4바이트이고 EXIF 회전 때 사본이 하나 더 생기므로 화소당 8바이트로 잡고, 남은 메모리의 80% 만 쓴다.
+     * memory_limit 이 무제한(-1)이면 {@see self::MAX_PIXELS} 가 상한이다.
+     */
+    private static function maxDecodablePixels(): int
+    {
+        $limit = trim((string) ini_get('memory_limit'));
+        if ($limit === '' || $limit === '-1') {
+            return self::MAX_PIXELS;
+        }
+
+        $bytes = (int) $limit;
+        $bytes *= match (strtoupper(substr($limit, -1))) {
+            'G'     => 1024 ** 3,
+            'M'     => 1024 ** 2,
+            'K'     => 1024,
+            default => 1,
+        };
+
+        $free = max(0, $bytes - memory_get_usage());
+
+        return min(self::MAX_PIXELS, intdiv((int) ($free * 0.8), 8));
     }
 
     /**
