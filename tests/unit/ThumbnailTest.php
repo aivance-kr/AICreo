@@ -143,4 +143,19 @@ final class ThumbnailTest extends CIUnitTestCase
         $this->assertTrue(Thumbnail::isThumbPath('uploads/board/images/2026/12/thumbs/a.png'));
         $this->assertFalse(Thumbnail::isThumbPath('uploads/board/images/2026/12/a.png'));
     }
+
+    public function testHugeDimensionsAreNotDecoded(): void
+    {
+        // 헤더만 있는 PNG(20000×20000) — 디코딩하면 메모리가 바닥난다
+        $dir = FCPATH . self::DIR;
+        is_dir($dir) || mkdir($dir, 0755, true);
+        $ihdr = pack('NNCCCCC', 20000, 20000, 8, 2, 0, 0, 0);
+        $png  = "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $ihdr . pack('N', crc32('IHDR' . $ihdr));
+        file_put_contents($dir . '/bomb.png', $png);
+        $rel = self::DIR . '/bomb.png';
+
+        $this->assertFalse(Thumbnail::create($rel));
+        $this->assertFalse(Thumbnail::createDisplay($rel));
+        $this->assertSame($rel, Thumbnail::resolveDisplay($rel));
+    }
 }

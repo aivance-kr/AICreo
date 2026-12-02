@@ -33,6 +33,11 @@ final class Thumbnail
     private const DISPLAY_QUALITY = 92;
 
     /**
+     * 사본을 만들 원본의 화소 상한 (6천만 ≈ 8000×7500). 넘으면 디코딩하지 않는다.
+     */
+    private const MAX_PIXELS = 60_000_000;
+
+    /**
      * GD 로 리사이즈할 수 있는 확장자 (gif 는 움직이는 이미지가 깨지고 svg 는 벡터라 제외)
      */
     private const SUPPORTED = ['jpg', 'jpeg', 'png', 'webp'];
@@ -148,6 +153,11 @@ final class Thumbnail
             return false;
         }
 
+        // 헤더만 큰 이미지(디코딩 폭탄)로 메모리가 바닥나지 않게, 화소가 너무 많으면 사본을 만들지 않는다 (원본이 그대로 쓰인다)
+        if ($info[0] * $info[1] > self::MAX_PIXELS) {
+            return false;
+        }
+
         // EXIF 회전(90도)이면 가로·세로가 바뀌므로 회전한 뒤의 크기로 판단한다
         $image = self::load($source, strtolower(pathinfo($source, PATHINFO_EXTENSION)));
         if ($image === null) {
@@ -167,6 +177,9 @@ final class Thumbnail
         $ratio = $limit / $measure($width, $height);
         // imagescale 기본 보간(bilinear)은 줄인 사진이 뭉개져 보여 imagecopyresampled 로 줄인다
         $thumb = self::resample($image, max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
+        if ($thumb === false) {
+            return false;
+        }
 
         $target = FCPATH . $targetPath;
         $dir    = dirname($target);
