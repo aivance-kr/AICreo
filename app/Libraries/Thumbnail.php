@@ -18,6 +18,26 @@ final class Thumbnail
     private const DIR     = 'thumbs';
 
     /**
+     * 본문 표시용 사본(에디터 본문 이미지)의 가로 상한 — `display/` 에 둔다. 목록용 썸네일(400px)과 별개다.
+     * 화면에는 700px 로 보이게 하고(post-content.css), 파일은 그 2배로 만들어 레티나 화면에서도 선명하다.
+     */
+    public const DISPLAY_WIDTH = 1400;
+
+    private const DISPLAY_DIR = 'display';
+
+    /**
+     * JPEG·WebP 저장 품질 (목록 썸네일 / 본문 표시용 사본)
+     */
+    private const QUALITY = 82;
+
+    private const DISPLAY_QUALITY = 92;
+
+    /**
+     * 사본을 만들 원본의 화소 상한 (6천만 ≈ 8000×7500). 넘으면 디코딩하지 않는다.
+     */
+    private const MAX_PIXELS = 60_000_000;
+
+    /**
      * GD 로 리사이즈할 수 있는 확장자 (gif 는 움직이는 이미지가 깨지고 svg 는 벡터라 제외)
      */
     private const SUPPORTED = ['jpg', 'jpeg', 'png', 'webp'];
@@ -32,9 +52,32 @@ final class Thumbnail
         return ($dir === '.' ? '' : $dir . '/') . self::DIR . '/' . basename($relativePath);
     }
 
+    /**
+     * 원본 상대 경로에 대응하는 본문 표시용 사본 상대 경로
+     */
+    public static function displayPathFor(string $relativePath): string
+    {
+        $dir = dirname($relativePath);
+
+        return ($dir === '.' ? '' : $dir . '/') . self::DISPLAY_DIR . '/' . basename($relativePath);
+    }
+
+    /**
+     * 본문 표시용 사본이 있으면 그 경로, 없으면(가로 700px 이하 등) 원본 경로
+     */
+    public static function resolveDisplay(string $relativePath): string
+    {
+        $display = self::displayPathFor($relativePath);
+
+        return is_file(FCPATH . $display) ? $display : $relativePath;
+    }
+
+    /**
+     * 원본에서 만든 사본(목록용 `thumbs/`, 본문 표시용 `display/`)인지 — 목록·일괄 생성·삭제 대상에서 뺄 때 쓴다.
+     */
     public static function isThumbPath(string $relativePath): bool
     {
-        return basename(dirname($relativePath)) === self::DIR;
+        return in_array(basename(dirname($relativePath)), [self::DIR, self::DISPLAY_DIR], true);
     }
 
     /**
@@ -47,11 +90,15 @@ final class Thumbnail
         return is_file(FCPATH . $thumb) ? $thumb : $relativePath;
     }
 
+    /**
+     * 썸네일과 본문 표시용 사본을 지운다.
+     */
     public static function remove(string $relativePath): void
     {
-        $thumb = FCPATH . self::pathFor($relativePath);
-        if (is_file($thumb) && is_writable(dirname($thumb))) {
-            unlink($thumb);
+        foreach ([self::pathFor($relativePath), self::displayPathFor($relativePath)] as $path) {
+            if (is_file(FCPATH . $path) && is_writable(dirname(FCPATH . $path))) {
+                unlink(FCPATH . $path);
+            }
         }
     }
 
@@ -77,18 +124,41 @@ final class Thumbnail
      */
     public static function create(string $relativePath): bool
     {
+        return self::createVariant($relativePath, self::pathFor($relativePath), static fn (int $w, int $h): int => max($w, $h), self::MAX_EDGE, self::QUALITY);
+    }
+
+    /**
+     * 본문 표시용 사본(가로 {@see self::DISPLAY_WIDTH}px)을 (재)생성한다. 가로가 그 이하면 만들지 않는다.
+     */
+    public static function createDisplay(string $relativePath): bool
+    {
+        return self::createVariant($relativePath, self::displayPathFor($relativePath), static fn (int $w, int $h): int => $w, self::DISPLAY_WIDTH, self::DISPLAY_QUALITY);
+    }
+
+    /**
+     * @param callable(int, int): int $measure 줄일 기준 길이 (긴 변 또는 가로)
+     */
+    private static function createVariant(string $relativePath, string $targetPath, callable $measure, int $limit, int $quality): bool
+    {
         $source = FCPATH . $relativePath;
         if (! self::supports($relativePath) || ! is_file($source)) {
             return false;
         }
 
+        // 긴 변이 기준 이하면 회전과 무관하게 줄일 필요가 없다 — 이미지를 열지 않고 끝낸다
         $info = @getimagesize($source);
-        if ($info === false || max($info[0], $info[1]) <= self::MAX_EDGE) {
-            self::remove($relativePath);
+        if ($info === false || max($info[0], $info[1]) <= $limit) {
+            self::removeFile($targetPath);
 
             return false;
         }
 
+        // 헤더만 큰 이미지(디코딩 폭탄)로 메모리가 바닥나지 않게, 화소가 너무 많으면 사본을 만들지 않는다 (원본이 그대로 쓰인다)
+        if ($info[0] * $info[1] > self::MAX_PIXELS) {
+            return false;
+        }
+
+        // EXIF 회전(90도)이면 가로·세로가 바뀌므로 회전한 뒤의 크기로 판단한다
         $image = self::load($source, strtolower(pathinfo($source, PATHINFO_EXTENSION)));
         if ($image === null) {
             return false;
@@ -97,25 +167,32 @@ final class Thumbnail
         $image  = self::applyExifOrientation($image, $source);
         $width  = imagesx($image);
         $height = imagesy($image);
-        $ratio  = self::MAX_EDGE / max($width, $height);
 
-        $thumb = imagescale($image, max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
+        if ($measure($width, $height) <= $limit) {
+            self::removeFile($targetPath);
+
+            return false;
+        }
+
+        $ratio = $limit / $measure($width, $height);
+        // imagescale 기본 보간(bilinear)은 줄인 사진이 뭉개져 보여 imagecopyresampled 로 줄인다
+        $thumb = self::resample($image, max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
         if ($thumb === false) {
             return false;
         }
 
-        if (! self::canWrite($relativePath)) {
+        $target = FCPATH . $targetPath;
+        $dir    = dirname($target);
+        if (is_dir($dir) ? ! is_writable($dir) : ! is_writable(dirname($dir))) {
+            return false;
+        }
+        if (! UploadDir::ensure($dir)) {
             return false;
         }
 
-        $target = FCPATH . self::pathFor($relativePath);
-        if (! UploadDir::ensure(dirname($target))) {
-            return false;
-        }
+        $saved = self::save($thumb, $target, strtolower(pathinfo($target, PATHINFO_EXTENSION)), $quality);
 
-        $saved = self::save($thumb, $target, strtolower(pathinfo($target, PATHINFO_EXTENSION)));
-
-        // 썸네일이 원본보다 작지 않으면 굳이 쓰지 않는다
+        // 줄인 파일이 원본보다 작지 않으면 굳이 쓰지 않는다
         if ($saved && filesize($target) >= filesize($source)) {
             unlink($target);
 
@@ -123,6 +200,33 @@ final class Thumbnail
         }
 
         return $saved;
+    }
+
+    /**
+     * 투명도를 유지한 채 줄인다 (png·webp 알파).
+     */
+    private static function resample(GdImage $image, int $width, int $height): false|GdImage
+    {
+        $target = imagecreatetruecolor($width, $height);
+        if ($target === false) {
+            return false;
+        }
+
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        imagefill($target, 0, 0, (int) imagecolorallocatealpha($target, 0, 0, 0, 127));
+
+        imagecopyresampled($target, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+
+        return $target;
+    }
+
+    private static function removeFile(string $relativePath): void
+    {
+        $path = FCPATH . $relativePath;
+        if (is_file($path) && is_writable(dirname($path))) {
+            unlink($path);
+        }
     }
 
     private static function load(string $path, string $ext): ?GdImage
@@ -137,7 +241,7 @@ final class Thumbnail
         return $image === false ? null : $image;
     }
 
-    private static function save(GdImage $image, string $path, string $ext): bool
+    private static function save(GdImage $image, string $path, string $ext, int $quality): bool
     {
         if ($ext === 'png' || $ext === 'webp') {
             imagealphablending($image, false);
@@ -146,8 +250,8 @@ final class Thumbnail
 
         return match ($ext) {
             'png'   => imagepng($image, $path, 6),
-            'webp'  => imagewebp($image, $path, 82),
-            default => imagejpeg($image, $path, 82),
+            'webp'  => imagewebp($image, $path, $quality),
+            default => imagejpeg($image, $path, $quality),
         };
     }
 

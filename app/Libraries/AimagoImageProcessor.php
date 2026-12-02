@@ -52,6 +52,7 @@ final class AimagoImageProcessor
     /**
      * $relativePath(uploads/...)에 결과를 만들고 $persist(파일 크기, MIME)를 호출한 뒤 그 반환값을 돌려준다.
      * request_id 는 `{$prefix}_{저장 파일명}` — 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
+     * $withDisplay 면 본문 표시용 사본(가로 1400px 이하, 화면에는 700px 로 보임, `display/`)도 만든다 (에디터 본문 이미지).
      *
      * @template T
      *
@@ -61,7 +62,7 @@ final class AimagoImageProcessor
      *
      * @throws AimagoException
      */
-    public function process(UploadedFile $file, string $relativePath, string $prefix, Closure $persist): mixed
+    public function process(UploadedFile $file, string $relativePath, string $prefix, Closure $persist, bool $withDisplay = false): mixed
     {
         $stagingDir = $this->client->stagingPath();
         if (! is_dir($stagingDir)) {
@@ -83,7 +84,7 @@ final class AimagoImageProcessor
                 'request_id'  => $requestId,
                 'src_path'    => $stagedPath,
                 'create_dirs' => true,
-                'targets'     => $this->targets($stagedPath, $relativePath, $format),
+                'targets'     => $this->targets($stagedPath, $relativePath, $format, $withDisplay),
             ]);
 
             $original = $this->findResult($data, 'original');
@@ -124,7 +125,7 @@ final class AimagoImageProcessor
      *
      * @return list<array<string, mixed>>
      */
-    private function targets(string $stagedPath, string $relativePath, string $format): array
+    private function targets(string $stagedPath, string $relativePath, string $format, bool $withDisplay): array
     {
         $quality = $format === 'png' ? [] : ['quality' => 90];
         $targets = [[
@@ -135,7 +136,20 @@ final class AimagoImageProcessor
             'height'    => self::MAX_EDGE,
         ] + $quality];
 
-        if ($this->longEdge($stagedPath) > Thumbnail::MAX_EDGE) {
+        $size = $this->size($stagedPath);
+
+        if ($withDisplay && $size[0] > Thumbnail::DISPLAY_WIDTH) {
+            // 가로만 맞추고 세로는 비율대로 (원본 한도까지)
+            $targets[] = [
+                'key'       => 'display',
+                'dest_path' => FCPATH . Thumbnail::displayPathFor($relativePath),
+                'mode'      => 'fit',
+                'width'     => Thumbnail::DISPLAY_WIDTH,
+                'height'    => self::MAX_EDGE,
+            ] + $quality;
+        }
+
+        if (max($size) > Thumbnail::MAX_EDGE) {
             $targets[] = [
                 'key'       => 'thumb',
                 'dest_path' => FCPATH . Thumbnail::pathFor($relativePath),
@@ -149,9 +163,11 @@ final class AimagoImageProcessor
     }
 
     /**
-     * 헤더만 읽어 긴 변을 구한다. 읽지 못하면 썸네일을 만들도록 최댓값을 돌려준다 (판정은 aimago 가 한다).
+     * 헤더만 읽어 [가로, 세로]를 구한다. 읽지 못하면 사본을 만들도록 최댓값을 돌려준다 (판정은 aimago 가 한다).
+     *
+     * @return array{0: int, 1: int}
      */
-    private function longEdge(string $path): int
+    private function size(string $path): array
     {
         try {
             $size = getimagesize($path);
@@ -159,7 +175,7 @@ final class AimagoImageProcessor
             $size = false;
         }
 
-        return $size === false ? PHP_INT_MAX : max($size[0], $size[1]);
+        return $size === false ? [PHP_INT_MAX, PHP_INT_MAX] : [$size[0], $size[1]];
     }
 
     /**

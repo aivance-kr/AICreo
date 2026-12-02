@@ -294,6 +294,7 @@ ob_start();
 <script src="<?= asset_url('js/code-highlight.js') ?>" defer></script>
 <script src="<?= asset_url('js/post-share.js') ?>" defer></script>
 <script src="<?= asset_url('js/post-scroll-buttons.js') ?>" defer></script>
+<script src="<?= asset_url('js/post-image-viewer.js') ?>" data-close-label="<?= esc(lang('Board.close'), 'attr') ?>" defer></script>
 <?php if (! $preview): ?>
 <script>
 const guestModal = document.getElementById('guestModal');

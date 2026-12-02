@@ -153,3 +153,50 @@
     transform: none;
 }
 .post-scroll-buttons__btn:hover { background: var(--bs-tertiary-bg, #f8f9fa); }
+
+/* ─── 본문 이미지 원본 보기 레이어 (public/js/post-image-viewer.js) ─── */
+.post-image-viewer__trigger { cursor: zoom-in; }
+.post-image-viewer-open { overflow: hidden; }
+.post-image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, .85);
+    cursor: zoom-out;
+}
+.post-image-viewer[hidden] { display: none; }
+.post-image-viewer__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: default;
+}
+.post-image-viewer__close {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.post-image-viewer__close:hover { background: rgba(255, 255, 255, .3); }
+
+/* ─── 에디터로 올린 본문 이미지: 화면 폭 700px 상한 ───
+   표시용 사본(display/)은 레티나 화면에서 선명하도록 가로 1400px 까지 만들어 두므로,
+   CSS 로 700px 에 맞춘다. width/height 속성이 붙어 있어도 비율을 유지한다.
+   원본 보기 레이어(.post-image-viewer__img)는 .post-content 밖이라 영향이 없다. */
+.post-content img[src*="/uploads/board/images/"] {
+    max-width: min(100%, 700px);
+    height: auto;
+}
