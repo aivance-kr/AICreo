@@ -127,9 +127,9 @@ final class EditorImageUploaderTest extends CIUnitTestCase
         return $uploader;
     }
 
-    public function testWideImageReturnsDisplayCopyPath(): void
+    public function testVeryWideImageReturnsDisplayCopyPath(): void
     {
-        $result = $this->gdUploader()->upload($this->file('png', 'image/png', 1200, 800));
+        $result = $this->gdUploader()->upload($this->file('png', 'image/png', 1600, 1000));
 
         $this->assertTrue($result['success']);
         $this->assertSame(Thumbnail::displayPathFor($this->created[0]), $result['path']);
@@ -138,9 +138,9 @@ final class EditorImageUploaderTest extends CIUnitTestCase
         $this->assertFileExists(FCPATH . Thumbnail::pathFor($this->created[0]), '목록용 썸네일도 만든다');
     }
 
-    public function testImageUpTo700WideKeepsOriginalInBody(): void
+    public function testImageUpTo1400WideKeepsOriginalInBody(): void
     {
-        $result = $this->gdUploader()->upload($this->file('png', 'image/png', 600, 500));
+        $result = $this->gdUploader()->upload($this->file('png', 'image/png', 1000, 600));
 
         $this->assertTrue($result['success']);
         $this->assertSame($this->created[0], $result['path']);
@@ -189,7 +189,7 @@ final class EditorImageUploaderTest extends CIUnitTestCase
 
     public function testAimagoReturnsDisplayCopyPathAndUsesEditorPrefix(): void
     {
-        $result = (new EditorImageUploader($this->aimagoProcessor()))->upload($this->file('png', 'image/png', 1200, 800));
+        $result = (new EditorImageUploader($this->aimagoProcessor()))->upload($this->file('png', 'image/png', 1600, 1000));
 
         $this->assertTrue($result['success']);
         $this->assertCount(1, $this->requests);

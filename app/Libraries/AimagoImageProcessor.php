@@ -52,7 +52,7 @@ final class AimagoImageProcessor
     /**
      * $relativePath(uploads/...)에 결과를 만들고 $persist(파일 크기, MIME)를 호출한 뒤 그 반환값을 돌려준다.
      * request_id 는 `{$prefix}_{저장 파일명}` — 업로드 레코드의 저장 파일명과 같아 양쪽 로그를 맞춰 본다.
-     * $withDisplay 면 본문 표시용 사본(가로 700px, `display/`)도 만든다 (에디터 본문 이미지).
+     * $withDisplay 면 본문 표시용 사본(가로 1400px 이하, 화면에는 700px 로 보임, `display/`)도 만든다 (에디터 본문 이미지).
      *
      * @template T
      *
