@@ -48,6 +48,12 @@ fi
 
 - 기대값: 스테이징 `drwxrws---`, 결과 디렉터리 `drwxrwsr-x`, 모두 `www-data www-data` (ACL 이 있으면 끝에 `+`).
 - 이후 PHP 가 만드는 월별·`thumbs` 디렉터리는 앱이 `0775` 로 맞추고(`UploadDir`), 상위의 setgid 덕에 그룹이 `www-data` 로 유지된다.
+- 결과 디렉터리에 ACL(`ls -l` 의 `+`)이 있으면 그룹 항목도 쓰기 가능해야 한다. ACL 이 있으면 `ls` 의 그룹 칸은 mask 를 보여 줄 뿐이라, `getfacl` 의 `group::r-x` 면 aimago 계정이 만든 월별·`thumbs` 디렉터리 안 파일을 웹 PHP(`www-data`)가 지우지 못한다(관리자 미디어 삭제 실패). 확인과 수정:
+
+  ```bash
+  getfacl -p public/uploads/media | grep -E '^(default:)?group::'
+  setfacl -R -m g::rwx,d:g::rwx public/uploads/{media,banners,popups,board/images}
+  ```
 
 ## 3. 처리 확인
 

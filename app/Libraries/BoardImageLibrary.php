@@ -87,8 +87,9 @@ final class BoardImageLibrary
             return ['deleted' => false, 'error' => '사용 중인 이미지라 삭제할 수 없습니다.', 'usages' => $usages];
         }
 
-        unlink(FCPATH . $path);
-        Thumbnail::remove($path);
+        if (! UploadFile::remove($path)) {
+            return ['deleted' => false, 'error' => '파일을 삭제하지 못했습니다. 서버의 업로드 폴더 권한을 확인해 주세요.'];
+        }
         // 글이 이미 없어진 첨부 행만 남아 있을 수 있다 (사용 중이 아님이 확인됨)
         $this->db->table('post_files')->where('file_path', $path)->delete();
 

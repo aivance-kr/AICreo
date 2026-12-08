@@ -4,7 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Libraries\ImageUploader;
-use App\Libraries\Thumbnail;
+use App\Libraries\UploadFile;
 use App\Models\MenuModel;
 use App\Models\PopupModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -97,11 +97,7 @@ class PopupController extends BaseController
                 return redirect()->back()->withInput()->with('error', $result['error']);
             }
             if ($imagePath) {
-                $oldPath = FCPATH . $imagePath;
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-                Thumbnail::remove($imagePath);
+                UploadFile::remove($imagePath);
             }
             $imagePath = $result['path'];
         }
