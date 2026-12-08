@@ -15,7 +15,7 @@ ZERO_SHA="0000000000000000000000000000000000000000"
 # range 내 변경 파일이 전부 문서(*.md, docs/**, .claude/rules/**, .codex/rules/**)면 0(참)을 반환한다.
 is_docs_only() {
     range="$1"
-    changed="$(git diff --name-only "$range" 2>/dev/null)"
+    changed="$(git -c core.quotepath=false diff --name-only "$range" 2>/dev/null)"
     [ -z "$changed" ] && return 1
     echo "$changed" | grep -qvE '\.md$|^docs/|^\.claude/rules/|^\.codex/rules/' && return 1
     return 0
