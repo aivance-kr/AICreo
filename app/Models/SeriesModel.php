@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Model;
 
 class SeriesModel extends Model
@@ -363,6 +364,8 @@ class SeriesModel extends Model
 
     /**
      * 공개 글 조회용 공통 쿼리 — 비밀글·숨김글·삭제글·비공개 게시판 글 제외.
+     *
+     * @return BaseBuilder<BaseConnection<mixed, mixed>>
      */
     private function publicPostsBuilder(): BaseBuilder
     {

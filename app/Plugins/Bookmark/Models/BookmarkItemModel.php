@@ -6,6 +6,7 @@ namespace Plugins\Bookmark\Models;
 
 use App\Models\Traits\UserScopedModel;
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Model;
 
 /**
@@ -93,6 +94,8 @@ class BookmarkItemModel extends Model
 
     /**
      * 글이 지워졌거나 숨겨졌거나 읽기 권한이 없으면 목록에서 제외한다 (행은 남겨 복원 시 다시 보인다).
+     *
+     * @return BaseBuilder<BaseConnection<mixed, mixed>>
      */
     private function visible(string $role): BaseBuilder
     {
