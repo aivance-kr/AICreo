@@ -10,3 +10,5 @@ parameters:
         - app/Plugins/*/Views/*
     universalObjectCratesClasses:
         - CodeIgniter\Entity\Entity
+    dynamicConstantNames:
+        - ENVIRONMENT
