@@ -149,8 +149,13 @@ final class ImageUsage
     /**
      * 컬럼 중 하나라도 경로 문자열을 포함하는 행 (LIKE 와일드카드는 빌더가 이스케이프)
      *
-     * @param list<string> $columns
-     * @param list<string> $needles
+     * @template TDb of BaseConnection
+     *
+     * @param BaseBuilder<TDb> $builder
+     * @param list<string>     $columns
+     * @param list<string>     $needles
+     *
+     * @return BaseBuilder<TDb>
      */
     private function likeAny(BaseBuilder $builder, array $columns, array $needles): BaseBuilder
     {

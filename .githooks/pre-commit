@@ -14,7 +14,7 @@ if [ -n "$SKIP_HOOKS" ]; then
 fi
 
 # 스테이징된 .php 파일 목록 (삭제된 파일 제외)
-STAGED_PHP="$(git diff --cached --name-only --diff-filter=ACMR | grep '\.php$')"
+STAGED_PHP="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR | grep '\.php$')"
 
 if [ -z "$STAGED_PHP" ]; then
     exit 0

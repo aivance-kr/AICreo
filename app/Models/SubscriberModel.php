@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
 
@@ -192,7 +193,7 @@ class SubscriberModel extends Model
     }
 
     /**
-     * @return BaseBuilder
+     * @return BaseBuilder<BaseConnection<mixed, mixed>>
      */
     private function builderFor(string $keyword, string $status)
     {
