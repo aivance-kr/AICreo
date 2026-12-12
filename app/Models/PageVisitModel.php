@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
 use Throwable;
@@ -507,6 +508,12 @@ class PageVisitModel extends Model
     /**
      * 집계에 셀 방문만 남긴다: 존재하지 않는 주소(404) 요청과 현재 차단 중인 IP 의 방문은 뺀다.
      * (봇 User-Agent 는 VisitLogFilter 가 기록 단계에서 이미 거른다.)
+     *
+     * @template TDb of BaseConnection
+     *
+     * @param BaseBuilder<TDb> $query
+     *
+     * @return BaseBuilder<TDb>
      */
     private function countedOnly(BaseBuilder $query): BaseBuilder
     {
