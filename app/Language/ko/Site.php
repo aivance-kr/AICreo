@@ -148,8 +148,6 @@ return [
     'seogaEmptyTitle'   => '찾는 기록이 서가에 없습니다',
     'seogaEmptyBody'    => '검색어와 맞는 글이 없거나, 이 분류에는 아직 글이 없습니다.',
     'seogaShowAll'      => '전체 기록 보기',
-    'seogaPrevBlock'    => '이전',
-    'seogaNextBlock'    => '다음',
     'seogaSeriesPos'    => '전체 {0}편 중 {1}번째 기록을 읽고 있습니다',
     'seogaReading'      => '읽는 중',
     'seogaSeriesIntro'  => '시리즈 소개 보기',

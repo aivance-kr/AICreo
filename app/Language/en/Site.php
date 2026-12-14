@@ -148,8 +148,6 @@ return [
     'seogaEmptyTitle'   => 'Nothing on this shelf',
     'seogaEmptyBody'    => 'No post matches, or this category is still empty.',
     'seogaShowAll'      => 'Show all',
-    'seogaPrevBlock'    => 'Prev',
-    'seogaNextBlock'    => 'Next',
     'seogaSeriesPos'    => 'Part {1} of {0}',
     'seogaReading'      => 'Reading',
     'seogaSeriesIntro'  => 'About the series',

@@ -29,6 +29,8 @@ return [
     'pageList'                 => '페이지 목록',
     'prevBlock'                => '이전 페이지 묶음',
     'nextBlock'                => '다음 페이지 묶음',
+    'prevPage'                 => '이전',
+    'nextPage'                 => '다음',
     'page'                     => '페이지',
     'share'                    => '공유하기',
     'copyLink'                 => '링크 복사',
