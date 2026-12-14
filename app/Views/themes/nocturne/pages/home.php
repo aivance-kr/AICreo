@@ -78,7 +78,7 @@ foreach ($phrase as $i => $post) {
 <?php if ($phrase !== [] || $showSearch): ?>
 <div class="nc-staff" aria-hidden="true"></div>
 <div class="nc-head" id="nc-search">
-    <h2><?= esc(lang('Site.seogaIndex')) ?></h2>
+    <span class="nc-head__no">PHRASE 02</span><h2><?= esc(lang('Site.nocturneRecent')) ?></h2>
     <?php if ($showSearch): ?>
     <?= view('components/search_form', ['keyword' => '']) ?>
     <?php endif; ?>
@@ -106,9 +106,9 @@ foreach ($phrase as $i => $post) {
 <?php if ($movements !== []): ?>
 <div class="nc-staff" aria-hidden="true"></div>
 <div class="nc-head">
-    <h2><?= esc(lang('Site.seogaShelf')) ?> <span><?= esc(lang('Site.seogaShelfAccent')) ?></span></h2>
+    <span class="nc-head__no">PHRASE 03</span><h2><?= esc(lang('Site.nocturneSeries')) ?></h2>
     <p><?= esc(count($seriesList) > $shelfSize ? lang('Site.seogaShelfSubMore', [(string) count($seriesList), (string) $shelfSize]) : lang('Site.seogaShelfSub')) ?></p>
-    <a class="nc-more" href="/series"><?= esc(lang('Site.seogaAllSeries')) ?> →</a>
+    <a class="nc-more" href="/series"><?= esc(lang('Site.nocturneAllSeries')) ?> →</a>
 </div>
 <div class="nc-movements">
     <?php foreach ($movements as $i => $series): ?>
@@ -127,8 +127,7 @@ foreach ($phrase as $i => $post) {
 <?php if (! empty($recentComments)): ?>
 <div class="nc-staff" aria-hidden="true"></div>
 <div class="nc-head">
-    <h2><?= esc(lang('Site.seogaTalk')) ?> <span><?= esc(lang('Site.seogaTalkAccent')) ?></span></h2>
-    <p><?= esc(lang('Site.seogaTalkSub')) ?></p>
+    <span class="nc-head__no">PHRASE 04</span><h2><?= esc(lang('Site.nocturneComments')) ?></h2>
 </div>
 <ul class="nc-talk">
     <?php foreach ($recentComments as $comment): ?>
@@ -148,7 +147,7 @@ foreach ($phrase as $i => $post) {
 <section class="nc-extra">
     <?php if (! empty($popularPosts)): ?>
     <div>
-        <div class="nc-head"><h2><?= esc(lang('Site.popularPosts')) ?></h2><p><?= esc(lang('Site.seogaPopularSub')) ?></p></div>
+        <div class="nc-head"><h2><?= esc(lang('Site.popularPosts')) ?></h2><p><?= esc(lang('Site.nocturnePopularSub')) ?></p></div>
         <ol class="nc-rank">
             <?php foreach ($popularPosts as $i => $post): ?>
             <li><a href="<?= esc($postUrl($post)) ?>"><span aria-hidden="true"><?= $i + 1 ?></span><span><?= esc($post['title']) ?></span></a></li>

@@ -142,11 +142,11 @@ final class NocturneThemeTest extends FeatureTestCase
 
         $body = $this->get('/board/notice/' . $second)->getBody();
 
-        $this->assertStringContainsString('nc-headbar', $body);
+        $this->assertStringContainsString('nc-arthead', $body);
         $this->assertStringContainsString('nc-actionbar', $body);
-        $this->assertStringContainsString('nc-series-kicker', $body);
+        $this->assertStringContainsString('nc-cat', $body);
         $this->assertStringContainsString('nc-rail', $body);
-        $this->assertStringContainsString('nc-seriescard', $body);
+        $this->assertStringContainsString('nc-railbox', $body);
         $this->assertStringContainsString('id="comments"', $body);
     }
 
