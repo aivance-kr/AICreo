@@ -300,13 +300,14 @@ p { margin-bottom: 0; }
 .sg-seriescard__pager a { border: 1.5px solid color-mix(in srgb, var(--sg-on-green) 34%, transparent); border-radius: 12px; font-size: 12.5px; font-weight: 700; padding: 10px 12px; }
 .sg-seriescard__pager a[rel="next"] { grid-column: 2; }
 .sg-seriescard__pager small { color: var(--sg-ochre-on-green); display: block; font-weight: 800; }
-.sg-toc:empty { display: none; }
-.sg-toc .post-toc { background: var(--sg-card); border: 1.5px solid var(--sg-line); border-radius: 16px; margin: 0; max-width: none; padding: 20px 22px; position: static; width: auto; }
-.sg-toc .post-toc summary { font-size: 13px; font-weight: 800; letter-spacing: .06em; }
-.sg-toc .post-toc ol { counter-reset: toc; list-style: none; margin: 12px 0 0; padding: 0; }
-.sg-toc .post-toc li { counter-increment: toc; padding-left: 0; }
-.sg-toc .post-toc a { color: var(--sg-ink2); display: flex; font-size: 14px; gap: 10px; padding: 7px 0; }
-.sg-toc .post-toc a::before { color: var(--sg-ochre-text); content: counter(toc, decimal-leading-zero); font: 900 12.5px var(--sg-serif); padding-top: 2px; }
+/* 본문 목차는 코어 동작(post-content.css: 1400px 이상 오른쪽 고정, 미만은 본문 위) 그대로, 모양만 서가에 맞춘다. */
+.post-toc { background: var(--sg-card); border: 1.5px solid var(--sg-line); border-radius: 16px; padding: 18px 20px; }
+.post-toc summary { font-size: 13px; font-weight: 800; letter-spacing: .06em; }
+.post-toc a { color: var(--sg-ink2); font-size: 14px; }
+/* 1400~1603px 에서는 고정 목차가 우측 레일을 덮으므로, 겹치는 만큼 글 영역을 왼쪽으로 옮긴다. */
+@media (min-width: 1400px) and (max-width: 1603.98px) {
+    .sg-article:has(.post-toc) { position: relative; right: calc(802px - 50vw); }
+}
 .seoga-main .post-progress__bar { background: var(--sg-ochre); }
 
 /* 본문 — 17.5px/1.95, 드롭캡·풀쿼트, 이미지는 원래 자리에서 비율 유지(확대·크롭 없음) */

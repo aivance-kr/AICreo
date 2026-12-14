@@ -117,11 +117,13 @@ $startPage = intdiv($currentPage - 1, $blockSize) * $blockSize + 1;
 $endPage   = min($startPage + $blockSize - 1, $totalPages);
 ?>
 <nav class="sg-pagination" aria-label="<?= esc(lang('Board.pageList'), 'attr') ?>">
-    <?php if ($startPage > 1): ?><a class="sg-pagination__block" href="?page=<?= $startPage - 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.prevBlock'), 'attr') ?>">‹ <?= esc(lang('Site.seogaPrevBlock')) ?></a><?php endif; ?>
+    <?php if ($startPage > 1): ?><a class="sg-pagination__block" href="?page=<?= $startPage - 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.prevBlock'), 'attr') ?>">«</a><?php endif; ?>
+    <?php if ($currentPage > 1): ?><a class="sg-pagination__block" href="?page=<?= $currentPage - 1 ?><?= esc($extraQs, 'attr') ?>" rel="prev">‹ <?= esc(lang('Board.prevPage')) ?></a><?php endif; ?>
     <?php for ($p = $startPage; $p <= $endPage; $p++): ?>
     <a href="?page=<?= $p ?><?= esc($extraQs, 'attr') ?>"<?= $p === $currentPage ? ' aria-current="page"' : '' ?>><span class="visually-hidden"><?= esc(lang('Board.page')) ?> </span><?= $p ?></a>
     <?php endfor; ?>
-    <?php if ($endPage < $totalPages): ?><a class="sg-pagination__block" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>"><?= esc(lang('Site.seogaNextBlock')) ?> ›</a><?php endif; ?>
+    <?php if ($currentPage < $totalPages): ?><a class="sg-pagination__block" href="?page=<?= $currentPage + 1 ?><?= esc($extraQs, 'attr') ?>" rel="next"><?= esc(lang('Board.nextPage')) ?> ›</a><?php endif; ?>
+    <?php if ($endPage < $totalPages): ?><a class="sg-pagination__block" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>">»</a><?php endif; ?>
 </nav>
 <?php endif; ?>
 

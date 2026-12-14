@@ -203,9 +203,10 @@ $extraQs = ($keyword ? '&keyword=' . urlencode($keyword) . '&type=' . urlencode(
         $endPage   = min($startPage + $blockSize - 1, $totalPages);
         ?>
         <?php if ($startPage > 1): ?>
-            <li class="page-item">
-                <a class="page-link" href="?page=<?= $startPage - 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.prevBlock'), 'attr') ?>">&laquo;</a>
-            </li>
+            <li class="page-item"><a class="page-link" href="?page=<?= $startPage - 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.prevBlock'), 'attr') ?>">&laquo;</a></li>
+        <?php endif; ?>
+        <?php if ($currentPage > 1): ?>
+            <li class="page-item"><a class="page-link" href="?page=<?= $currentPage - 1 ?><?= esc($extraQs, 'attr') ?>" rel="prev">&lsaquo; <?= esc(lang('Board.prevPage')) ?></a></li>
         <?php endif; ?>
         <?php for ($p = $startPage; $p <= $endPage; $p++): ?>
             <li class="page-item <?= $p === $currentPage ? 'active' : '' ?>">
@@ -213,10 +214,11 @@ $extraQs = ($keyword ? '&keyword=' . urlencode($keyword) . '&type=' . urlencode(
                    <?= $p === $currentPage ? 'aria-current="page"' : '' ?>><span class="visually-hidden"><?= esc(lang('Board.page')) ?> </span><?= $p ?></a>
             </li>
         <?php endfor; ?>
+        <?php if ($currentPage < $totalPages): ?>
+            <li class="page-item"><a class="page-link" href="?page=<?= $currentPage + 1 ?><?= esc($extraQs, 'attr') ?>" rel="next"><?= esc(lang('Board.nextPage')) ?> &rsaquo;</a></li>
+        <?php endif; ?>
         <?php if ($endPage < $totalPages): ?>
-            <li class="page-item">
-                <a class="page-link" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>">&raquo;</a>
-            </li>
+            <li class="page-item"><a class="page-link" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>">&raquo;</a></li>
         <?php endif; ?>
     </ul>
 </nav>
