@@ -118,3 +118,10 @@ SLACK_INQUIRY_WEBHOOK_URL = ''
 # aigraph.baseURL =
 # aigraph.tenant  =
 # aigraph.secret  =
+
+#--------------------------------------------------------------------
+# 메일 — Brevo API (선택). 키가 있으면 SMTP 대신 Brevo HTTP API 로 보낸다.
+# email.fromEmail 은 Brevo 에 인증한 발신 주소여야 한다.
+#--------------------------------------------------------------------
+# brevo.apiKey =
+# email.fromEmail =
