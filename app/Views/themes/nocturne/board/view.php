@@ -166,15 +166,10 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
         <?php endforeach; ?>
     </aside>
 
-    <div class="nc-artgrid__bottom">
-    <?= view('components/ad_slot', ['ads' => $postBotAds]) ?>
+</div>
 
-    <div class="nc-actionbar nc-actionbar--foot">
-        <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
-        <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
-        <span class="nc-actionbar__spacer"></span>
-        <?= $postActions ?>
-    </div>
+<div class="nc-artbottom">
+    <?= view('components/ad_slot', ['ads' => $postBotAds]) ?>
 
     <?php if ($prevPost || $nextPost): ?>
     <nav class="nc-prevnext" aria-label="<?= esc(lang('Board.prevNextPost'), 'attr') ?>">
@@ -185,9 +180,17 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
             <span><?= esc($other['title']) ?></span>
         </a>
         <?php endif; ?>
+
         <?php endforeach; ?>
     </nav>
     <?php endif; ?>
+
+    <div class="nc-actionbar nc-actionbar--foot">
+        <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
+        <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
+        <span class="nc-actionbar__spacer"></span>
+        <?= $postActions ?>
+    </div>
 
 <?php if (! empty($relatedPosts)): ?>
 <!-- 관련 글 -->
@@ -303,7 +306,6 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 </div>
 <?php endif; ?>
     </div>
-</div>
 </div>
 
 <div class="post-scroll-buttons">
