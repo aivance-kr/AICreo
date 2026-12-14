@@ -73,6 +73,8 @@ a { color: inherit; }
 .ix-masthead__side strong { color: var(--ix-red); font-size: 14px; }
 .ix-brand { color: var(--ix-ink); display: block; font: 900 clamp(56px, 10vw, 92px)/1.05 var(--il-serif); letter-spacing: .06em; text-decoration: none; }
 .ix-brand img { max-height: 92px; max-width: 100%; }
+/* 업로드 로고는 먹색이 기본이라 다크에서 묻힌다. 반전 후 색상환을 돌려 주홍 계열은 유지한다. */
+[data-bs-theme="dark"] .ix-brand img { filter: invert(1) hue-rotate(180deg); }
 .ix-masthead .ix-motto { color: var(--ix-muted); font-size: 13.5px; letter-spacing: .22em; margin-top: 6px; }
 .ix-motto b { color: var(--ix-gold); }
 .ix-garland { border-top: 3px solid var(--ix-ink); height: 16px; margin-top: 14px; position: relative; }

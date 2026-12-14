@@ -66,6 +66,8 @@ p { margin-bottom: 0; }
 .sg-masthead__date { align-items: center; border-right: 1px solid var(--sg-line); color: var(--sg-muted); display: flex; font-size: 11.5px; font-weight: 600; justify-content: center; letter-spacing: .24em; padding-right: clamp(12px, 1.6vw, 18px); white-space: nowrap; writing-mode: vertical-rl; }
 .sg-masthead h1 { font: 900 clamp(60px, 11vw, 112px)/.98 var(--sg-serif); letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere; }
 .sg-masthead h1 img { max-height: 112px; max-width: 100%; }
+/* 업로드 로고는 먹색이 기본이라 다크에서 묻힌다. 반전 후 색상환을 돌려 주홍 계열은 유지한다. */
+[data-bs-theme="dark"] .sg-masthead h1 img { filter: invert(1) hue-rotate(180deg); }
 .sg-masthead h1 span, .sg-top__brand span, .sg-footer__brand span { color: var(--sg-green-text); }
 .sg-masthead__side { align-items: flex-end; display: flex; flex-direction: column; gap: 16px; margin-left: auto; padding-bottom: 6px; }
 .sg-tagline { font: 700 17.5px/1.75 var(--sg-serif); text-align: right; }
