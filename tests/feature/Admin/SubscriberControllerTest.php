@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Models\SubscriberModel;
+use CodeIgniter\Config\Factories;
 use Tests\Support\AdminTestCase;
 
 /**
@@ -65,5 +66,50 @@ final class SubscriberControllerTest extends AdminTestCase
         $this->withSession($this->memberSession)->post("admin/subscribers/{$id}/delete");
 
         $this->assertNotNull($this->model->find($id));
+    }
+
+    public function testAdminCanConfirmAndUnsubscribe(): void
+    {
+        $id = (int) $this->model->subscribe('alpha@example.com')['id'];
+
+        $this->withSession($this->adminSession)->post("admin/subscribers/{$id}/status", ['status' => 'confirmed']);
+        $this->assertSame(SubscriberModel::STATUS_CONFIRMED, $this->model->find($id)['status']);
+        $this->assertNotNull($this->model->find($id)['confirmed_at']);
+
+        $this->withSession($this->adminSession)->post("admin/subscribers/{$id}/status", ['status' => 'unsubscribed']);
+        $this->assertSame(SubscriberModel::STATUS_UNSUBSCRIBED, $this->model->find($id)['status']);
+    }
+
+    public function testUnknownStatusIsRejected(): void
+    {
+        $id = (int) $this->model->subscribe('alpha@example.com')['id'];
+
+        $this->withSession($this->adminSession)->post("admin/subscribers/{$id}/status", ['status' => 'bogus']);
+
+        $this->assertSame(SubscriberModel::STATUS_PENDING, $this->model->find($id)['status']);
+    }
+
+    public function testMemberCannotChangeStatus(): void
+    {
+        $id = (int) $this->model->subscribe('alpha@example.com')['id'];
+
+        $this->withSession($this->memberSession)->post("admin/subscribers/{$id}/status", ['status' => 'confirmed']);
+
+        $this->assertSame(SubscriberModel::STATUS_PENDING, $this->model->find($id)['status']);
+    }
+
+    public function testResendReportsMailFailure(): void
+    {
+        // 닫힌 포트의 SMTP — 발송은 반드시 실패한다
+        $email           = config('Email');
+        $email->protocol = 'smtp';
+        $email->SMTPHost = '127.0.0.1';
+        $email->SMTPPort = 1;
+        Factories::injectMock('config', 'Email', $email);
+        $id = (int) $this->model->subscribe('alpha@example.com')['id'];
+
+        $result = $this->withSession($this->adminSession)->post("admin/subscribers/{$id}/resend");
+
+        $result->assertSessionHas('error');
     }
 }

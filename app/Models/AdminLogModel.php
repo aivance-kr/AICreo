@@ -28,6 +28,7 @@ class AdminLogModel extends Model
         'blocked_ip' => '차단 IP',
         'redirect'   => '리다이렉트',
         'plugin'     => '플러그인',
+        'subscriber' => '구독자',
     ];
 
     /**

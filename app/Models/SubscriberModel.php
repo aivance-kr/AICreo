@@ -101,6 +101,31 @@ class SubscriberModel extends Model
     }
 
     /**
+     * 관리자가 상태를 바꾼다 — 확인(confirmed) 또는 해지(unsubscribed)만 가능하다.
+     */
+    public function changeStatus(int $id, string $status): bool
+    {
+        $row = $this->find($id);
+        if ($row === null) {
+            return false;
+        }
+
+        if ($status === self::STATUS_UNSUBSCRIBED) {
+            return $this->unsubscribe((string) $row['unsubscribe_token']);
+        }
+
+        if ($status !== self::STATUS_CONFIRMED) {
+            return false;
+        }
+
+        return $this->update($id, [
+            'status'          => self::STATUS_CONFIRMED,
+            'confirmed_at'    => Time::now()->toDateTimeString(),
+            'unsubscribed_at' => null,
+        ]);
+    }
+
+    /**
      * 구독자를 지운다(관리자). 큐 행도 함께 지운다.
      */
     public function remove(int $id): void
