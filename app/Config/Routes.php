@@ -270,6 +270,8 @@ $routes->group('admin', ['filter' => 'auth:admin'], static function ($routes): v
     $routes->get('subscribers', 'Admin\SubscriberController::index');
     $routes->get('subscribers/export', 'Admin\SubscriberController::export');
     $routes->post('subscribers/(:num)/delete', 'Admin\SubscriberController::delete/$1');
+    $routes->post('subscribers/(:num)/status', 'Admin\SubscriberController::status/$1');
+    $routes->post('subscribers/(:num)/resend', 'Admin\SubscriberController::resend/$1');
 
     // 시리즈(연재) 관리
     $routes->get('series', 'Admin\SeriesController::index');

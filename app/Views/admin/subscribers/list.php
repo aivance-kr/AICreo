@@ -56,6 +56,28 @@ $filterQs     = http_build_query(array_filter(['q' => $keyword, 'status' => $sta
                     <td data-label="신청일" class="small text-muted"><?= esc(date('Y-m-d H:i', strtotime((string) $item['created_at']))) ?></td>
                     <td data-label="확인일" class="small text-muted"><?= $item['confirmed_at'] ? esc(date('Y-m-d H:i', strtotime((string) $item['confirmed_at']))) : '-' ?></td>
                     <td data-label="" class="cell-actions">
+                        <?php if ($item['status'] === 'pending'): ?>
+                        <form method="post" action="/admin/subscribers/<?= (int) $item['id'] ?>/resend" class="d-inline">
+                            <?= csrf_field() ?>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">확인 메일 재발송</button>
+                        </form>
+                        <?php endif; ?>
+                        <?php if ($item['status'] !== 'confirmed'): ?>
+                        <form method="post" action="/admin/subscribers/<?= (int) $item['id'] ?>/status" class="d-inline"
+                              onsubmit="return confirm('<?= esc($item['email'], 'js') ?> 주소를 본인 확인 없이 구독 중으로 바꾸시겠습니까?')">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="status" value="confirmed">
+                            <button type="submit" class="btn btn-sm btn-outline-success">구독 처리</button>
+                        </form>
+                        <?php endif; ?>
+                        <?php if ($item['status'] !== 'unsubscribed'): ?>
+                        <form method="post" action="/admin/subscribers/<?= (int) $item['id'] ?>/status" class="d-inline"
+                              onsubmit="return confirm('<?= esc($item['email'], 'js') ?> 구독을 해지하시겠습니까?')">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="status" value="unsubscribed">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">해지</button>
+                        </form>
+                        <?php endif; ?>
                         <form method="post" action="/admin/subscribers/<?= (int) $item['id'] ?>/delete" class="d-inline"
                               onsubmit="return confirm('<?= esc($item['email'], 'js') ?> 구독자를 삭제하시겠습니까?')">
                             <?= csrf_field() ?>
