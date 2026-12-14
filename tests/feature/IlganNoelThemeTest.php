@@ -94,6 +94,33 @@ final class IlganNoelThemeTest extends FeatureTestCase
         $this->assertStringNotContainsString('ix-series-kicker', $body);
     }
 
+    public function testHomeFollowsApprovedMockup(): void
+    {
+        $this->insertPost(['title' => '리드 글', 'content' => '<p><img src="/uploads/a.jpg">본문</p>']);
+        $this->insertPost(['title' => '아래 글']);
+
+        $body = $this->get('/')->getBody();
+
+        foreach (['ix-sheet', 'ix-lead', 'ix-chacha-lead', 'LATEST', 'ix-notice', 'ix-footer-grid', 'ix-chacha'] as $needle) {
+            $this->assertStringContainsString($needle, $body);
+        }
+    }
+
+    public function testViewFollowsApprovedMockup(): void
+    {
+        $older = $this->insertPost(['title' => '이전 글감']);
+        $id    = $this->insertPost(['title' => '읽기 글']);
+
+        $body = $this->get('/board/notice/' . $id)->getBody();
+
+        $this->assertGreaterThan($older, $id);
+
+        foreach (['ix-article-head', 'ix-like', 'ix-prevnext', 'ix-comment-form', 'COMMENTS', 'name="captcha_answer"', 'name="website"'] as $needle) {
+            $this->assertStringContainsString($needle, $body);
+        }
+        $this->assertStringNotContainsString('class="series-nav', $body);
+    }
+
     private function boardId(): int
     {
         return (int) (new BoardModel())->getBySlug('notice')['id'];
