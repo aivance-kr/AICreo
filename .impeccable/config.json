@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "public/themes/seoga/css/style.css"
+        ],
+        "createdAt": "2026-12-14T02:53:32.056Z",
+        "reason": "Agent: copied from docs/theme-seoga mockup (.sg-duo--noimage top accent); user asked to match the mockup exactly"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "public/themes/seoga/css/style.css"
+        ],
+        "createdAt": "2026-12-14T02:53:32.081Z",
+        "reason": "Agent: book-spine shading on series book covers, copied from the mockup the user asked to match exactly"
+      }
+    ]
+  }
+}

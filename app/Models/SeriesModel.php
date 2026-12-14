@@ -317,13 +317,42 @@ class SeriesModel extends Model
     public function listPublic(): array
     {
         return $this->select('series.*')
-            ->select('COUNT(posts.id) AS post_count, MAX(posts.id) AS last_post_id', false)
+            ->select('COUNT(posts.id) AS post_count, MAX(posts.id) AS last_post_id, MAX(posts.created_at) AS last_post_at', false)
             ->join('post_series', 'post_series.series_id = series.id', 'inner')
             ->join('posts', 'posts.id = post_series.post_id AND posts.deleted_at IS NULL AND posts.is_active = 1 AND posts.is_secret = 0', 'inner')
             ->join('boards', 'boards.id = posts.board_id AND boards.is_active = 1 AND boards.read_permission = \'guest\'', 'inner')
             ->groupBy('series.id')
             ->orderBy('last_post_id', 'DESC')
             ->findAll();
+    }
+
+    /**
+     * 글 번호별 시리즈 제목 — 목록 화면의 라벨용. 여러 시리즈에 속하면 번호가 가장 작은 것.
+     *
+     * @param list<int> $postIds
+     *
+     * @return array<int, string>
+     */
+    public function titlesForPosts(array $postIds): array
+    {
+        if ($postIds === []) {
+            return [];
+        }
+
+        $rows = $this->db->table('post_series')
+            ->select('post_series.post_id, series.title')
+            ->join('series', 'series.id = post_series.series_id', 'inner')
+            ->whereIn('post_series.post_id', $postIds)
+            ->orderBy('series.id', 'ASC')
+            ->get()->getResultArray();
+
+        $titles = [];
+
+        foreach ($rows as $row) {
+            $titles[(int) $row['post_id']] ??= (string) $row['title'];
+        }
+
+        return $titles;
     }
 
     /**
