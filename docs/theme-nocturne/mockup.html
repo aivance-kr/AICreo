@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>밤의 피아노 — jblove.net 재즈 피아노 테마 디자인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;
+    --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --radius:14px;
+  }
+  html[data-theme="light"]{
+    color-scheme: light;
+    --paper:#F7F3EA; --paper-2:#FCF9F2; --surface:#FFFFFF;
+    --ink:#17181C; --ink-2:#3D4149; --muted:#6B7078;
+    --smoke:#22314A; --smoke-soft:#E7EAF0;
+    --brass:#B08A3C; --brass-text:#83631F; --brass-soft:#F1E7D2;
+    --line:#DDD5C4; --line-soft:#E9E2D2;
+    --key-white:#FFFDF6; --key-black:#17181C;
+    --code-bg:#1B2436; --code-ink:#E8E4D8;
+    --chrome:#17181C; --chrome-ink:#F7F3EA;
+    --shadow:0 18px 44px rgba(34,49,74,.10);
+  }
+  html[data-theme="dark"]{
+    color-scheme: dark;
+    --paper:#0E1320; --paper-2:#111A2C; --surface:#16203A;
+    --ink:#F2EDDF; --ink-2:#D8D2C2; --muted:#9AA3B5;
+    --smoke:#A9BEDD; --smoke-soft:#1D2A47;
+    --brass:#D2A85C; --brass-text:#DDB877; --brass-soft:#2A2417;
+    --line:#2B3854; --line-soft:#22304C;
+    --key-white:#EFE9D8; --key-black:#070B14;
+    --code-bg:#0A0F1C; --code-ink:#E8E4D8;
+    --chrome:#070B14; --chrome-ink:#F2EDDF;
+    --shadow:0 18px 44px rgba(0,0,0,.38);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background .35s ease,color .35s ease;
+  }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3,.mast-title,.foot-brand{ word-break:keep-all; }
+  button{ font-family:inherit; cursor:pointer; }
+  ::selection{ background:var(--brass); color:#17181C; }
+
+  /* ---------- mockup chrome ---------- */
+  .chrome{
+    position:sticky; top:0; z-index:50;
+    background:var(--chrome); color:var(--chrome-ink);
+  }
+  .chrome-in{
+    max-width:1180px; margin:0 auto; padding:10px 20px;
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  .chrome-name{ font-family:var(--serif); font-weight:700; font-size:17px; letter-spacing:.01em; white-space:nowrap; }
+  .chrome-name small{ font-family:var(--mono); font-weight:400; font-size:11.5px; opacity:.62; margin-left:8px; letter-spacing:.06em; }
+  .tabs{ display:flex; gap:4px; margin-left:auto; flex-wrap:wrap; }
+  .tab{
+    border:1px solid transparent; background:transparent; color:inherit;
+    padding:7px 15px; border-radius:999px; font-size:14px; font-weight:600; min-height:36px;
+    opacity:.72; transition:opacity .2s,background .2s;
+  }
+  .tab:hover{ opacity:1; }
+  .tab[aria-selected="true"]{ background:var(--brass); color:#17181C; opacity:1; }
+  .mode-btn{
+    display:inline-flex; align-items:center; gap:7px;
+    border:1px solid rgba(247,243,234,.35); background:transparent; color:inherit;
+    padding:7px 14px; border-radius:999px; font-size:13.5px; font-weight:600; min-height:36px;
+  }
+  .mode-btn:hover{ border-color:var(--brass); }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 20px; }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:28px;
+    padding:52px 0 22px;
+  }
+  .mast-kicker{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.32em;
+    color:var(--brass-text); text-transform:uppercase; margin:0 0 10px;
+  }
+  .mast-title{
+    font-family:var(--serif); font-weight:900; margin:0;
+    font-size:clamp(52px,8vw,84px); line-height:1.02; letter-spacing:-.015em;
+    color:var(--ink);
+  }
+  .mast-title .dot{ color:var(--brass); }
+  .mast-sub{ margin:14px 0 0; color:var(--muted); font-size:15px; }
+  .mast-sub b{ color:var(--ink-2); font-weight:600; }
+
+  /* restrained piano-key strip — masthead edge only */
+  .keys{ flex:none; padding-bottom:6px; }
+  .keys-frame{
+    position:relative; width:154px; height:52px;
+    border:1px solid var(--line); overflow:hidden;
+    background:var(--key-white);
+  }
+  .keys-white{ position:absolute; inset:0; display:flex; }
+  .keys-white i{ flex:1; border-right:1px solid var(--line); background:var(--key-white); }
+  .keys-white i:last-child{ border-right:0; }
+  .keys-black{ position:absolute; inset:0; }
+  .keys-black i{
+    position:absolute; top:0; width:5.4%; height:58%;
+    background:var(--key-black); border-radius:0 0 3px 3px;
+  }
+  .keys-cap{
+    margin-top:8px; text-align:right;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.22em; color:var(--muted);
+  }
+
+  /* account nav (logged-in state): nickname · 관리자 · 프로필 · 로그아웃 */
+  .account{
+    display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+    font-size:13px; color:var(--muted);
+  }
+  .account .nick{ font-weight:700; color:var(--ink-2); padding:6px 8px 6px 0; display:inline-flex; align-items:center; gap:7px; }
+  .account .nick i{ width:7px; height:7px; border-radius:50%; background:var(--brass); flex:none; }
+  .account a{ padding:6px 8px; min-height:32px; display:inline-flex; align-items:center; border-radius:6px; }
+  .account a:hover{ color:var(--brass-text); }
+  .mast-side{ display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
+  .mast-side .account{ justify-content:flex-end; }
+
+  /* non-home pages: smaller top brand bar instead of the big masthead */
+  .brandbar{
+    display:none; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:26px 0 18px;
+  }
+  .brandbar .brand{
+    font-family:var(--serif); font-weight:900; font-size:30px; line-height:1.1; letter-spacing:-.01em;
+  }
+  .brandbar .brand .dot{ color:var(--brass); }
+  .brandbar .brand-tag{ color:var(--muted); font-size:14px; }
+  .brandbar .account{ margin-left:auto; }
+  body:not([data-view="home"]) .masthead{ display:none; }
+  body:not([data-view="home"]) .brandbar{ display:flex; }
+
+  /* one-line menu bar, after seoga's menubar.php:
+     real menu tree + (list/article only) board categories + 검색·글쓰기 */
+  .menu{
+    position:relative; z-index:40;
+    display:flex; align-items:center; gap:4px; flex-wrap:nowrap;
+    border-top:2px solid var(--ink); border-bottom:1px solid var(--line);
+    padding:6px 0;
+  }
+  .menu a{
+    padding:8px 11px; font-size:15px; font-weight:600; white-space:nowrap;
+    border-radius:8px; min-height:36px; display:inline-flex; align-items:center; gap:5px;
+  }
+  .menu a:hover{ color:var(--brass-text); }
+  .menu a.on{ color:var(--brass-text); box-shadow:inset 0 -2px 0 var(--brass); border-radius:0; }
+  .menu .caret{ font-size:10px; color:var(--muted); transition:transform .2s ease; }
+  .menu .spacer{ flex:1; }
+  .menu a.sub{ font-weight:500; color:var(--muted); font-size:14px; }
+  .menu a.sub:hover{ color:var(--ink); }
+  .menu a.write{
+    border:1px solid var(--brass); color:var(--brass-text);
+    padding:6px 16px; border-radius:999px; font-size:14px; margin-left:4px;
+  }
+  .menu a.write:hover{ background:var(--brass); color:#17181C; }
+
+  /* menu dropdowns: sub-links only, on parents that have children */
+  .nav-item{ position:relative; display:inline-flex; }
+  .dropdown{
+    display:none;
+    position:absolute; top:calc(100% + 8px); left:0; z-index:60;
+    min-width:196px; padding:6px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    box-shadow:var(--shadow);
+  }
+  .dropdown::before{ content:""; position:absolute; top:-10px; left:0; right:0; height:10px; }
+  .nav-item:hover .dropdown,
+  .nav-item:focus-within .dropdown,
+  .nav-item.open .dropdown{ display:block; animation:dropIn .18s ease; }
+  @keyframes dropIn{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+  .nav-item:hover .caret,
+  .nav-item:focus-within .caret,
+  .nav-item.open .caret{ transform:rotate(180deg); }
+  .dropdown a{
+    display:flex; width:100%; padding:9px 12px; min-height:38px;
+    font-size:14px; font-weight:500; color:var(--ink-2); border-radius:8px;
+  }
+  .dropdown a:hover{ background:var(--brass-soft); color:var(--brass-text); }
+  @media (prefers-reduced-motion: reduce){
+    .nav-item:hover .dropdown, .nav-item:focus-within .dropdown, .nav-item.open .dropdown{ animation:none; }
+    .menu .caret{ transition:none; }
+  }
+
+  /* board categories appended inside the same menu bar —
+     list & article screens only (seoga category_nav.php), never on home */
+  .nav-cats{ display:none; align-items:center; gap:2px; }
+  body[data-view="list"] .nav-cats,
+  body[data-view="article"] .nav-cats{ display:flex; }
+  .nav-divider{
+    width:1px; height:20px; background:var(--line); margin:0 10px 0 8px; flex:none;
+  }
+  .cat-label{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.18em;
+    color:var(--muted); margin-right:6px; white-space:nowrap;
+  }
+  .menu a.cat-link{
+    font-size:13.5px; font-weight:500; color:var(--muted);
+    padding:7px 9px; min-height:34px;
+  }
+  .menu a.cat-link:hover{ color:var(--ink); }
+  .menu a.cat-link.on{
+    color:var(--brass-text); font-weight:700;
+    background:var(--brass-soft); border-radius:999px; box-shadow:none;
+  }
+
+  /* five-line staff divider, used sparingly */
+  .staff{
+    height:21px; margin:44px 0;
+    background:repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 5px);
+    opacity:.85;
+  }
+  .staff.tight{ margin:30px 0; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce){
+    .panel.active{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  .sec-head{ display:flex; align-items:baseline; gap:14px; margin:0 0 22px; }
+  .sec-head h2{ font-family:var(--serif); font-size:24px; font-weight:700; margin:0; }
+  .sec-head .no{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; color:var(--brass-text); }
+  .sec-head .more{ margin-left:auto; font-size:13.5px; color:var(--muted); padding:8px 4px; }
+  .sec-head .more:hover{ color:var(--brass-text); }
+
+  .meta{ font-family:var(--mono); font-size:12px; letter-spacing:.05em; color:var(--muted); }
+  .cat{
+    display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em;
+    color:var(--brass-text);
+  }
+
+  /* ---------- home: lead phrase ---------- */
+  .lead{ padding:52px 0 8px; display:grid; grid-template-columns:1.55fr .9fr; gap:48px; align-items:end; }
+  .lead .cat{ margin-bottom:16px; }
+  .lead h1{
+    font-family:var(--serif); font-weight:700; margin:0;
+    font-size:clamp(30px,4.6vw,46px); line-height:1.28; letter-spacing:-.01em;
+  }
+  .lead h1 a:hover{ color:var(--smoke); }
+  html[data-theme="dark"] .lead h1 a:hover{ color:var(--brass-text); }
+  .lead .excerpt{ margin:20px 0 0; font-size:17px; line-height:1.8; color:var(--ink-2); max-width:34em; }
+  .lead .meta{ margin-top:22px; }
+  .lead-side{ border-left:1px solid var(--line); padding-left:30px; }
+  .lead-side .melody{ width:100%; height:auto; display:block; }
+  .lead-side p{ margin:14px 0 0; font-size:13.5px; line-height:1.75; color:var(--muted); }
+  .lead-side p b{ color:var(--ink-2); }
+
+  /* ---------- home: syncopated grid ---------- */
+  .swing{ display:grid; grid-template-columns:repeat(3,1fr); gap:0 40px; }
+  .swing .col{ display:flex; flex-direction:column; }
+  .swing .col:nth-child(2){ margin-top:56px; }   /* off-beat */
+  .swing .col:nth-child(3){ margin-top:18px; }
+  .post{
+    padding:26px 2px 30px; border-top:1px solid var(--line);
+  }
+  .post:first-child{ border-top:2px solid var(--ink); }
+  .post h3{
+    font-family:var(--serif); font-size:21px; font-weight:700; line-height:1.45;
+    margin:10px 0 0; letter-spacing:-.005em;
+  }
+  .post h3 a:hover{ color:var(--brass-text); }
+  .post p{ margin:10px 0 0; font-size:14.5px; line-height:1.75; color:var(--muted); }
+  .post .meta{ margin-top:14px; }
+  .post .row-top{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+
+  /* ---------- series: movements ---------- */
+  .movements{ display:grid; grid-template-columns:1fr 1fr; gap:0 56px; }
+  .movement{
+    display:flex; gap:20px; align-items:baseline;
+    padding:22px 2px; border-top:1px solid var(--line-soft);
+  }
+  .movement .roman{
+    font-family:var(--serif); font-size:15px; font-weight:700; color:var(--brass-text);
+    min-width:34px; letter-spacing:.06em;
+  }
+  .movement h3{ font-family:var(--serif); font-size:19px; font-weight:700; margin:0; }
+  .movement h3 a:hover{ color:var(--brass-text); }
+  .movement p{ margin:5px 0 0; font-size:13.5px; color:var(--muted); line-height:1.7; }
+  .movement .count{ margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap; }
+
+  /* ---------- recent comments ---------- */
+  .comments-home{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .comment-card{
+    background:var(--paper-2); border:1px solid var(--line-soft);
+    border-radius:var(--radius); padding:20px 22px;
+  }
+  .comment-card p{ margin:0; font-size:14.5px; line-height:1.75; color:var(--ink-2); }
+  .comment-card .who{ margin-top:14px; font-size:12.5px; color:var(--muted); }
+  .comment-card .who b{ color:var(--ink); font-weight:600; }
+  .comment-card .on-post{ color:var(--brass-text); font-weight:600; }
+
+  /* ---------- ad band + footer ---------- */
+  .adband{
+    margin:52px 0 0; border:1px dashed var(--line); border-radius:var(--radius);
+    padding:26px 20px; text-align:center; color:var(--muted);
+    font-size:13px; letter-spacing:.14em; background:var(--paper-2);
+  }
+  footer{ margin-top:56px; border-top:2px solid var(--ink); padding:40px 0 64px; }
+  .foot-grid{ display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:44px; }
+  .foot-brand{ font-family:var(--serif); font-size:30px; font-weight:900; margin:0; }
+  .foot-brand .dot{ color:var(--brass); }
+  .foot-desc{ margin:12px 0 0; font-size:13.5px; color:var(--muted); line-height:1.8; max-width:26em; }
+  footer h4{ margin:4px 0 14px; font-size:13px; letter-spacing:.14em; color:var(--brass-text); }
+  .news-form{ display:flex; gap:8px; }
+  .news-form input{
+    flex:1; min-width:0; padding:10px 14px; border-radius:10px;
+    border:1px solid var(--line); background:var(--paper-2); color:var(--ink);
+    font-family:inherit; font-size:14px; min-height:42px;
+  }
+  .news-form button{
+    border:0; border-radius:10px; padding:10px 18px; min-height:42px;
+    background:var(--smoke); color:#F7F3EA; font-weight:700; font-size:14px; white-space:nowrap;
+  }
+  html[data-theme="dark"] .news-form button{ background:var(--brass); color:#17181C; }
+  .news-note{ font-size:12.5px; color:var(--muted); margin:10px 0 0; min-height:1.4em; }
+  .foot-links{ list-style:none; margin:0; padding:0; }
+  .foot-links li{ margin:2px 0; }
+  .foot-links a{ display:inline-flex; align-items:center; min-height:34px; font-size:14px; color:var(--ink-2); padding:4px 0; }
+  .foot-links a:hover{ color:var(--brass-text); }
+  .foot-base{
+    margin-top:40px; padding-top:18px; border-top:1px solid var(--line-soft);
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.08em; color:var(--muted);
+  }
+
+  /* ---------- list view ---------- */
+  .list-head{ padding:48px 0 6px; }
+  .list-head h1{ font-family:var(--serif); font-size:clamp(32px,4.5vw,46px); font-weight:700; margin:0; }
+  .list-head p{ color:var(--muted); margin:12px 0 0; font-size:15px; }
+  .rows{ margin-top:14px; }
+  .row{
+    display:grid; grid-template-columns:104px 1fr auto; gap:26px; align-items:baseline;
+    padding:24px 4px; border-top:1px solid var(--line-soft);
+  }
+  .row:first-child{ border-top:2px solid var(--ink); }
+  .row .date{ font-family:var(--mono); font-size:13px; color:var(--muted); }
+  .row h3{ font-family:var(--serif); font-size:20px; font-weight:700; margin:0; line-height:1.45; }
+  .row h3 a:hover{ color:var(--brass-text); }
+  .row p{ margin:7px 0 0; font-size:14px; color:var(--muted); line-height:1.7; }
+  .row .tag{
+    font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--brass-text);
+    background:var(--brass-soft); padding:5px 12px; border-radius:999px; white-space:nowrap;
+  }
+  .pagination{ display:flex; gap:6px; justify-content:center; margin:38px 0 6px; flex-wrap:wrap; }
+  .pagination button{
+    min-width:40px; min-height:40px; padding:8px 12px; border-radius:10px;
+    border:1px solid var(--line); background:transparent; color:var(--ink-2);
+    font-size:14px; font-weight:600; font-family:var(--mono);
+  }
+  .pagination button.on{ background:var(--smoke); border-color:var(--smoke); color:#F7F3EA; }
+  html[data-theme="dark"] .pagination button.on{ background:var(--brass); border-color:var(--brass); color:#17181C; }
+
+  /* ---------- article view ---------- */
+  .actionbar{
+    display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+    padding:14px 0;
+  }
+  .actionbar a, .actionbar button{
+    display:inline-flex; align-items:center; min-height:36px;
+    padding:6px 14px; border-radius:999px; font-size:13.5px; font-weight:600;
+    border:1px solid var(--line); background:transparent; color:var(--ink-2);
+  }
+  .actionbar a:hover, .actionbar button:hover{ border-color:var(--brass); color:var(--brass-text); }
+  .actionbar .spacer{ flex:1; }
+  .actionbar .danger:hover{ border-color:#B04A3C; color:#B04A3C; }
+
+  .article-head{ padding:26px 0 0; max-width:820px; }
+  .article-head .cat{ margin-bottom:14px; }
+  .article-title{
+    font-family:var(--serif); font-weight:700; margin:0;
+    font-size:clamp(30px,4.6vw,46px); line-height:1.35; letter-spacing:-.01em;
+  }
+  .article-meta{ margin-top:18px; display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+  .summary{
+    margin:28px 0 0; padding:20px 24px; border-radius:var(--radius);
+    background:var(--smoke-soft); font-size:15px; line-height:1.8; color:var(--ink-2);
+  }
+  .summary b{ color:var(--brass-text); font-size:12px; letter-spacing:.14em; display:block; margin-bottom:6px; }
+  .tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+  .tags a{
+    font-size:13px; font-weight:600; color:var(--ink-2);
+    border:1px solid var(--line); padding:6px 13px; border-radius:999px;
+    display:inline-flex; align-items:center; min-height:34px;
+  }
+  .tags a:hover{ border-color:var(--brass); color:var(--brass-text); }
+
+  .article-grid{ display:grid; grid-template-columns:minmax(0,1fr) 272px; gap:56px; margin-top:14px; }
+  .body{ font-size:17px; line-height:1.95; color:var(--ink-2); max-width:44em; }
+  .body p{ margin:0 0 1.35em; }
+  .body p:first-of-type::first-letter{
+    font-family:var(--serif); font-weight:900; font-size:2.6em; line-height:1;
+    float:left; padding:6px 12px 0 0; color:var(--smoke);
+  }
+  html[data-theme="dark"] .body p:first-of-type::first-letter{ color:var(--brass-text); }
+  .body h2{
+    font-family:var(--serif); font-size:25px; font-weight:700; color:var(--ink);
+    margin:2em 0 .8em; line-height:1.45;
+  }
+  .body h2 .no{ font-family:var(--mono); font-size:13px; color:var(--brass-text); letter-spacing:.18em; display:block; margin-bottom:8px; font-weight:500; }
+  .body blockquote{
+    margin:2em 0; padding:6px 0 6px 26px; border-left:3px solid var(--brass);
+    font-family:var(--serif); font-size:19px; line-height:1.8; color:var(--ink);
+  }
+  .body ul{ margin:0 0 1.5em; padding-left:1.25em; }
+  .body li{ margin:.45em 0; }
+  .body li::marker{ color:var(--brass); }
+  .body code.inline{
+    font-family:var(--mono); font-size:.86em; background:var(--brass-soft);
+    color:var(--brass-text); padding:2px 7px; border-radius:6px;
+  }
+  .codeblock{
+    margin:2em 0; border-radius:var(--radius); overflow:hidden;
+    background:var(--code-bg); color:var(--code-ink); box-shadow:var(--shadow);
+  }
+  .codeblock .code-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 18px; border-bottom:1px solid rgba(247,243,234,.14);
+    font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:#9AA3B5;
+  }
+  .codeblock pre{
+    margin:0; padding:20px 22px; overflow-x:auto;
+    font-family:var(--mono); font-size:13.5px; line-height:1.75;
+  }
+  .codeblock .k{ color:#D2A85C; } .codeblock .s{ color:#A9C7A2; }
+  .codeblock .c{ color:#7C8698; font-style:italic; } .codeblock .f{ color:#9FB8DD; }
+
+  .rail{ padding-top:34px; }
+  .rail-box{ position:sticky; top:86px; }
+  .rail h4{ margin:0 0 6px; font-size:12.5px; letter-spacing:.16em; color:var(--brass-text); }
+  .rail .series-name{ font-family:var(--serif); font-size:19px; font-weight:700; margin:0 0 16px; line-height:1.45; }
+  .rail ol{ list-style:none; margin:0; padding:0; counter-reset:shelf; }
+  .rail li{ border-top:1px solid var(--line-soft); }
+  .rail li a{
+    display:flex; gap:12px; padding:12px 2px; font-size:14px; line-height:1.6;
+    color:var(--ink-2); align-items:baseline; min-height:40px;
+  }
+  .rail li a:hover{ color:var(--brass-text); }
+  .rail li .n{ font-family:var(--mono); font-size:11.5px; color:var(--muted); min-width:22px; }
+  .rail li.now a{ color:var(--brass-text); font-weight:700; }
+  .rail li.now .n{ color:var(--brass-text); }
+
+  .prevnext{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:48px; }
+  .prevnext a{
+    border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px;
+    background:var(--paper-2); display:block;
+  }
+  .prevnext a:hover{ border-color:var(--brass); }
+  .prevnext .dir{ font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; color:var(--brass-text); }
+  .prevnext .t{ font-family:var(--serif); font-weight:700; font-size:17px; line-height:1.5; margin-top:8px; }
+  .prevnext .next{ text-align:right; }
+
+  .comments{ margin-top:52px; max-width:820px; }
+  .comment{ display:flex; gap:16px; padding:22px 0; border-top:1px solid var(--line-soft); }
+  .avatar{
+    flex:none; width:42px; height:42px; border-radius:50%;
+    background:var(--smoke); color:#F7F3EA;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif); font-weight:700; font-size:16px;
+  }
+  html[data-theme="dark"] .avatar{ background:var(--brass); color:#17181C; }
+  .comment .who{ font-size:14px; font-weight:700; }
+  .comment .when{ font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:10px; font-weight:400; }
+  .comment p{ margin:6px 0 0; font-size:15px; line-height:1.8; color:var(--ink-2); }
+  .comment-form{ margin-top:26px; border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; background:var(--paper-2); }
+  .comment-form textarea{
+    width:100%; border:0; background:transparent; resize:vertical; min-height:72px;
+    font-family:inherit; font-size:15px; line-height:1.7; color:var(--ink); outline:none;
+  }
+  .comment-form .form-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:10px; }
+  .comment-form .hint{ font-size:12.5px; color:var(--muted); }
+  .comment-form button{
+    border:0; border-radius:999px; padding:9px 22px; min-height:40px;
+    background:var(--smoke); color:#F7F3EA; font-weight:700; font-size:14px;
+  }
+  html[data-theme="dark"] .comment-form button{ background:var(--brass); color:#17181C; }
+
+  /* ---------- design notes ---------- */
+  .notes-head{ padding:48px 0 4px; max-width:820px; }
+  .notes-head h1{ font-family:var(--serif); font-size:clamp(32px,4.5vw,46px); font-weight:700; margin:0; line-height:1.35; }
+  .notes-head p{ color:var(--muted); font-size:16px; line-height:1.85; margin:16px 0 0; }
+  .note-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:8px; }
+  .note-card{
+    border:1px solid var(--line-soft); border-radius:var(--radius);
+    background:var(--paper-2); padding:26px 28px;
+  }
+  .note-card.wide{ grid-column:1 / -1; }
+  .note-card h3{ font-family:var(--serif); font-size:20px; font-weight:700; margin:0 0 14px; }
+  .note-card h3 .no{ font-family:var(--mono); font-size:12px; color:var(--brass-text); letter-spacing:.18em; display:block; margin-bottom:7px; font-weight:500; }
+  .note-card p, .note-card li{ font-size:14.5px; line-height:1.85; color:var(--ink-2); }
+  .note-card p{ margin:0 0 12px; }
+  .note-card ul{ margin:0; padding-left:1.2em; }
+  .note-card li{ margin:.4em 0; }
+  .note-card li::marker{ color:var(--brass); }
+  .note-card code{ font-family:var(--mono); font-size:.88em; background:var(--brass-soft); color:var(--brass-text); padding:1px 6px; border-radius:5px; }
+
+  .swatches{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .swatch{ border:1px solid var(--line-soft); border-radius:10px; overflow:hidden; }
+  .swatch .chip-color{ height:52px; }
+  .swatch .sw-meta{ padding:9px 12px; background:var(--surface); }
+  .swatch .sw-name{ font-size:13px; font-weight:700; }
+  .swatch .sw-hex{ font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+
+  .type-scale{ width:100%; border-collapse:collapse; }
+  .type-scale td{ padding:10px 4px; border-top:1px solid var(--line-soft); vertical-align:baseline; }
+  .type-scale tr:first-child td{ border-top:0; }
+  .type-scale .spec{ font-family:var(--mono); font-size:11.5px; color:var(--muted); white-space:nowrap; padding-right:18px; }
+
+  .checklist{ columns:2; column-gap:40px; }
+  .checklist li{ break-inside:avoid; }
+  .popup-sample{
+    max-width:340px; margin-top:16px; border-radius:var(--radius);
+    background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
+    padding:22px 24px;
+  }
+  .popup-sample .p-title{ font-family:var(--serif); font-weight:700; font-size:17px; margin:0; }
+  .popup-sample p{ font-size:13.5px; margin:8px 0 0; color:var(--muted); }
+  .popup-sample .p-row{ display:flex; gap:8px; margin-top:16px; }
+  .popup-sample button{
+    flex:1; min-height:40px; border-radius:10px; font-weight:700; font-size:13.5px;
+    border:1px solid var(--line); background:transparent; color:var(--ink-2);
+  }
+  .popup-sample button.primary{ background:var(--smoke); border-color:var(--smoke); color:#F7F3EA; }
+  html[data-theme="dark"] .popup-sample button.primary{ background:var(--brass); border-color:var(--brass); color:#17181C; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px){
+    .lead{ grid-template-columns:1fr; gap:30px; }
+    .lead-side{ border-left:0; border-top:1px solid var(--line); padding:24px 0 0; }
+    .article-grid{ grid-template-columns:1fr; gap:10px; }
+    .rail-box{ position:static; }
+    .foot-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 760px){
+    .wrap{ padding:0 16px; }
+    .chrome-in{ padding:10px 16px; gap:10px; }
+    .tabs{ order:3; width:100%; margin-left:0; }
+    .chrome-name small{ display:none; }
+    .tab{ flex:1; padding:7px 6px; }
+    .mode-btn{ margin-left:auto; }
+    .masthead{ padding:36px 0 18px; flex-direction:column; align-items:flex-start; gap:14px; }
+    .keys{ display:none; }
+    .mast-side{ align-items:flex-start; }
+    .mast-side .account{ justify-content:flex-start; }
+    .brandbar{ padding:20px 0 14px; gap:8px 14px; }
+    .brandbar .account{ margin-left:0; width:100%; }
+    /* menu bar wraps instead of scrolling sideways; dropdowns anchor
+       to the whole bar so they never clip or overflow the viewport */
+    .menu{ flex-wrap:wrap; gap:2px; }
+    .menu .spacer{ display:none; }
+    .menu a{ padding:8px 7px; font-size:14.5px; }
+    .menu a.cat-link{ padding:7px 6px; font-size:12.5px; }
+    .cat-label{ letter-spacing:.1em; margin-right:2px; }
+    .menu a.write{ padding:6px 12px; margin-left:2px; }
+    .nav-cats{ flex-wrap:wrap; }
+    .nav-divider{ margin:0 6px 0 4px; }
+    .nav-item{ position:static; }
+    .dropdown{ left:0; top:calc(100% + 6px); min-width:210px; max-width:calc(100vw - 32px); }
+    .swing{ grid-template-columns:1fr; }
+    .swing .col:nth-child(2), .swing .col:nth-child(3){ margin-top:0; }
+    .movements{ grid-template-columns:1fr; }
+    .comments-home{ grid-template-columns:1fr; }
+    .row{ grid-template-columns:1fr auto; gap:8px 16px; }
+    .row .date{ grid-column:1 / -1; }
+    .prevnext{ grid-template-columns:1fr; }
+    .prevnext .next{ text-align:left; }
+    .note-grid{ grid-template-columns:1fr; }
+    .checklist{ columns:1; }
+    .foot-grid{ grid-template-columns:1fr; gap:30px; }
+    .body{ font-size:16px; }
+  }
+</style>
+</head>
+<body data-view="home">
+
+<!-- mockup chrome -->
+<div class="chrome">
+  <div class="chrome-in">
+    <div class="chrome-name">밤의 피아노<small>NOCTURNE · AICREO THEME MOCKUP</small></div>
+    <nav class="tabs" role="tablist" aria-label="시안 화면">
+      <button class="tab" role="tab" aria-selected="true" data-panel="home">홈</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="list">목록</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="article">글 읽기</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="notes">디자인 노트</button>
+    </nav>
+    <button class="mode-btn" id="modeBtn" type="button" aria-pressed="false">
+      <span id="modeIcon">☾</span><span id="modeLabel">밤 모드</span>
+    </button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 홈: 큰 마스트헤드 (날짜 · 제호 · 태그라인 · 계정 메뉴) -->
+  <header class="masthead">
+    <div>
+      <p class="mast-kicker">2026년 12월 14일 월요일 · jblove.net</p>
+      <p class="mast-title">미단재<span class="dot">.</span></p>
+      <p class="mast-sub"><b>도연과 웅파의 기록보관소</b> — 개발 이야기를 생활의 언어로</p>
+    </div>
+    <div class="mast-side">
+      <div class="keys" aria-hidden="true">
+        <div class="keys-frame">
+          <div class="keys-white"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="keys-black">
+            <i style="left:4.4%"></i><i style="left:11.6%"></i><i style="left:25.9%"></i><i style="left:33%"></i><i style="left:40.2%"></i>
+            <i style="left:54.4%"></i><i style="left:61.6%"></i><i style="left:75.9%"></i><i style="left:83%"></i><i style="left:90.2%"></i>
+          </div>
+        </div>
+      </div>
+      <nav class="account" aria-label="계정 메뉴">
+        <span class="nick"><i aria-hidden="true"></i>웅파</span>
+        <a href="#">관리자</a>
+        <a href="#">프로필</a>
+        <a href="#">로그아웃</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 목록·글 읽기·디자인 노트: 작은 브랜드바 -->
+  <header class="brandbar">
+    <a class="brand" href="#" data-goto="home">미단재<span class="dot">.</span></a>
+    <span class="brand-tag">도연과 웅파의 기록보관소</span>
+    <nav class="account" aria-label="계정 메뉴">
+      <span class="nick"><i aria-hidden="true"></i>웅파</span>
+      <a href="#">관리자</a>
+      <a href="#">프로필</a>
+      <a href="#">로그아웃</a>
+    </nav>
+  </header>
+
+  <!-- 한 줄 메뉴바: 실제 메뉴 트리 + (목록·글 읽기에서만) 게시판 카테고리 + 검색·글쓰기.
+       홈에서는 메뉴 트리와 검색·글쓰기만 나온다. 카테고리는 홈에 두지 않는다. -->
+  <nav class="menu" aria-label="주 메뉴">
+    <a href="#" class="menu-link on" data-menu="home" data-goto="home" aria-current="page">홈</a>
+    <span class="nav-item">
+      <a href="#" class="menu-link" aria-haspopup="true" aria-expanded="false">웅파네<span class="caret" aria-hidden="true">▾</span></a>
+      <span class="dropdown" role="group" aria-label="웅파네 하위 메뉴">
+        <a href="#">웅파네 낙서장</a>
+        <a href="#">웅파네 사진갤러리</a>
+      </span>
+    </span>
+    <span class="nav-item">
+      <a href="#" class="menu-link" aria-haspopup="true" aria-expanded="false">도연<span class="caret" aria-hidden="true">▾</span></a>
+      <span class="dropdown" role="group" aria-label="도연 하위 메뉴">
+        <a href="#">도연 낙서장</a>
+        <a href="#">도연 사진갤러리</a>
+      </span>
+    </span>
+    <span class="nav-item">
+      <a href="#" class="menu-link" data-menu="woongpa" aria-haspopup="true" aria-expanded="false">웅파<span class="caret" aria-hidden="true">▾</span></a>
+      <span class="dropdown" role="group" aria-label="웅파 하위 메뉴">
+        <a href="#">웅파는요?</a>
+        <a href="#" data-goto="list">블로그</a>
+        <a href="#">글 시리즈</a>
+      </span>
+    </span>
+
+    <!-- 게시판 카테고리: 목록·글 읽기 화면에서만 메뉴바 안에 이어 붙는다 -->
+    <span class="nav-cats" role="group" aria-label="게시판 카테고리">
+      <span class="nav-divider" aria-hidden="true"></span>
+      <span class="cat-label">카테고리</span>
+      <a href="#" class="cat-link" data-cat="전체">전체</a>
+      <a href="#" class="cat-link" data-cat="공지">공지</a>
+      <a href="#" class="cat-link on" data-cat="AI개발" aria-current="page">AI개발</a>
+      <a href="#" class="cat-link" data-cat="끄적임">끄적임</a>
+      <a href="#" class="cat-link" data-cat="일상">일상</a>
+    </span>
+
+    <span class="spacer"></span>
+    <a href="#" class="sub">검색</a>
+    <a href="#" class="write">글쓰기</a>
+  </nav>
+
+  <!-- ============ 홈 ============ -->
+  <main class="panel active" id="panel-home" role="tabpanel">
+    <section class="lead">
+      <div>
+        <span class="cat">AI개발 · 오늘의 첫 프레이즈</span>
+        <h1><a href="#" data-goto="article">SaaS 열세 개를 만들고 나서야,<br>파는 일을 배우기 시작했다</a></h1>
+        <p class="excerpt">만드는 일은 익숙해졌는데 파는 일은 매번 처음 같다. AISensus를 전면에 세우고, 진단 패키지 하나만 가격을 공개하기로 한 결정까지 — 지난 한 달의 기록을 정리한다.</p>
+        <p class="meta">2026. 12. 14 · 변종원 · 댓글 12</p>
+      </div>
+      <aside class="lead-side">
+        <svg class="melody" viewBox="0 0 320 120" role="img" aria-label="오선 위를 오르내리는 선율 점들의 추상 표현">
+          <g stroke="currentColor" opacity=".28">
+            <line x1="0" y1="30" x2="320" y2="30"/><line x1="0" y1="45" x2="320" y2="45"/>
+            <line x1="0" y1="60" x2="320" y2="60"/><line x1="0" y1="75" x2="320" y2="75"/>
+            <line x1="0" y1="90" x2="320" y2="90"/>
+          </g>
+          <polyline points="18,75 58,60 98,67 138,38 178,52 218,30 258,60 302,45"
+            fill="none" stroke="#B08A3C" stroke-width="1.6" stroke-linejoin="round"/>
+          <g fill="#22314A">
+            <circle cx="18" cy="75" r="5"/><circle cx="58" cy="60" r="5"/><circle cx="98" cy="67" r="5"/>
+            <circle cx="138" cy="38" r="5"/><circle cx="178" cy="52" r="5"/><circle cx="218" cy="30" r="5"/>
+            <circle cx="258" cy="60" r="5"/><circle cx="302" cy="45" r="5"/>
+          </g>
+        </svg>
+        <p><b>선율처럼 읽히는 홈.</b> 대표 글 하나가 첫 프레이즈를 열고, 이어지는 글들은 박자를 비껴 앉습니다. 여백이 쉼표입니다.</p>
+      </aside>
+    </section>
+
+    <div class="staff" aria-hidden="true"></div>
+
+    <section aria-label="최근 글">
+      <div class="sec-head">
+        <span class="no">PHRASE 02</span><h2>최근 글</h2>
+        <a class="more" href="#" data-goto="list">전체 보기 →</a>
+      </div>
+      <div class="swing">
+        <div class="col">
+          <article class="post">
+            <div class="row-top"><span class="cat">AI개발</span><span class="meta">12.14</span></div>
+            <h3><a href="#" data-goto="article">Claude Code의 컨텍스트를 줄였더니, 개발이 빨라졌다</a></h3>
+            <p>세션 시작 토큰을 재고, 플러그인과 MCP를 하나씩 덜어낸 기록. 덜어내는 일이 곧 설계였다.</p>
+            <p class="meta">댓글 8 · 조회 412</p>
+          </article>
+          <article class="post">
+            <div class="row-top"><span class="cat">끄적임</span><span class="meta">12.13</span></div>
+            <h3><a href="#">새벽의 SSH 시도들과 fail2ban 밴 목록을 읽는 법</a></h3>
+            <p>집 서버의 문을 두드리는 소리들을 아침 브리핑으로 모으기까지. 키 인증만 남긴 뒤의 풍경.</p>
+            <p class="meta">댓글 5 · 조회 268</p>
+          </article>
+        </div>
+        <div class="col">
+          <article class="post">
+            <div class="row-top"><span class="cat">AI개발</span><span class="meta">12.14</span></div>
+            <h3><a href="#">열네 개 프로젝트 보안 점검, 그리고 일괄 업데이트</a></h3>
+            <p>composer audit를 전 프로젝트에 돌리고 보안 PR 열네 개를 하루에 머지한 월요일의 기록.</p>
+            <p class="meta">댓글 3 · 조회 197</p>
+          </article>
+          <article class="post">
+            <div class="row-top"><span class="cat">끄적임</span><span class="meta">12.13</span></div>
+            <h3><a href="#">서가 테마를 배포하고, 크리스마스 특집호를 준비하며</a></h3>
+            <p>신문 같은 일간, 책장 같은 서가. 테마를 갈아입히는 일은 블로그의 계절을 바꾸는 일이다.</p>
+            <p class="meta">댓글 6 · 조회 341</p>
+          </article>
+        </div>
+        <div class="col">
+          <article class="post">
+            <div class="row-top"><span class="cat">일상</span><span class="meta">12.14</span></div>
+            <h3><a href="#">차차와, 포털 너머에서 손짓하는 또 다른 차차</a></h3>
+            <p>집고양이 차차의 애니메이션 세 번째 에피소드. 반전은 이미 정해졌고, 아침이 오면 공개된다.</p>
+            <p class="meta">댓글 14 · 조회 529</p>
+          </article>
+          <article class="post">
+            <div class="row-top"><span class="cat">AI개발</span><span class="meta">12.12</span></div>
+            <h3><a href="#">CodeIgniter 4 새 버전이 나오면, 무엇부터 확인할까</a></h3>
+            <p>버전 모니터를 만들어 두고 릴리스 노트를 대조하는 습관. 파일럿 프로젝트부터 올리는 이유.</p>
+            <p class="meta">댓글 4 · 조회 233</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="staff" aria-hidden="true"></div>
+
+    <section aria-label="시리즈">
+      <div class="sec-head">
+        <span class="no">PHRASE 03</span><h2>시리즈</h2>
+        <a class="more" href="#">시리즈 전체 →</a>
+      </div>
+      <div class="movements">
+        <div class="movement">
+          <span class="roman">I</span>
+          <div><h3><a href="#">AI와 함께 개발하기</a></h3><p>Claude Code와 Muse, 두 도구와 일하는 방식의 기록</p></div>
+          <span class="count">42편</span>
+        </div>
+        <div class="movement">
+          <span class="roman">II</span>
+          <div><h3><a href="#">AISensus 만들기</a></h3><p>판정하지 않는 AI 인터뷰 플랫폼을 세우는 과정</p></div>
+          <span class="count">18편</span>
+        </div>
+        <div class="movement">
+          <span class="roman">III</span>
+          <div><h3><a href="#">서버 운영 일지</a></h3><p>집 서버와 클라우드를 지키고 다듬는 밤의 작업들</p></div>
+          <span class="count">27편</span>
+        </div>
+        <div class="movement">
+          <span class="roman">IV</span>
+          <div><h3><a href="#">미단재 테마 공방</a></h3><p>일간에서 서가로, 계절마다 갈아입는 블로그의 옷</p></div>
+          <span class="count">9편</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="staff" aria-hidden="true"></div>
+
+    <section aria-label="최근 댓글">
+      <div class="sec-head">
+        <span class="no">PHRASE 04</span><h2>최근 댓글</h2>
+      </div>
+      <div class="comments-home">
+        <div class="comment-card">
+          <p>“컨텍스트를 줄이는 게 곧 설계라는 말이 와닿네요. 저도 플러그인부터 정리해 봐야겠습니다.”</p>
+          <p class="who"><b>개발자 K</b> · <span class="on-post">Claude Code의 컨텍스트를…</span></p>
+        </div>
+        <div class="comment-card">
+          <p>“포털 너머 차차라니, 내일 아침이 기다려집니다. 우리 집 고양이도 저렇게 손짓하면 좋겠어요.”</p>
+          <p class="who"><b>밤산책</b> · <span class="on-post">차차와, 포털 너머에서…</span></p>
+        </div>
+        <div class="comment-card">
+          <p>“진단 패키지만 가격을 공개한 판단이 궁금했는데, 글 읽고 납득이 됐습니다. 응원합니다.”</p>
+          <p class="who"><b>솔로프리너</b> · <span class="on-post">SaaS 열세 개를 만들고…</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 목록 ============ -->
+  <main class="panel" id="panel-list" role="tabpanel">
+    <!-- 게시판 머리: 카테고리 필터 줄은 두지 않는다.
+         카테고리 이동과 현재 분류 표시는 위 메뉴바의 카테고리 그룹이 맡는다. -->
+    <section class="list-head">
+      <span class="cat">웅파 게시판</span>
+      <h1>블로그</h1>
+      <p>개발과 일상의 시간순 기록입니다. 지금은 <b id="listCatName">AI개발</b> 카테고리의 글을 최신순으로 보고 있습니다.</p>
+    </section>
+
+    <section class="rows" aria-label="글 목록">
+      <article class="row">
+        <span class="date">2026.12.14</span>
+        <div>
+          <h3><a href="#" data-goto="article">Claude Code의 컨텍스트를 줄였더니, 개발이 빨라졌다</a></h3>
+          <p>세션 시작 토큰을 재고, 플러그인과 MCP를 하나씩 덜어낸 기록.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+      <article class="row">
+        <span class="date">2026.12.14</span>
+        <div>
+          <h3><a href="#">SaaS 열세 개를 만들고 나서야, 파는 일을 배우기 시작했다</a></h3>
+          <p>AISensus를 전면에 세우기로 한 결정과, 가격을 하나만 공개한 이유.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+      <article class="row">
+        <span class="date">2026.12.13</span>
+        <div>
+          <h3><a href="#">터미널 CLI와 데스크톱 앱, 토큰으로 재 본 차이</a></h3>
+          <p>같은 작업인데 시작 토큰이 두 배 가까이 차이 났다. 측정하고 나서야 습관을 바꿨다.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+      <article class="row">
+        <span class="date">2026.12.12</span>
+        <div>
+          <h3><a href="#">판정하지 않는 인터뷰 — AISensus의 관찰 요약</a></h3>
+          <p>합격과 불합격 점수 대신, 근거와 함께 관찰만 남기는 설계에 대하여.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+      <article class="row">
+        <span class="date">2026.12.12</span>
+        <div>
+          <h3><a href="#">Claude 계정 두 개를 오가며 일하는 법</a></h3>
+          <p>설정 디렉터리를 나누고 별칭 하나로 전환하는, 소소하지만 확실한 워크플로.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+      <article class="row">
+        <span class="date">2026.12.11</span>
+        <div>
+          <h3><a href="#">작업 기록이 블로그 글이 되는 파이프라인</a></h3>
+          <p>세션 로그를 읽어 대표 이미지와 함께 글을 쓰는 스킬을 만든 이야기.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+      <article class="row">
+        <span class="date">2026.12.10</span>
+        <div>
+          <h3><a href="#">스펙 문서를 먼저 쓰고, 개발은 그다음에</a></h3>
+          <p>CLAUDE.md와 docs/의 스펙이 스테이징 로드맵이 되기까지의 습관 정리.</p>
+        </div>
+        <span class="tag">AI개발</span>
+      </article>
+    </section>
+
+    <nav class="pagination" aria-label="페이지 이동">
+      <button type="button">‹</button>
+      <button type="button" class="on">1</button>
+      <button type="button">2</button>
+      <button type="button">3</button>
+      <button type="button">4</button>
+      <button type="button">5</button>
+      <button type="button">›</button>
+    </nav>
+  </main>
+
+  <!-- ============ 글 읽기 ============ -->
+  <main class="panel" id="panel-article" role="tabpanel">
+    <div class="actionbar">
+      <a href="#" data-goto="list">목록</a>
+      <a href="#">글쓰기</a>
+      <span class="spacer"></span>
+      <a href="#">수정</a>
+      <button type="button" class="danger">삭제</button>
+    </div>
+
+    <article>
+      <header class="article-head">
+        <span class="cat">AI개발 · 시리즈 「AI와 함께 개발하기」 42번째 글</span>
+        <h1 class="article-title">Claude Code의 컨텍스트를 줄였더니, 개발이 빨라졌다</h1>
+        <div class="article-meta">
+          <span class="meta">2026. 12. 14 18:02</span>
+          <span class="meta">변종원</span>
+          <span class="meta">조회 412 · 댓글 8</span>
+        </div>
+        <div class="summary">
+          <b>요약</b>
+          세션 시작 토큰을 측정하고 플러그인·MCP·도구 정의를 하나씩 덜어냈더니, 같은 작업이 눈에 띄게 가벼워졌다. 컨텍스트를 줄이는 일은 곧 설계였다는 기록.
+        </div>
+        <div class="tags">
+          <a href="#">#Claude Code</a><a href="#">#컨텍스트</a><a href="#">#개발환경</a><a href="#">#토큰</a>
+        </div>
+      </header>
+
+      <div class="article-grid">
+        <div class="body">
+          <p>어느 날 문득, 아무 말도 하지 않았는데 세션이 이미 무겁다는 느낌이 들었다. 상태줄에 찍힌 숫자를 보니 시작부터 수만 토큰이 올라가 있었다. 도구는 많을수록 좋은 줄 알았는데, 정작 매일 쓰는 것은 몇 개뿐이었다.</p>
+          <p>그래서 재기 시작했다. 플러그인을 하나 끄고, MCP 서버를 하나 내리고, 그때마다 새 세션의 시작 토큰을 기록했다. 감으로 하던 정리가 숫자로 바뀌자, 무엇을 남길지가 분명해졌다.</p>
+
+          <h2><span class="no">01</span>덜어내는 순서</h2>
+          <p>기준은 단순했다. <strong>최근 일주일 안에 실제로 쓴 것만 남긴다.</strong> 자동 압축 기준을 낮추고, 출력 상한을 정하고, 쓰지 않는 도구는 사용자 호출 전용으로 돌렸다. 설정 파일은 백업을 남기고 한 번에 하나씩만 바꿨다.</p>
+          <blockquote>컨텍스트를 줄이는 일은 절약이 아니라 설계였다. 무엇을 보게 할지를 정하는 일이 곧, 어떻게 일할지를 정하는 일이었다.</blockquote>
+          <p>특히 효과가 컸던 것은 도구 검색을 켜 둔 채로 두는 것이었다. 정의를 미리 다 싣지 않으니 시작이 가벼워졌고, 필요한 도구는 필요할 때 불려 왔다. 반대로 설정을 잘못 건드리면 백여 개 도구가 한꺼번에 실리는 사고도 겪었다. 측정하지 않았다면 몰랐을 일이다.</p>
+
+          <h2><span class="no">02</span>숫자로 확인하기</h2>
+          <p>상태줄에는 실제 입력 토큰과 자동 압축 한도, 전체 창 대비 비율을 함께 띄웠다. 예를 들어 <code class="inline">70,446/200k 35%</code> 같은 표기다. 숫자가 눈에 보이니, 세션이 길어질 때 스스로 작업을 나누게 됐다.</p>
+          <div class="codeblock">
+            <div class="code-head"><span>statusline — 토큰 표기</span><span>bash</span></div>
+            <pre><span class="c"># 실제 입력 / 자동 압축 한도 / 전체 창 비율</span>
+<span class="k">printf</span> <span class="s">"%s/%sk %s%% (전체 %s%%)"</span> \
+  <span class="s">"$used"</span> <span class="s">"$limit_k"</span> <span class="s">"$pct"</span> <span class="s">"$full_pct"</span>
+
+<span class="c"># 70,446/200k 35% (전체 7%)</span></pre>
+          </div>
+          <p>개발 쪽 코드도 같은 원칙으로 다듬었다. 응답은 언제나 같은 모양으로 — 상태와 데이터와 메시지를 담은 응답 래퍼 하나로 통일하니, 읽는 쪽도 쓰는 쪽도 헷갈릴 일이 줄었다.</p>
+          <div class="codeblock">
+            <div class="code-head"><span>app/Controllers/Board.php</span><span>php</span></div>
+            <pre><span class="k">public function</span> <span class="f">show</span>(<span class="k">int</span> $id)
+{
+    $post = $this-&gt;posts-&gt;<span class="f">find</span>($id);
+
+    <span class="k">return</span> $this-&gt;response-&gt;<span class="f">setJSON</span>([
+        <span class="s">'status'</span>  =&gt; <span class="s">'ok'</span>,
+        <span class="s">'data'</span>    =&gt; $post,
+        <span class="s">'message'</span> =&gt; <span class="s">''</span>,
+    ]);
+}</pre>
+          </div>
+
+          <h2><span class="no">03</span>남긴 것들</h2>
+          <ul>
+            <li>매일 쓰는 플러그인 두 개와, 호출할 때만 켜지는 도구들</li>
+            <li>측정 가능한 상태줄 — 숫자가 보이면 습관이 바뀐다</li>
+            <li>설정을 바꿀 때마다 남기는 백업 파일 하나</li>
+          </ul>
+          <p>피아노를 치는 사람에게 쉼표는 비어 있는 시간이 아니다. 다음 음을 준비하는 시간이다. 컨텍스트의 여백도 그랬다. 덜어낸 자리만큼, 정작 중요한 말이 또렷해졌다.</p>
+        </div>
+
+        <aside class="rail" aria-label="시리즈 목록">
+          <div class="rail-box">
+            <h4>시리즈</h4>
+            <p class="series-name">AI와 함께 개발하기</p>
+            <ol>
+              <li><a href="#"><span class="n">39</span><span>스펙 문서를 먼저 쓰고, 개발은 그다음에</span></a></li>
+              <li><a href="#"><span class="n">40</span><span>작업 기록이 블로그 글이 되는 파이프라인</span></a></li>
+              <li><a href="#"><span class="n">41</span><span>터미널 CLI와 데스크톱 앱, 토큰으로 재 본 차이</span></a></li>
+              <li class="now"><a href="#"><span class="n">42</span><span>Claude Code의 컨텍스트를 줄였더니, 개발이 빨라졌다</span></a></li>
+              <li><a href="#"><span class="n">43</span><span>두 개의 계정을 오가며 일하는 법</span></a></li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="prevnext" aria-label="이전 다음 글">
+        <a href="#">
+          <span class="dir">← 이전 글</span>
+          <div class="t">터미널 CLI와 데스크톱 앱, 토큰으로 재 본 차이</div>
+        </a>
+        <a href="#" class="next">
+          <span class="dir">다음 글 →</span>
+          <div class="t">SaaS 열세 개를 만들고 나서야, 파는 일을 배우기 시작했다</div>
+        </a>
+      </nav>
+
+      <div class="actionbar" style="margin-top:26px; border-top:1px solid var(--line-soft);">
+        <a href="#" data-goto="list">목록</a>
+        <a href="#">글쓰기</a>
+        <span class="spacer"></span>
+        <a href="#">수정</a>
+        <button type="button" class="danger">삭제</button>
+      </div>
+
+      <section class="comments" aria-label="댓글">
+        <div class="sec-head"><span class="no">COMMENTS</span><h2>댓글 8</h2></div>
+        <div class="comment">
+          <div class="avatar" aria-hidden="true">K</div>
+          <div>
+            <span class="who">개발자 K</span><span class="when">2026.12.14 19:21</span>
+            <p>컨텍스트를 줄이는 게 곧 설계라는 말이 와닿네요. 저도 플러그인부터 정리해 봐야겠습니다. 상태줄 표기도 따라 해 볼게요.</p>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar" aria-hidden="true">밤</div>
+          <div>
+            <span class="who">밤산책</span><span class="when">2026.12.14 20:03</span>
+            <p>마지막 문단의 쉼표 비유가 참 좋습니다. 개발 글인데 밤에 읽는 에세이 같아요.</p>
+          </div>
+        </div>
+        <form class="comment-form" id="commentForm">
+          <textarea placeholder="댓글을 남겨 주세요. 밤의 선율에 한 음 보태듯이." aria-label="댓글 입력"></textarea>
+          <div class="form-row">
+            <span class="hint" id="commentHint">시안 화면이라 댓글은 실제로 등록되지 않습니다.</span>
+            <button type="submit">댓글 등록</button>
+          </div>
+        </form>
+      </section>
+    </article>
+  </main>
+
+  <!-- ============ 디자인 노트 ============ -->
+  <main class="panel" id="panel-notes" role="tabpanel">
+    <section class="notes-head">
+      <span class="cat">DESIGN NOTES</span>
+      <h1>밤의 피아노 — 선율을 레이아웃으로 옮기는 법</h1>
+      <p>재즈 피아노의 선율은 음표 그림이 아니라 리듬에 있습니다. 강한 첫 프레이즈, 박자를 비껴 앉는 다음 음들, 그리고 쉼표 같은 여백. 이 테마는 그 리듬을 블로그의 그리드로 번역합니다. 악기 사진도, 음표 클립아트도 없이요.</p>
+    </section>
+
+    <div class="staff tight" aria-hidden="true"></div>
+
+    <div class="note-grid">
+      <section class="note-card">
+        <h3><span class="no">01 · CONCEPT</span>컨셉</h3>
+        <p><strong>밤의 피아노 (nocturne).</strong> 늦은 밤, 혼자 치는 재즈 피아노의 선율처럼 즉흥적이되 흐트러지지 않는 화면. 개발이 중심인 블로그이므로 악기점 같은 장식은 배제하고, 리듬과 여백으로만 음악을 암시합니다.</p>
+        <ul>
+          <li>대표 글 = 첫 프레이즈. 가장 큰 활자로 한 번 강하게</li>
+          <li>최근 글 그리드 = 싱코페이션. 가운데 열이 늦게 들어옵니다</li>
+          <li>오선(다섯 줄)은 구역 사이에만, 아주 옅게</li>
+          <li>건반 모티프는 마스트헤드 가장자리에만 절제해서</li>
+        </ul>
+      </section>
+
+      <section class="note-card">
+        <h3><span class="no">02 · RHYTHM</span>선율·싱코페이션 규칙</h3>
+        <ul>
+          <li>홈 그리드 3열: 1열 기준선, 2열 +56px, 3열 +18px 오프셋</li>
+          <li>읽는 순서와 정렬 축은 유지 — 비껴 앉되 줄은 맞춥니다</li>
+          <li>모바일에서는 오프셋을 접어 한 열로, 리듬은 간격으로만</li>
+          <li>구역 사이는 오선 구분선 하나로 충분합니다. 남발 금지</li>
+          <li>시리즈는 로마 숫자로 악장처럼, 이름은 그대로 「시리즈」</li>
+        </ul>
+      </section>
+
+      <section class="note-card">
+        <h3><span class="no">03 · PALETTE — LIGHT</span>라이트 팔레트</h3>
+        <div class="swatches">
+          <div class="swatch"><div class="chip-color" style="background:#F7F3EA"></div><div class="sw-meta"><div class="sw-name">건반 아이보리 · 배경</div><div class="sw-hex">#F7F3EA</div></div></div>
+          <div class="swatch"><div class="chip-color" style="background:#17181C"></div><div class="sw-meta"><div class="sw-name">흑단 잉크 · 본문</div><div class="sw-hex">#17181C</div></div></div>
+          <div class="swatch"><div class="chip-color" style="background:#22314A"></div><div class="sw-meta"><div class="sw-name">미드나잇 스모크블루 · 주색</div><div class="sw-hex">#22314A</div></div></div>
+          <div class="swatch"><div class="chip-color" style="background:#B08A3C"></div><div class="sw-meta"><div class="sw-name">브라스 · 유일한 따뜻한 액센트</div><div class="sw-hex">#B08A3C</div></div></div>
+        </div>
+        <p style="margin-top:14px">보조 텍스트는 뮤트 슬레이트 <code>#6B7078</code>, 작은 브라스 글자는 명도를 낮춘 <code>#83631F</code>로 대비를 확보합니다.</p>
+      </section>
+
+      <section class="note-card">
+        <h3><span class="no">04 · PALETTE — DARK</span>다크 팔레트</h3>
+        <div class="swatches">
+          <div class="swatch"><div class="chip-color" style="background:#0E1320"></div><div class="sw-meta"><div class="sw-name">깊은 청흑 밤 · 배경</div><div class="sw-hex">#0E1320</div></div></div>
+          <div class="swatch"><div class="chip-color" style="background:#F2EDDF"></div><div class="sw-meta"><div class="sw-name">아이보리 · 본문</div><div class="sw-hex">#F2EDDF</div></div></div>
+          <div class="swatch"><div class="chip-color" style="background:#16203A"></div><div class="sw-meta"><div class="sw-name">스모크블루 서피스</div><div class="sw-hex">#16203A</div></div></div>
+          <div class="swatch"><div class="chip-color" style="background:#D2A85C"></div><div class="sw-meta"><div class="sw-name">브라스 · 액센트</div><div class="sw-hex">#D2A85C</div></div></div>
+        </div>
+        <p style="margin-top:14px">상단 「밤 모드」 토글로 두 모드를 오가며 확인할 수 있습니다. 코드 블록은 두 모드 모두 어두운 스모크블루 바탕을 유지합니다.</p>
+      </section>
+
+      <section class="note-card">
+        <h3><span class="no">05 · TYPOGRAPHY</span>타이포그래피</h3>
+        <table class="type-scale">
+          <tr><td class="spec">마스트헤드<br>Serif 900 · 52–84px</td><td style="font-family:var(--serif);font-weight:900;font-size:40px;line-height:1.1">미단재.</td></tr>
+          <tr><td class="spec">글 제목<br>Serif 700 · clamp(30,4.6vw,46)</td><td style="font-family:var(--serif);font-weight:700;font-size:27px;line-height:1.35">선율처럼 읽히는 제목</td></tr>
+          <tr><td class="spec">본문<br>Sans · 17px / 1.95</td><td style="font-size:15.5px;line-height:1.8">넉넉한 행간으로 밤에도 눈이 편하게. 첫 문단만 드롭캡으로 프레이즈의 시작을 알립니다.</td></tr>
+          <tr><td class="spec">메타·날짜<br>Mono · 12px</td><td style="font-family:var(--mono);font-size:13px">2026. 12. 14 · COMMENTS 8</td></tr>
+        </table>
+        <p style="margin-top:12px">글 제목은 서가 테마에서 정한 <code>clamp(30px, 4.6vw, 46px)</code>를 그대로 써서 마스트헤드와 위계가 겹치지 않습니다.</p>
+      </section>
+
+      <section class="note-card">
+        <h3><span class="no">06 · POPUP</span>팝업 샘플</h3>
+        <p>기존 팝업 기능은 그대로 유지하고, 카드 표면만 테마 토큰을 따릅니다.</p>
+        <div class="popup-sample" role="img" aria-label="팝업 디자인 샘플">
+          <p class="p-title">크리스마스 특집호 안내</p>
+          <p>12월 20일부터 31일까지, 미단재는 특집호 테마로 발행됩니다.</p>
+          <div class="p-row">
+            <button type="button">오늘 하루 보지 않기</button>
+            <button type="button" class="primary">확인</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="note-card wide">
+        <h3><span class="no">07 · AICREO MEMO</span>AICreo 구현 메모</h3>
+        <p>새 테마 폴더 <code>nocturne</code>를 기존 테마 옆에 추가하고, <strong>ilgan · seoga · ilgan-noel은 건드리지 않습니다.</strong> 활성화와 롤백은 관리자 테마 전환으로만 이뤄집니다. 색·활자·간격은 CSS 토큰(변수)으로 정의해 게시판·시리즈·글 보기 코어 화면이 테마 CSS만으로 입혀지게 합니다. 라이트/다크는 토큰 세트 교체로 대응합니다.</p>
+        <p><strong>메뉴바는 서가 테마의 구조를 그대로 따릅니다.</strong> 한 줄 메뉴바(<code>menubar</code>)에는 실제 메뉴 트리(홈·웅파네▾·도연▾·웅파▾, 하위 링크 드롭다운)와 오른쪽 끝 검색·글쓰기가 들어가고, 게시판 카테고리(전체·공지·AI개발·끄적임·일상)는 별도 줄이 아니라 <strong>목록·글 읽기 화면에서만</strong> 카테고리 섹션(<code>category_nav</code>)으로 같은 메뉴바 안에 세로 구분선 뒤에 이어 붙습니다. <strong>홈 메뉴바에는 카테고리를 두지 않습니다</strong> — 홈에서는 메뉴 트리와 검색·글쓰기만 보입니다. 헤더도 서가와 같이 홈은 큰 마스트헤드(날짜·제호·태그라인·계정 메뉴), 그 외 화면은 작은 브랜드바를 씁니다.</p>
+        <p><strong>보존 체크리스트</strong> — 구현 시 항목별로 대조합니다.</p>
+        <ul class="checklist">
+          <li>한 줄 메뉴바: 실제 메뉴 트리 홈·웅파네▾·도연▾·웅파▾ (드롭다운은 하위 링크만)</li>
+          <li>홈: 메뉴 트리 + 검색·글쓰기만, 카테고리 없음</li>
+          <li>목록·글 읽기: 카테고리를 메뉴바 안에 이어 붙이고 활성 카테고리 표시, 별도 카테고리 줄·필터 없음</li>
+          <li>검색·글쓰기는 모든 화면 메뉴바 오른쪽 끝</li>
+          <li>홈 큰 마스트헤드 / 그 외 작은 브랜드바, 계정 메뉴(닉네임·관리자·프로필·로그아웃, 비로그인 시 로그인)</li>
+          <li>글쓰기 메뉴 포함</li>
+          <li>광고 밴드 슬롯 유지</li>
+          <li>푸터 뉴스레터 + RSS</li>
+          <li>팝업 유지 (토큰만 적용)</li>
+          <li>글 보기 상·하단 액션바 (목록/글쓰기/수정/삭제)</li>
+          <li>시리즈 우측 레일</li>
+          <li>이전/다음 글 내비게이션</li>
+          <li>댓글 영역과 입력 폼</li>
+          <li>글쓰기: 시리즈 체크 + AI 추천</li>
+          <li>글쓰기: 요약 AI 제안</li>
+          <li>글쓰기: 예약 발행</li>
+          <li>글쓰기: 자동저장 안내</li>
+          <li>글쓰기: 첨부파일</li>
+          <li>TinyMCE 본문 타이포그래피 (제목·인용·코드)</li>
+          <li>모바일: 메뉴바 줄바꿈(가로 오버플로 없음)·드롭다운 사용 가능, 싱코페이션 오프셋 해제, 레일 하단 스택</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- ad band -->
+  <div class="adband" role="complementary" aria-label="광고 영역">광 고 영 역 · AD BAND</div>
+
+  <!-- footer -->
+  <footer>
+    <div class="foot-grid">
+      <div>
+        <p class="foot-brand">미단재<span class="dot">.</span></p>
+        <p class="foot-desc">26년차 개발자 변종원의 기록 보관소. AI와 함께 만드는 일, 서버를 지키는 밤, 그리고 고양이 차차의 이야기까지.</p>
+      </div>
+      <div>
+        <h4>뉴스레터</h4>
+        <form class="news-form" id="newsForm">
+          <input type="email" placeholder="이메일 주소" aria-label="뉴스레터 이메일" required>
+          <button type="submit">구독</button>
+        </form>
+        <p class="news-note" id="newsNote">새 글이 올라오면 조용히 한 통만 보냅니다.</p>
+      </div>
+      <div>
+        <h4>둘러보기</h4>
+        <ul class="foot-links">
+          <li><a href="#">시리즈</a></li>
+          <li><a href="#">소개</a></li>
+          <li><a href="#">RSS 피드</a></li>
+          <li><a href="#">검색</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 미단재 · jblove.net</span>
+      <span>THEME — 밤의 피아노 (NOCTURNE) · MOCKUP</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.tab');
+  var panels = {
+    home: document.getElementById('panel-home'),
+    list: document.getElementById('panel-list'),
+    article: document.getElementById('panel-article'),
+    notes: document.getElementById('panel-notes')
+  };
+  function show(name){
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.panel === name ? 'true' : 'false'); });
+    Object.keys(panels).forEach(function(k){ panels[k].classList.toggle('active', k === name); });
+    /* header shape + category group follow the screen, as in seoga:
+       home = big masthead, menu tree only; list/article = small brand
+       bar and categories appended inside the menu bar */
+    document.body.setAttribute('data-view', name);
+    var activeMenu = name === 'home' ? 'home' : (name === 'list' || name === 'article') ? 'woongpa' : '';
+    document.querySelectorAll('.menu-link[data-menu]').forEach(function(a){
+      var on = a.dataset.menu === activeMenu;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    closeDropdowns();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* menu dropdowns: hover/focus via CSS, click toggles for touch */
+  function closeDropdowns(except){
+    document.querySelectorAll('.nav-item.open').forEach(function(item){
+      if (item !== except) {
+        item.classList.remove('open');
+        item.querySelector('.menu-link').setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+  document.querySelectorAll('.nav-item > .menu-link').forEach(function(link){
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      var item = link.parentElement;
+      var willOpen = !item.classList.contains('open');
+      closeDropdowns(item);
+      item.classList.toggle('open', willOpen);
+      link.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('.nav-item')) closeDropdowns();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeDropdowns();
+  });
+
+  /* category links (list/article menu bar only): mark active, go to list */
+  document.querySelectorAll('.cat-link').forEach(function(link){
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelectorAll('.cat-link').forEach(function(c){
+        c.classList.remove('on'); c.removeAttribute('aria-current');
+      });
+      link.classList.add('on');
+      link.setAttribute('aria-current', 'page');
+      document.getElementById('listCatName').textContent = link.dataset.cat;
+      if (document.body.getAttribute('data-view') !== 'list') show('list');
+    });
+  });
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ show(t.dataset.panel); });
+  });
+  document.querySelectorAll('[data-goto]').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); show(a.dataset.goto); });
+  });
+  document.querySelectorAll('a[href="#"]').forEach(function(a){
+    if (!a.dataset.goto) a.addEventListener('click', function(e){ e.preventDefault(); });
+  });
+
+  var modeBtn = document.getElementById('modeBtn');
+  var modeIcon = document.getElementById('modeIcon');
+  var modeLabel = document.getElementById('modeLabel');
+  modeBtn.addEventListener('click', function(){
+    var html = document.documentElement;
+    var dark = html.getAttribute('data-theme') !== 'dark';
+    html.setAttribute('data-theme', dark ? 'dark' : 'light');
+    modeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    modeIcon.textContent = dark ? '☀' : '☾';
+    modeLabel.textContent = dark ? '낮 모드' : '밤 모드';
+  });
+
+  document.querySelectorAll('.pagination button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (/^\d+$/.test(btn.textContent.trim())) {
+        document.querySelectorAll('.pagination button').forEach(function(b){ b.classList.remove('on'); });
+        btn.classList.add('on');
+      }
+    });
+  });
+
+  document.getElementById('newsForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    document.getElementById('newsNote').textContent = '시안 화면이라 실제로 구독되지는 않습니다. 실제 테마에서는 기존 뉴스레터 폼이 그대로 연결됩니다.';
+  });
+  document.getElementById('commentForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    document.getElementById('commentHint').textContent = '시안 화면이라 댓글은 실제로 등록되지 않습니다.';
+  });
+})();
+</script>
+</body>
+</html>
