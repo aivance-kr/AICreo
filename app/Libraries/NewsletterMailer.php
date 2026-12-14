@@ -76,24 +76,42 @@ final class NewsletterMailer
     private function send(string $to, string $subject, string $htmlBody, string $unsubscribeToken): bool
     {
         try {
-            // 공유 인스턴스는 이전 수신자 상태가 남을 수 있어 매번 새로 만든다
-            $email = $this->emailFactory !== null ? ($this->emailFactory)() : Services::email(null, false);
-            $from  = (string) config('Email')->fromEmail;
+            $from = (string) config('Email')->fromEmail;
             if ($from === '') {
                 $from = (string) ((new SettingModel())->getAllAsMap()['email'] ?? '');
             }
+
+            $unsubscribeUrl = base_url('newsletter/unsubscribe/' . $unsubscribeToken);
+            // 메일 앱의 원클릭 해지(RFC 8058)
+            $headers = [
+                'List-Unsubscribe'      => '<' . $unsubscribeUrl . '>',
+                'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+            ];
+
+            $brevo = new BrevoMailer();
+            if ($this->emailFactory === null && $brevo->isEnabled()) {
+                if ($brevo->send($from, $this->siteName(), $to, $subject, $htmlBody, true, $headers)) {
+                    return true;
+                }
+                log_message('error', '[Newsletter] 발송 실패 to=' . self::mask($to));
+
+                return false;
+            }
+
+            // 공유 인스턴스는 이전 수신자 상태가 남을 수 있어 매번 새로 만든다
+            $email = $this->emailFactory !== null ? ($this->emailFactory)() : Services::email(null, false);
             if ($from !== '') {
                 $email->setFrom($from, $this->siteName());
             }
 
-            $unsubscribeUrl = base_url('newsletter/unsubscribe/' . $unsubscribeToken);
             $email->setMailType('html');
             $email->setTo($to);
             $email->setSubject($subject);
             $email->setMessage($htmlBody);
-            // 메일 앱의 원클릭 해지(RFC 8058)
-            $email->setHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>');
-            $email->setHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+
+            foreach ($headers as $name => $value) {
+                $email->setHeader($name, $value);
+            }
 
             if (! $email->send(false)) {
                 log_message('error', '[Newsletter] 발송 실패 to=' . self::mask($to));
