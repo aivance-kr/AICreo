@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Libraries\ThemeView;
 use App\Models\BoardCategoryModel;
 use App\Models\BoardModel;
+use App\Models\PostCommentModel;
 use App\Models\PostModel;
 use App\Models\SeriesModel;
 use App\Models\SettingModel;
@@ -81,6 +82,32 @@ final class SeogaThemeTest extends FeatureTestCase
         $this->assertStringContainsString('href="/series/s9"', $body);
         $this->assertStringNotContainsString('href="/series/s1"', $body);
         $this->assertStringContainsString('href="/series"', $body);
+    }
+
+    public function testHomeShowsRecentPublicCommentsOnly(): void
+    {
+        $postId   = $this->insertPost(['title' => '댓글 달린 글']);
+        $secretId = $this->insertPost(['title' => '비밀 글', 'is_secret' => 1]);
+        $comments = new PostCommentModel();
+        $comments->insert(['post_id' => $postId, 'content' => '잘 읽었습니다', 'author_name' => '홍길동']);
+        $comments->insert(['post_id' => $postId, 'content' => '숨긴 댓글', 'author_name' => '홍길동', 'is_active' => 0]);
+        $comments->insert(['post_id' => $secretId, 'content' => '비밀 댓글', 'author_name' => '홍길동']);
+
+        $body = html_entity_decode((string) $this->get('/')->getBody());
+
+        $this->assertStringContainsString('sg-talk', $body);
+        $this->assertStringContainsString('잘 읽었습니다', $body);
+        $this->assertStringContainsString('href="/board/notice/' . $postId . '#comments"', $body);
+        $this->assertStringNotContainsString('홍길동', $body);
+        $this->assertStringNotContainsString('숨긴 댓글', $body);
+        $this->assertStringNotContainsString('비밀 댓글', $body);
+    }
+
+    public function testHomeWithoutCommentsHidesCommentSection(): void
+    {
+        $this->insertPost(['title' => '조용한 글']);
+
+        $this->assertStringNotContainsString('sg-talk', (string) $this->get('/')->getBody());
     }
 
     public function testWriteButtonOnlyForLoggedInUser(): void
