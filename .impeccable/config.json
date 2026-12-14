@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-14T02:53:32.081Z",
         "reason": "Agent: book-spine shading on series book covers, copied from the mockup the user asked to match exactly"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "public/themes/nocturne/css/style.css"
+        ],
+        "createdAt": "2026-12-14T13:19:34.416Z",
+        "reason": "agent: L120 is the series-card book-spine (brief allows spine device, inherited from seoga) and L371 is the quote rule copied from approved mockup .body blockquote; neither is a rounded-card side tab"
       }
     ]
   }
