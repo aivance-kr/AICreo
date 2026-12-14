@@ -102,6 +102,7 @@ git config core.hooksPath .githooks
 - `.githooks/pre-push` — policy differs by target branch:
   - Direct push to `main` is **unconditionally blocked** (deploy only via `dev → main` PR).
   - Other branches run the quality gate (`composer ci` = cs, analyse, test, ~10 sec) to catch failures locally before a CI round-trip.
+  - Branch deletion pushes skip verification (deleting `main` is still blocked).
   - Docs-only changes (pushes touching only `*.md`, `docs/**`, `.claude/rules/**`) automatically skip verification. If even one line of code is mixed in, full verification runs immediately.
 - Emergency bypass: `SKIP_HOOKS=1 git commit/push ...` (doesn't bypass the `main` block). In environments without PHP/Composer, that verification is automatically skipped.
 

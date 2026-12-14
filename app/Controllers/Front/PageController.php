@@ -3,6 +3,7 @@
 namespace App\Controllers\Front;
 
 use App\Controllers\BaseController;
+use App\Libraries\BrevoMailer;
 use App\Libraries\InquiryForm;
 use App\Libraries\Seo\Alternates;
 use App\Libraries\Seo\JsonLdBuilder;
@@ -155,16 +156,26 @@ class PageController extends BaseController
             return;
         }
 
-        $email = Services::email();
-        $email->setTo($toEmail);
-        $email->setSubject('[문의] ' . ($this->request->getPost('subject') ?: '새 문의가 도착했습니다'));
-        $email->setMessage(
-            '이름: ' . $this->request->getPost('name') . "\n" .
+        $subject = '[문의] ' . ($this->request->getPost('subject') ?: '새 문의가 도착했습니다');
+        $message = '이름: ' . $this->request->getPost('name') . "\n" .
             '이메일: ' . $this->request->getPost('email') . "\n" .
             '연락처: ' . $this->request->getPost('phone') . "\n" .
             implode('', array_map(static fn (array $item): string => $item['label'] . ': ' . $item['value'] . "\n", $extra)) . "\n" .
-            $this->request->getPost('message'),
-        );
+            $this->request->getPost('message');
+
+        $brevo = new BrevoMailer();
+        if ($brevo->isEnabled()) {
+            // 실패는 BrevoMailer 가 로그로 남기고, 문의 저장은 이미 끝난 상태다
+            $from = (string) config('Email')->fromEmail;
+            $brevo->send($from !== '' ? $from : $toEmail, (string) ($this->viewData['settings']['site_name'] ?? ''), $toEmail, $subject, $message, false);
+
+            return;
+        }
+
+        $email = Services::email();
+        $email->setTo($toEmail);
+        $email->setSubject($subject);
+        $email->setMessage($message);
 
         try {
             $email->send();
