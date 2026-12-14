@@ -1,3 +1,12 @@
+---
+paths:
+  - "app/Libraries/**/*.php"
+  - "app/Controllers/**/*.php"
+  - "app/Config/**/*.php"
+  - "app/Views/themes/**/*.php"
+  - "public/themes/**"
+---
+
 # Architecture
 
 ## Theme system

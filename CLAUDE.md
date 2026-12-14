@@ -107,4 +107,4 @@ git config core.hooksPath .githooks
 
 ## Detailed rules (modules)
 
-- **Architecture** (theme system, BaseController, auth/routing, CSRF exceptions, caching, OAuth, file uploads, DB schema): @.claude/rules/architecture.md
+- **Architecture** (theme system, BaseController, auth/routing, CSRF exceptions, caching, OAuth, file uploads, DB schema): `.claude/rules/architecture.md` — path-scoped rule, loads automatically when working under `app/Libraries`, `app/Controllers`, `app/Config`, `app/Views/themes`, or `public/themes`. Read it manually only when the task touches those areas and it has not loaded.
