@@ -113,7 +113,6 @@ return [
     'noelLeadCat'       => '차차가 고른 이번 호 첫 기사',
     'noelMonthAll'      => '이달 글 전체',
     'noelSpecialNo'     => '특집 {0}',
-    'noelSeriesOthers'  => '시리즈의 다른 글',
     'noelNewsTitle'     => '{0} 소식 받기',
     'noelNewsBody'      => '새 글이 올라오면 메일로 알려드립니다.',
     'noelBoards'        => '게시판',
