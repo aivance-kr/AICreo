@@ -26,7 +26,6 @@ $label        = static fn (array $p): string => (string) ($seriesTitles[(int) $p
 $shelfSize  = 8;
 $seriesList = $homeSeries ?? [];
 $movements  = array_slice($seriesList, 0, $shelfSize);
-$showSearch = ($settings['show_home_search'] ?? '1') === '1';
 
 // 싱코페이션 그리드: 글을 세 열에 돌려 담는다 (읽는 순서는 왼쪽→오른쪽, 위→아래).
 $columns = [[], [], []];
@@ -75,13 +74,11 @@ foreach ($phrase as $i => $post) {
 
 <?= view('components/ad_slot', ['ads' => $homeTopAds, 'slot' => 'home_top']) ?>
 
-<?php if ($phrase !== [] || $showSearch): ?>
+<?php if ($phrase !== []): ?>
 <div class="nc-staff" aria-hidden="true"></div>
-<div class="nc-head" id="nc-search">
+<div class="nc-head">
     <span class="nc-head__no">PHRASE 02</span><h2><?= esc(lang('Site.nocturneRecent')) ?></h2>
-    <?php if ($showSearch): ?>
-    <?= view('components/search_form', ['keyword' => '']) ?>
-    <?php endif; ?>
+    <?php if (! empty($archiveCounts)): ?><a class="nc-more" href="/archive"><?= esc(lang('Site.nocturneAllPosts')) ?> →</a><?php endif; ?>
 </div>
 <?php endif; ?>
 <?php if ($phrase !== []): ?>

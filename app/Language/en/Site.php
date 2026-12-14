@@ -203,4 +203,6 @@ return [
     'nocturneRail'       => 'Series and contents',
     'nocturneEmptyTitle' => 'Nothing found',
     'nocturneNth'        => 'Post #{0}',
+    'nocturneNewsletter' => 'Newsletter',
+    'nocturneBrowse'     => 'Browse',
 ];
