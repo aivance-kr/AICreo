@@ -149,6 +149,8 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
     </div>
 
     <aside class="sg-rail" aria-label="<?= esc(lang('Site.seogaRail'), 'attr') ?>">
+        <!-- 본문 목차: post-toc.js 가 만든 것을 seoga.js 가 여기로 옮긴다. 시리즈 카드가 길어 아래에 두면 안 보인다 -->
+        <div class="sg-toc" data-title="<?= esc(lang('Site.seogaToc'), 'attr') ?>"></div>
         <?php foreach ($seriesNavs as $seriesNav): ?>
         <?php $no = $shelfNo[(int) $seriesNav['series']['id']] ?? null; ?>
         <section class="sg-seriescard">
@@ -175,8 +177,6 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
             <?php endif; ?>
         </section>
         <?php endforeach; ?>
-        <!-- 본문 목차: post-toc.js 가 만든 것을 seoga.js 가 여기로 옮긴다 -->
-        <div class="sg-toc" data-title="<?= esc(lang('Site.seogaToc'), 'attr') ?>"></div>
     </aside>
 
     <div class="sg-artgrid__bottom">
