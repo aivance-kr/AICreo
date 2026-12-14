@@ -324,7 +324,7 @@ p { margin-bottom: 0; }
 .nc-head__no { color: var(--nc-ochre-text); font: 500 12px/1 var(--nc-mono, ui-monospace, monospace); letter-spacing: .2em; }
 .nc-head h2 span { color: var(--nc-ochre-text); }
 .nc-head p { color: var(--nc-muted); font-size: 13.5px; }
-.nc-head form[role="search"] { margin-left: auto; max-width: 360px; width: 100%; }
+
 .nc-more { color: var(--nc-muted); font-size: 13.5px; font-weight: 600; margin-left: auto; padding: 8px 4px; }
 .nc-more:hover { color: var(--nc-ochre-text); }
 .nc-swing { display: grid; gap: 0 40px; grid-template-columns: repeat(3, minmax(0, 1fr)); }

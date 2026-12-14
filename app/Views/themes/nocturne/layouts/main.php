@@ -65,7 +65,7 @@ $kicker   = service('request')->getLocale() === 'ko'
 $kicker .= ' · ' . (string) parse_url(base_url(), PHP_URL_HOST);
 // 뷰가 채우는 카테고리 구역은 메뉴바를 그리기 전에 받아 둔다.
 $catsHtml   = trim($this->renderSection('cats'));
-$searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-search' : (string) parse_url(locale_url('search'), PHP_URL_PATH);
+$searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
 ?>
 <div class="nc-wrap">
     <?php ob_start(); ?>
