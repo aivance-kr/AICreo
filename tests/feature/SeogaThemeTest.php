@@ -123,6 +123,16 @@ final class SeogaThemeTest extends FeatureTestCase
         $this->assertStringContainsString('id="comments"', $body);
     }
 
+    public function testTocSlotComesBeforeSeriesCardsInRail(): void
+    {
+        $id = $this->insertPost(['title' => '연재 글']);
+        $this->makeSeries('첫 연재', 'first', [$id]);
+
+        $body = $this->get('/board/notice/' . $id)->getBody();
+
+        $this->assertLessThan(strpos($body, 'class="sg-seriescard"'), strpos($body, 'class="sg-toc"'));
+    }
+
     public function testSeriesTitlesForPosts(): void
     {
         $id = $this->insertPost(['title' => '묶인 글']);
