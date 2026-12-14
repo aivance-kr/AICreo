@@ -8,6 +8,7 @@ use App\Libraries\ThemeView;
 use App\Models\BoardCategoryModel;
 use App\Models\BoardModel;
 use App\Models\PostModel;
+use App\Models\SeriesModel;
 use App\Models\SettingModel;
 use Tests\Support\FeatureTestCase;
 
@@ -118,7 +119,23 @@ final class IlganNoelThemeTest extends FeatureTestCase
         foreach (['ix-article-head', 'ix-like', 'ix-prevnext', 'ix-comment-form', 'COMMENTS', 'name="captcha_answer"', 'name="website"'] as $needle) {
             $this->assertStringContainsString($needle, $body);
         }
-        $this->assertStringNotContainsString('class="series-nav', $body);
+    }
+
+    public function testViewShowsSeriesBoxBelowHeadNotAboveTitle(): void
+    {
+        $id     = $this->insertPost(['title' => '연재 글']);
+        $series = new SeriesModel();
+
+        foreach (['첫 연재' => 'first', '둘째 연재' => 'second'] as $title => $slug) {
+            $seriesId = (int) $series->insert(['slug' => $slug, 'title' => $title, 'status' => 'ongoing']);
+            $series->attachPosts($seriesId, [$id]);
+        }
+
+        $body = $this->get('/board/notice/' . $id)->getBody();
+
+        $this->assertSame(2, substr_count($body, 'class="series-nav '));
+        $this->assertStringNotContainsString('ix-series-kicker', $body);
+        $this->assertGreaterThan(strpos($body, 'ix-actions'), strpos($body, 'class="series-nav '));
     }
 
     private function boardId(): int
