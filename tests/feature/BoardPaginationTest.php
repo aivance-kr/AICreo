@@ -50,6 +50,6 @@ final class BoardPaginationTest extends FeatureTestCase
      */
     public static function provideMiddlePageHasPreviousAndNextButtons(): iterable
     {
-        return ['core' => ['ilgan'], 'seoga' => ['seoga'], 'ilgan-noel' => ['ilgan-noel']];
+        return ['core' => ['ilgan'], 'seoga' => ['seoga'], 'velvet' => ['velvet'], 'nocturne' => ['nocturne'], 'ilgan-noel' => ['ilgan-noel']];
     }
 }
