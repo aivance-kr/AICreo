@@ -140,7 +140,7 @@ p { margin-bottom: 0; }
 .vl-duo article:nth-child(2) { margin-top: clamp(0px, 5vw, 64px); }
 .vl-duo__figure img { aspect-ratio: 4 / 2.9; background: var(--vl-card); border: 1px solid var(--vl-line); border-radius: 20px; box-shadow: var(--vl-shadow-sm); display: block; object-fit: contain; padding: 10px; width: 100%; }
 .vl-duo .vl-kicker { margin-top: 22px; }
-.vl-duo .vl-duo--noimage { background: var(--vl-card); border: 1.5px solid var(--vl-line); border-radius: 20px; border-top: 6px solid var(--vl-gold); padding: clamp(26px, 3vw, 38px); }
+.vl-duo .vl-duo--noimage { background: var(--vl-card); border: 1.5px solid var(--vl-line); border-radius: 20px; padding: clamp(26px, 3vw, 38px); }
 .vl-duo .vl-duo--noimage .vl-kicker { margin-top: 0; }
 .vl-duo h3 { font: 700 clamp(21px, 2.5vw, 27px)/1.45 var(--vl-serif); margin: 10px 0 0; }
 .vl-duo h3 a:hover { color: var(--vl-wine-text); }
