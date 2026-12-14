@@ -64,15 +64,6 @@
         });
     });
 
-    // post-toc.js 가 본문 앞에 만든 목차를 레일로 옮긴다.
-    var slot = document.querySelector('.sg-toc');
-    var toc = document.querySelector('.post-toc');
-    if (slot && toc) {
-        toc.querySelector('details').open = true;
-        toc.querySelector('summary').textContent = slot.dataset.title;
-        slot.appendChild(toc);
-    }
-
     // 에디터 본문 서체·색을 글 읽기와 맞춘다.
     if (window.tinymce) {
         var style = getComputedStyle(document.body);

@@ -29,6 +29,8 @@ return [
     'pageList'                 => 'Pages',
     'prevBlock'                => 'Previous pages',
     'nextBlock'                => 'Next pages',
+    'prevPage'                 => 'Previous',
+    'nextPage'                 => 'Next',
     'page'                     => 'Page',
     'share'                    => 'Share',
     'copyLink'                 => 'Copy link',
