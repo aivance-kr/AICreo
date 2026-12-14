@@ -355,7 +355,7 @@ p { margin-bottom: 0; }
 .seoga-main .list-group > a.list-group-item:hover { background: var(--sg-green-soft); }
 
 /* ───── 팝업 (default 테마의 팝업 마크업) ───── */
-.site-popup { background: var(--sg-card); border: 1.5px solid var(--sg-line); border-radius: 16px; border-top: 5px solid var(--sg-ochre); box-shadow: var(--sg-shadow-sm); color: var(--sg-ink); display: none; max-width: min(380px, calc(100vw - 40px)); position: fixed; width: max-content; z-index: 9999; }
+.site-popup { background: var(--sg-card); border: 1.5px solid var(--sg-line); border-radius: 16px; box-shadow: var(--sg-shadow-sm); color: var(--sg-ink); display: none; max-width: min(380px, calc(100vw - 40px)); position: fixed; width: max-content; z-index: 9999; }
 /* 관리자가 지정한 left/top 은 데스크톱 화면을 기준으로 잡은 절대 좌표라
 
 /* ───── 반응형 (1020px / 760px) — 가로 넘침 0, 메뉴바 한 줄 ───── */
