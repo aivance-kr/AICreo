@@ -55,33 +55,31 @@ $todayLabel = lang('Site.todayLabel', [date('Y'), lang('Site.month' . date('n'))
 $winterYear = (int) date('Y') - ((int) date('n') < 3 ? 1 : 0);
 $siteName   = (string) ($settings['site_name'] ?? '');
 
-$sidebarHtml = trim(view('themes/default/components/blog_sidebar', [
-    'menus'           => $menus,
-    'boardCategories' => $boardCategories ?? [],
-    'sidebarAds'      => $sidebarAds ?? [],
-    'popularPosts'    => $popularPosts ?? [],
-    'popularPeriod'   => $popularPeriod ?? '7d',
-    'archiveCounts'   => $archiveCounts ?? [],
-    'tagCloud'        => $tagCloud ?? [],
-    'withCategories'  => false, // 카테고리는 목록·글 읽기의 메뉴바에만 보인다
-]));
+// 뷰가 채우는 구역. 사이드바를 따로 주지 않은 화면은 광고·많이 읽은 글만 싣는다.
+$catsHtml    = trim($this->renderSection('cats'));
+$topHtml     = trim($this->renderSection('top'));
+$bottomHtml  = trim($this->renderSection('bottom'));
+$sidebarHtml = trim($this->renderSection('sidebar'));
+if ($sidebarHtml === '') {
+    $sidebarHtml = trim(view('themes/ilgan-noel/components/sidebar', ['parts' => ['ad', 'popular']]));
+}
 
-// 뷰가 채우는 구역은 내용이 있을 때만 틀을 그리므로 먼저 받아 둔다.
-$catsHtml   = trim($this->renderSection('cats'));
-$asideExtra = trim($this->renderSection('aside_extra'));
-
-$homePath  = (string) parse_url(locale_url(''), PHP_URL_PATH);
-$homePath  = $homePath === '' ? '/' : $homePath;
-$hasHome   = in_array('/', array_column($menus, 'url'), true);
+$homePath = (string) parse_url(locale_url(''), PHP_URL_PATH);
+$homePath = $homePath === '' ? '/' : $homePath;
+$hasHome  = in_array('/', array_column($menus, 'url'), true);
+$address  = trim((string) ($settings['address'] ?? ''));
+$motto    = esc((string) ($settings['site_desc'] ?? ''));
+$motto    = str_replace('차차', '<b>차차</b>', $motto); // 시안의 금색 강조
 ?>
 <canvas class="ix-snow" aria-hidden="true"></canvas>
+<div class="ix-sheet">
 <header class="ix-mast">
-    <div class="il-wrap">
         <div class="ix-utility">
-            <span class="ix-utility__site"><?= esc($siteName) ?></span>
+            <span class="ix-utility__site"><?= esc((string) parse_url(base_url(), PHP_URL_HOST)) ?></span>
+            <span><?= esc($siteName) ?></span>
             <nav class="ix-account" aria-label="<?= esc(lang('Site.profile'), 'attr') ?>">
                 <?php if ($authUser['loggedIn']): ?>
-                    <span class="ix-account__nick"><?= esc($authUser['nickname']) ?></span>
+                    <span class="ix-account__nick"><?= esc(lang('Site.noelNick', [(string) $authUser['nickname']])) ?></span>
                     <?php if ($authUser['role'] === 'admin'): ?><a href="/admin"><?= esc(lang('Site.admin')) ?></a><?php endif; ?>
                     <a href="/auth/profile"><?= esc(lang('Site.profile')) ?></a>
                     <a href="/auth/logout"><?= esc(lang('Site.logout')) ?></a>
@@ -93,12 +91,12 @@ $hasHome   = in_array('/', array_column($menus, 'url'), true);
         </div>
 
         <div class="ix-masthead">
-            <p class="ix-masthead__side"><?= esc($todayLabel) ?></p>
+            <p class="ix-masthead__side"><?= esc($todayLabel) ?><?php if ($address !== ''): ?><br><?= esc(lang('Site.noelPublishedAt', [$address])) ?><?php endif; ?></p>
             <div class="ix-masthead__center">
                 <a class="ix-brand" href="<?= esc($homePath, 'attr') ?>"><?php if (! empty($settings['site_logo'])): ?><img src="/<?= esc($settings['site_logo']) ?>" alt="<?= esc($siteName) ?>"><?php else: ?><?= esc($siteName) ?><?php endif; ?></a>
-                <?php if (! empty($settings['site_desc'])): ?><p class="ix-motto"><?= esc($settings['site_desc']) ?></p><?php endif; ?>
+                <?php if ($motto !== ''): ?><p class="ix-motto"><?= $motto /* 위에서 esc 처리 */ ?></p><?php endif; ?>
             </div>
-            <p class="ix-masthead__side ix-masthead__side--right"><strong><?= esc(lang('Site.noelEdition')) ?></strong><br><?= esc(lang('Site.noelSeason', [(string) $winterYear])) ?></p>
+            <p class="ix-masthead__side ix-masthead__side--right"><strong><?= esc(lang('Site.noelEdition')) ?></strong><br><?= esc(lang('Site.noelSeason', [(string) $winterYear])) ?> · <?= esc(lang('Site.noelBase')) ?></p>
         </div>
 
         <div class="ix-garland" aria-hidden="true"></div>
@@ -108,47 +106,34 @@ $hasHome   = in_array('/', array_column($menus, 'url'), true);
             <?= view('themes/default/components/menu_items', ['menus' => $menus, 'navClass' => 'ix-nav']) ?>
             <?= $catsHtml ?>
         </nav>
-    </div>
 </header>
 
-<div class="il-wrap">
-<div class="il-shell<?= $sidebarHtml . $asideExtra !== '' ? ' has-aside' : '' ?>">
-    <main id="main-content" tabindex="-1" class="il-main ix-main">
-        <?php foreach (['success' => 'success', 'warning' => 'warning', 'error' => 'danger'] as $key => $cls): ?>
-            <?php if (session()->has($key)): ?>
-            <div class="alert alert-<?= $cls ?> alert-dismissible fade show" role="alert">
-                <?= esc(session($key)) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= esc(lang('Site.closeAlert'), 'attr') ?>"></button>
-            </div>
-            <?php endif; ?>
-        <?php endforeach; ?>
-
-        <?= $this->renderSection('content') ?>
-    </main>
-    <?php if ($sidebarHtml . $asideExtra !== ''): ?>
-    <aside class="il-aside" aria-label="<?= esc(lang('Site.sidebar'), 'attr') ?>">
-        <?= $sidebarHtml ?>
-        <?= $asideExtra ?>
-    </aside>
-    <?php endif; ?>
-</div>
-
-</div>
-
-<footer class="il-footer">
-    <div class="il-wrap">
-        <nav class="il-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
-    <?php foreach ($menus as $menu): ?>
-    <a href="<?= esc($menu['url']) ?>"<?= $menu['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?><?php if ($menu['target'] === '_blank'): ?><span class="visually-hidden"> <?= esc(lang('Site.newWindow')) ?></span><?php endif; ?></a>
+<main id="main-content" tabindex="-1" class="il-main ix-main">
+    <?php foreach (['success' => 'success', 'warning' => 'warning', 'error' => 'danger'] as $key => $cls): ?>
+        <?php if (session()->has($key)): ?>
+        <div class="alert alert-<?= $cls ?> alert-dismissible fade show" role="alert">
+            <?= esc(session($key)) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= esc(lang('Site.closeAlert'), 'attr') ?>"></button>
+        </div>
+        <?php endif; ?>
     <?php endforeach; ?>
-</nav>
-        <?= $this->include('themes/default/components/site_footer_info') ?>
-        <p class="ix-chacha">
-            <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true" focusable="false"><ellipse cx="13" cy="14" rx="6" ry="4.6"/><ellipse cx="4.5" cy="8" rx="2.4" ry="3.2" transform="rotate(-18 4.5 8)"/><ellipse cx="9.5" cy="4.8" rx="2.4" ry="3.4" transform="rotate(-6 9.5 4.8)"/><ellipse cx="16.5" cy="4.8" rx="2.4" ry="3.4" transform="rotate(6 16.5 4.8)"/><ellipse cx="21.5" cy="8" rx="2.4" ry="3.2" transform="rotate(18 21.5 8)"/></svg>
-            <span><?= esc(lang('Site.noelCatLine')) ?></span>
-        </p>
+
+    <?= $topHtml ?>
+    <div class="ix-layout<?= $sidebarHtml !== '' ? ' has-aside' : '' ?>">
+        <div class="ix-column">
+            <?= $this->renderSection('content') ?>
+        </div>
+        <?php if ($sidebarHtml !== ''): ?>
+        <aside class="ix-aside" aria-label="<?= esc(lang('Site.sidebar'), 'attr') ?>">
+            <?= $sidebarHtml ?>
+        </aside>
+        <?php endif; ?>
     </div>
-</footer>
+    <?= $bottomHtml ?>
+</main>
+
+<?= view('themes/ilgan-noel/components/noel_footer') ?>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer
         integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>

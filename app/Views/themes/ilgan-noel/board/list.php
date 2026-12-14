@@ -12,36 +12,24 @@
 
 <?= $this->section('content') ?>
 
-<div class="container py-4">
+<div>
 <div class="ix-boardhead">
     <div class="ix-boardhead__name">
         <h1><?= esc($board['name']) ?></h1>
         <?php if ($board['description']): ?><p><?= esc($board['description']) ?></p><?php endif; ?>
     </div>
-    <a href="/board/<?= esc($board['slug']) ?>/write<?= $currentCategory ? '?category=' . $currentCategory : '' ?>" class="btn btn-primary btn-sm">
-        <i class="bi bi-pencil-square" aria-hidden="true"></i> <?= esc(lang('Board.writePost')) ?>
-    </a>
+    <div class="ix-boardhead__tools">
+        <form class="ix-search" method="get" role="search">
+            <?php if ($currentCategory): ?><input type="hidden" name="category" value="<?= $currentCategory ?>"><?php endif; ?>
+            <input type="hidden" name="type" value="<?= $searchType === 'tag' ? 'tag' : 'all' ?>">
+            <label class="visually-hidden" for="search-keyword"><?= esc(lang('Board.keyword')) ?></label>
+            <input type="search" name="keyword" id="search-keyword" value="<?= esc($keyword ?? '', 'attr') ?>" placeholder="<?= esc(lang('Board.keyword'), 'attr') ?>">
+            <button type="submit"><?= esc(lang('Board.search')) ?></button>
+        </form>
+        <?php if ($keyword): ?><a href="/board/<?= esc($board['slug']) ?>" class="btn btn-sm btn-outline-danger"><?= esc(lang('Board.reset')) ?></a><?php endif; ?>
+        <a href="/board/<?= esc($board['slug']) ?>/write<?= $currentCategory ? '?category=' . $currentCategory : '' ?>" class="btn btn-primary"><?= esc(lang('Board.writePost')) ?></a>
+    </div>
 </div>
-
-<!-- 검색 -->
-<form class="d-flex flex-wrap gap-2 mb-3" method="get" role="search">
-    <?php if ($currentCategory): ?><input type="hidden" name="category" value="<?= $currentCategory ?>"><?php endif; ?>
-    <label class="visually-hidden" for="search-type"><?= esc(lang('Board.searchScope')) ?></label>
-    <select name="type" id="search-type" class="form-select form-select-sm" style="width:120px">
-        <option value="title"   <?= $searchType === 'title'   ? 'selected' : '' ?>><?= esc(lang('Board.title')) ?></option>
-        <option value="content" <?= $searchType === 'content' ? 'selected' : '' ?>><?= esc(lang('Board.content')) ?></option>
-        <option value="all"     <?= $searchType === 'all'     ? 'selected' : '' ?>><?= esc(lang('Board.titleContent')) ?></option>
-        <option value="tag"     <?= $searchType === 'tag'     ? 'selected' : '' ?>><?= esc(lang('Board.tag')) ?></option>
-    </select>
-    <label class="visually-hidden" for="search-keyword"><?= esc(lang('Board.keyword')) ?></label>
-    <input type="text" name="keyword" id="search-keyword" class="form-control form-control-sm flex-grow-1 w-auto" value="<?= esc($keyword ?? '') ?>" placeholder="<?= esc(lang('Board.keyword'), 'attr') ?>">
-    <button class="btn btn-outline-secondary btn-sm" type="submit">
-        <i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden"><?= esc(lang('Board.search')) ?></span>
-    </button>
-    <?php if ($keyword): ?>
-        <a href="/board/<?= esc($board['slug']) ?>" class="btn btn-outline-danger btn-sm"><?= esc(lang('Board.reset')) ?></a>
-    <?php endif; ?>
-</form>
 
 <?php $listSkin = $board['list_skin'] ?? 'list'; ?>
 
@@ -58,10 +46,10 @@
         <a href="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?><?= esc($listQs, 'attr') ?>">
             <span class="ix-rows__body">
                 <?php if ($post['is_notice']): ?><span class="ix-pin"><?= esc(lang('Board.notice')) ?></span><?php endif; ?>
-                <?php if (! empty($post['category_name'])): ?><span class="ix-kicker"><?= esc($post['category_name']) ?></span><?php endif; ?>
+                <?php if (! empty($post['category_name'])): ?><span class="ix-cat"><?= esc($post['category_name']) ?></span><?php endif; ?>
                 <span class="ix-rows__title"><?= esc($post['title']) ?><?php if ($secret): ?> <i class="bi bi-lock-fill small" aria-hidden="true"></i><span class="visually-hidden"><?= esc(lang('Board.secret')) ?></span><?php endif; ?></span>
                 <?php if (! $secret): ?><span class="ix-rows__excerpt"><?= esc(post_excerpt($post['content'], 100)) ?></span><?php endif; ?>
-                <span class="ix-meta"><?= esc($post['user_nickname'] ?? mask_name($post['author_name'])) ?> · <?= esc(str_replace('-', '.', substr((string) $post['created_at'], 0, 10))) ?> · <?= esc(lang('Board.comments')) ?> <?= number_format((int) $post['comment_count']) ?> · <?= esc(lang('Board.views')) ?> <?= number_format($post['views']) ?></span>
+                <span class="ix-dots"><span><?= esc($post['user_nickname'] ?? mask_name($post['author_name'])) ?></span><span><?= esc(str_replace('-', '.', substr((string) $post['created_at'], 0, 10))) ?></span><span><?= esc(lang('Board.comments')) ?> <?= number_format((int) $post['comment_count']) ?></span><span><?= esc(lang('Board.views')) ?> <?= number_format($post['views']) ?></span></span>
             </span>
             <?php if ($thumb): ?><span class="ix-rows__thumb"><img src="<?= esc(content_thumb_url($thumb), 'attr') ?>" alt="" loading="lazy"></span><?php endif; ?>
         </a>
@@ -114,7 +102,7 @@ $extraQs = ($keyword ? '&keyword=' . urlencode($keyword) . '&type=' . urlencode(
         ?>
         <?php if ($startPage > 1): ?>
             <li class="page-item">
-                <a class="page-link" href="?page=<?= $startPage - 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.prevBlock'), 'attr') ?>">&laquo;</a>
+                <a class="page-link" href="?page=<?= $startPage - 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.prevBlock'), 'attr') ?>">← <?= esc(lang('Site.noelPrev')) ?></a>
             </li>
         <?php endif; ?>
         <?php for ($p = $startPage; $p <= $endPage; $p++): ?>
@@ -123,9 +111,12 @@ $extraQs = ($keyword ? '&keyword=' . urlencode($keyword) . '&type=' . urlencode(
                    <?= $p === $currentPage ? 'aria-current="page"' : '' ?>><span class="visually-hidden"><?= esc(lang('Board.page')) ?> </span><?= $p ?></a>
             </li>
         <?php endfor; ?>
+        <?php if ($endPage >= $totalPages && $currentPage < $totalPages): ?>
+            <li class="page-item"><a class="page-link" href="?page=<?= $currentPage + 1 ?><?= esc($extraQs, 'attr') ?>"><?= esc(lang('Site.noelNext')) ?> →</a></li>
+        <?php endif; ?>
         <?php if ($endPage < $totalPages): ?>
             <li class="page-item">
-                <a class="page-link" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>">&raquo;</a>
+                <a class="page-link" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>"><?= esc(lang('Site.noelNext')) ?> →</a>
             </li>
         <?php endif; ?>
     </ul>
@@ -138,4 +129,8 @@ $extraQs = ($keyword ? '&keyword=' . urlencode($keyword) . '&type=' . urlencode(
 
 <?= $this->section('cats') ?>
 <?= view('themes/ilgan-noel/components/category_nav', ['board' => $board, 'categories' => $categories, 'activeCategory' => $currentCategory]) ?>
+<?= $this->endSection() ?>
+
+<?= $this->section('sidebar') ?>
+<?= view('themes/ilgan-noel/components/sidebar', ['parts' => ['ad', 'popular', 'notice', 'archive']]) ?>
 <?= $this->endSection() ?>
