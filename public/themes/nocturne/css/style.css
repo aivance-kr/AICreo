@@ -615,3 +615,9 @@ body { --nc-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospac
 .nc-footer__nav a:hover { background: transparent; color: var(--nc-ochre-text); }
 .nc-footer__base { border-top: 1px solid var(--nc-line-soft); color: var(--nc-muted); display: flex; flex-wrap: wrap; font: 400 11.5px var(--nc-mono); gap: 16px; justify-content: space-between; letter-spacing: .08em; margin-top: 40px; padding-top: 18px; }
 @media (max-width: 900px) { .nc-footer__grid { grid-template-columns: 1fr; gap: 28px; } }
+
+/* 댓글 머리 — 시안: 작성자 바로 옆에 모노 날짜·시각, 삭제 등은 오른쪽 끝 */
+.nc-comment__head { gap: 0; justify-content: flex-start; }
+.nc-comment__side { display: contents; }
+.nc-comment__when { margin-left: 10px; }
+.nc-comment__side > form, .nc-comment__side > button { margin-left: auto; }
