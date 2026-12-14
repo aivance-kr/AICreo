@@ -13,6 +13,7 @@ use App\Models\AdModel;
 use App\Models\BannerModel;
 use App\Models\BoardModel;
 use App\Models\PageModel;
+use App\Models\PostCommentModel;
 use App\Models\PostModel;
 use App\Models\SeriesModel;
 
@@ -39,6 +40,9 @@ class HomeController extends BaseController
 
         // 블로그형 테마의 홈에 공급하는 공개 시리즈 (최근 글 순). 가공·개수 제한은 테마가 한다.
         $homeSeries = $isBlogTheme ? (new SeriesModel())->listPublic() : [];
+
+        // 블로그형 테마의 홈에 공급하는 최신 공개 댓글 (비밀글·비공개 게시판 제외).
+        $recentComments = $isBlogTheme ? model(PostCommentModel::class)->getRecentPublic(5, $this->request->getLocale()) : [];
 
         $bannerModel       = new BannerModel();
         $adModel           = new AdModel();
@@ -73,6 +77,7 @@ class HomeController extends BaseController
             'latestPosts'       => $latestPosts,
             'latestBlogPosts'   => $latestBlogPosts,
             'homeSeries'        => $homeSeries,
+            'recentComments'    => $recentComments,
             'showLatestNotices' => $showLatestNotices,
             'mainTopBanners'    => $bannerModel->getActiveByPosition('main_top'),
             'mainBotBanners'    => $bannerModel->getActiveByPosition('main_bottom'),

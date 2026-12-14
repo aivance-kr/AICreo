@@ -111,6 +111,24 @@ $siteName   = (string) ($settings['site_name'] ?? '');
 </div>
 <?php endif; ?>
 
+<?php if (! empty($recentComments)): ?>
+<div class="sg-section">
+    <h2><?= esc(lang('Site.seogaTalk')) ?> <span><?= esc(lang('Site.seogaTalkAccent')) ?></span></h2>
+    <p><?= esc(lang('Site.seogaTalkSub')) ?></p>
+</div>
+<ul class="sg-talk">
+    <?php foreach ($recentComments as $comment): ?>
+    <li>
+        <a href="<?= esc('/board/' . $comment['board_slug'] . '/' . (int) $comment['post_id'] . '#comments', 'attr') ?>">
+            <span class="sg-talk__text"><?= esc(post_excerpt((string) $comment['content'], 80)) ?></span>
+            <span class="sg-talk__meta"><strong><?= esc($comment['user_nickname'] ?? mask_name($comment['author_name'] ?? '')) ?></strong> · <?= esc($comment['post_title']) ?></span>
+            <time class="sg-talk__when" datetime="<?= esc($comment['created_at'], 'attr') ?>"><?= esc(substr((string) $comment['created_at'], 0, 10)) ?></time>
+        </a>
+    </li>
+    <?php endforeach; ?>
+</ul>
+<?php endif; ?>
+
 <?php if (! empty($popularPosts) || ! empty($tagCloud)): ?>
 <section class="sg-band">
     <?php if (! empty($popularPosts)): ?>
