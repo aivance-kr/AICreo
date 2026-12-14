@@ -2,13 +2,12 @@
 /**
  * 시안 순서대로 쌓는 사이드바. 내용이 없는 구역은 그리지 않는다.
  *
- * @var list<string>                                                                $parts        ad | notice | series | popular | tags | archive | search
+ * @var list<string>                                                                $parts        ad | notice | popular | tags | archive | search
  * @var list<array<string, mixed>>                                                  $sidebarAds
  * @var list<array<string, mixed>>                                                  $popularPosts
  * @var string                                                                      $popularPeriod
  * @var array<string, int>                                                          $tagCloud
  * @var list<array{year: int, month: int, count: int}>                              $archiveCounts
- * @var list<array<string, mixed>>                                                  $seriesNavs
  */
 foreach ($parts as $part):
     if ($part === 'ad'): ?>
@@ -19,26 +18,6 @@ foreach ($parts as $part):
     <h2><?= esc(lang('Site.noelNoticeTitle', [(string) ($settings['site_name'] ?? '')])) ?></h2>
     <p><?= esc(lang('Site.noelNoticeBody')) ?></p>
 </section>
-    <?php elseif ($part === 'series'): ?>
-        <?php foreach ($seriesNavs ?? [] as $nav):
-            $others = [];
-            foreach ($nav['posts'] as $i => $p) {
-                if ($i + 1 !== $nav['current']) {
-                    $others[] = $p;
-                }
-            }
-            if ($others === []) {
-                continue;
-            } ?>
-<section class="ix-side">
-    <h2><?= esc(lang('Site.noelSeriesOthers')) ?> <span aria-hidden="true">SERIES</span></h2>
-    <ol class="ix-rank ix-rank--dot">
-        <?php foreach ($others as $p): ?>
-        <li><a href="/board/<?= esc($p['board_slug'], 'attr') ?>/<?= (int) $p['id'] ?>"><?= esc($p['title']) ?></a></li>
-        <?php endforeach; ?>
-    </ol>
-</section>
-        <?php endforeach; ?>
     <?php elseif ($part === 'popular' && ! empty($popularPosts)): ?>
 <section class="ix-side side-popular">
     <h2><?= esc(lang('Site.popularPosts')) ?> <span aria-hidden="true">TOP 5</span></h2>

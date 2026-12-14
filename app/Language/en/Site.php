@@ -113,7 +113,6 @@ return [
     'noelLeadCat'       => 'Chacha picked this issue’s first story',
     'noelMonthAll'      => 'All posts this month',
     'noelSpecialNo'     => 'Special {0}',
-    'noelSeriesOthers'  => 'More in this series',
     'noelNewsTitle'     => 'News from {0}',
     'noelNewsBody'      => 'We email you when a new post is published.',
     'noelBoards'        => 'Boards',

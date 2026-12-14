@@ -33,11 +33,8 @@ ob_start();
 <?php $postActions = ob_get_clean(); ?>
 
 <?= $this->section('top') ?>
-    <!-- 1) 제목 블록: 시리즈 키커 + 제목 + 요약 + 메타 -->
+    <!-- 1) 제목 블록: 제목 + 요약 + 메타 -->
     <header class="ix-article-head">
-        <?php foreach ($seriesNavs as $seriesNav): ?>
-        <a class="ix-series-kicker" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Board.series')) ?> · <?= esc($seriesNav['series']['title']) ?></a>
-        <?php endforeach; ?>
         <h1 class="ix-title"><?= esc($post['title']) ?></h1>
         <?php if (! empty($post['meta_desc'])): ?><p class="ix-head__summary"><?= esc($post['meta_desc']) ?></p><?php endif; ?>
         <p class="ix-dots">
@@ -54,6 +51,15 @@ ob_start();
 <?= $this->endSection() ?>
 
 <article class="post">
+    <!-- 2) 보조 영역: 시리즈 상자 -->
+    <?php if ($seriesNavs !== []): ?>
+    <div class="post-aux">
+        <?php foreach ($seriesNavs as $seriesNav): ?>
+        <?= view('board/_series_nav', ['seriesNav' => $seriesNav]) ?>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
     <!-- 3) 본문 -->
     <div class="post-body">
         <!-- 본문 상단 광고 -->
@@ -274,5 +280,5 @@ guestModal.addEventListener('show.bs.modal', function(e) {
 <?= $this->endSection() ?>
 
 <?= $this->section('sidebar') ?>
-<?= view('themes/ilgan-noel/components/sidebar', ['parts' => ['ad', 'series', 'popular']]) ?>
+<?= view('themes/ilgan-noel/components/sidebar', ['parts' => ['ad', 'popular']]) ?>
 <?= $this->endSection() ?>

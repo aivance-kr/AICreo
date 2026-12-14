@@ -169,7 +169,6 @@ a { color: inherit; }
 .ix-rank li { border-bottom: 1px solid var(--ix-line); counter-increment: rank; display: flex; font-size: 14.5px; gap: 10px; line-height: 1.5; padding: 8px 0; }
 .ix-rank li:last-child { border-bottom: 0; }
 .ix-rank li::before { color: var(--ix-red); content: counter(rank); font: 900 14.5px var(--il-serif); min-width: 18px; }
-.ix-rank--dot li::before { content: "·"; }
 .ix-rank a { text-decoration: none; }
 .ix-rank a:hover { color: var(--ix-red); }
 .ix-side .side-popular__periods { background: none; border: 0; border-radius: 0; gap: 14px; margin: 0; padding: 0; }
@@ -213,9 +212,8 @@ a { color: inherit; }
 
 /* ───── 글 읽기 ───── */
 .ix-article-head { border-bottom: 1px solid var(--ix-line); padding-bottom: 20px; }
-.ix-series-kicker { color: var(--ix-red); display: block; font-size: 14px; font-weight: 700; letter-spacing: .04em; padding: 6px 0; text-decoration: none; }
-.ix-series-kicker:hover { text-decoration: underline; }
 .ix-title { font: 900 clamp(30px, 4.6vw, 42px)/1.35 var(--il-serif); margin: 8px 0 14px; overflow-wrap: anywhere; }
+.series-nav { border-radius: 0; }
 .ix-head__summary { color: var(--ix-muted); font-size: 17px; line-height: 1.8; margin-bottom: 16px; max-width: 46em; }
 .ix-actions { align-items: center; border-bottom: 1px solid var(--ix-line); display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0; }
 .ix-actions--bottom { border-bottom: 0; border-top: 1px solid var(--ix-line); margin-top: 8px; }
