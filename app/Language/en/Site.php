@@ -154,7 +154,6 @@ return [
     'seogaReading'      => 'Reading',
     'seogaSeriesIntro'  => 'About the series',
     'seogaSeriesKicker' => 'Series',
-    'seogaToc'          => 'On this page',
     'seogaRail'         => 'Series and contents',
     'seogaCommentTitle' => 'Leave a comment',
     'seogaCatLine'      => 'Chacha is asleep on the chair again',

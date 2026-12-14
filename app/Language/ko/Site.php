@@ -154,7 +154,6 @@ return [
     'seogaReading'      => '읽는 중',
     'seogaSeriesIntro'  => '시리즈 소개 보기',
     'seogaSeriesKicker' => '시리즈',
-    'seogaToc'          => '본문 목차',
     'seogaRail'         => '서가와 본문 목차',
     'seogaCommentTitle' => '댓글 남기기',
     'seogaCatLine'      => '차차는 오늘도 의자에서 자는 중',
