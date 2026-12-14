@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\NewsletterMailer;
+use App\Models\AdminLogModel;
 use App\Models\SubscriberModel;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
- * 뉴스레터 구독자 목록·CSV 내보내기·삭제.
+ * 뉴스레터 구독자 목록·CSV 내보내기·상태 변경·확인 메일 재발송·삭제.
  */
 class SubscriberController extends BaseController
 {
@@ -68,6 +70,33 @@ class SubscriberController extends BaseController
             ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
             ->setHeader('Content-Disposition', 'attachment; filename="subscribers-' . date('Ymd') . '.csv"')
             ->setBody($csv);
+    }
+
+    public function status(int $id): ResponseInterface
+    {
+        $status = (string) $this->request->getPost('status');
+        if (! $this->subscriberModel->changeStatus($id, $status)) {
+            return redirect()->back()->with('error', '상태를 바꿀 수 없습니다.');
+        }
+
+        $label = $status === SubscriberModel::STATUS_CONFIRMED ? '구독 중' : '해지';
+        model(AdminLogModel::class)->record('update', 'subscriber', $id, "구독 상태 변경: {$label}");
+
+        return redirect()->back()->with('success', "구독 상태를 '{$label}'(으)로 바꿨습니다.");
+    }
+
+    public function resend(int $id): ResponseInterface
+    {
+        $row = $this->subscriberModel->find($id);
+        if ($row === null || $row['status'] !== SubscriberModel::STATUS_PENDING) {
+            return redirect()->back()->with('error', '확인 대기 상태의 구독자만 다시 보낼 수 있습니다.');
+        }
+
+        if (! (new NewsletterMailer())->sendConfirmation($row)) {
+            return redirect()->back()->with('error', '확인 메일 발송에 실패했습니다. 서버의 메일(SMTP) 설정을 확인하세요.');
+        }
+
+        return redirect()->back()->with('success', "{$row['email']} 주소로 확인 메일을 다시 보냈습니다.");
     }
 
     public function delete(int $id): ResponseInterface
