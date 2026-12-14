@@ -57,6 +57,12 @@ $isHome   = in_array(trim(uri_string(), '/'), ['', service('request')->getLocale
 // 제호 끝에 브라스 점 하나 — 시안의 제호 강조
 $brandHead = $siteName;
 $brandTail = '.';
+// 시안 제호 위 키커: "2026년 12월 14일 월요일 · 도메인"
+$weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+$kicker   = service('request')->getLocale() === 'ko'
+    ? date('Y년 n월 j일') . ' ' . $weekdays[(int) date('w')] . '요일'
+    : date('F j, Y · l');
+$kicker .= ' · ' . (string) parse_url(base_url(), PHP_URL_HOST);
 // 뷰가 채우는 카테고리 구역은 메뉴바를 그리기 전에 받아 둔다.
 $catsHtml   = trim($this->renderSection('cats'));
 $searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-search' : (string) parse_url(locale_url('search'), PHP_URL_PATH);
@@ -78,12 +84,12 @@ $searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-s
     <?php if ($isHome): ?>
     <header class="nc-masthead">
         <div class="nc-masthead__brand">
-            <span class="nc-masthead__date"><?= esc(date('Y.m.d')) ?></span>
+            <p class="nc-masthead__date"><?= esc($kicker) ?></p>
             <h1><a href="<?= esc($homePath, 'attr') ?>"><?php if (! empty($settings['site_logo'])): ?><img src="/<?= esc($settings['site_logo']) ?>" alt="<?= esc($siteName) ?>"><?php else: ?><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span><?php endif; ?></a></h1>
+            <?php if ($siteDesc !== ''): ?><p class="nc-mast-sub"><b><?= esc($siteDesc) ?></b></p><?php endif; ?>
         </div>
         <div class="nc-masthead__side">
             <?= view('themes/nocturne/components/keys') ?>
-            <?php if ($siteDesc !== ''): ?><p class="nc-tagline"><?= esc($siteDesc) ?></p><?php endif; ?>
             <?= $account ?>
         </div>
     </header>
