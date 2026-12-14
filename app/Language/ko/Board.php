@@ -148,4 +148,6 @@ return [
     'aiPostFailed'             => 'AI 제안을 받지 못했습니다. 잠시 후 다시 시도해 주세요.',
     'home'                     => '홈',
     'editorBlocks'             => '문단=p; 제목 2=h2; 제목 3=h3; 제목 4=h4; 인용=blockquote; 코드 블록=pre',
+    'list'                     => '목록',
+    'copied'                   => '복사됨',
 ];
