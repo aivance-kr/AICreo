@@ -621,3 +621,8 @@ body { --nc-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospac
 .nc-comment__side { display: contents; }
 .nc-comment__when { margin-left: 10px; }
 .nc-comment__side > form, .nc-comment__side > button { margin-left: auto; }
+
+/* 푸터 뉴스레터 — 시안: 폼 바로 아래 한 줄 안내(.news-note), 개인정보 안내는 그 아래 작게 */
+.nc-footer .newsletter-form__note { color: var(--nc-muted); font-size: 12.5px !important; margin-top: 10px !important; }
+.nc-footer .newsletter-form #footer-newsletter-email-privacy { font-size: 11.5px; line-height: 1.6; margin-top: 6px !important; opacity: .85; }
+.nc-footer .site-footer__newsletter + .site-footer__info { margin-top: 18px; }
