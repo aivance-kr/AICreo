@@ -33,7 +33,7 @@
     <?php endif; ?>
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
           integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
@@ -121,17 +121,26 @@ $searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-s
             <div>
                 <p class="nc-footer__brand"><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span></p>
                 <?php if ($siteDesc !== ''): ?><p class="nc-footer__desc"><?= esc($siteDesc) ?></p><?php endif; ?>
-                <a class="nc-rss" href="<?= esc(locale_url('rss'), 'attr') ?>"><i class="bi bi-rss-fill" aria-hidden="true"></i> <?= esc(lang('Site.rssSubscribe')) ?></a>
             </div>
-            <?= $this->include('themes/default/components/site_footer_info') ?>
-            <nav class="nc-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
-                <?php foreach ($menus as $menu): ?>
-                <a href="<?= esc($menu['url'], 'attr') ?>"<?= $menu['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?><?php if ($menu['target'] === '_blank'): ?><span class="visually-hidden"> <?= esc(lang('Site.newWindow')) ?></span><?php endif; ?></a>
-                <?php endforeach; ?>
-                <?php if (! empty($archiveCounts)): ?><a href="/archive"><?= esc(lang('Site.seogaArchive')) ?></a><?php endif; ?>
+            <div class="nc-footer__col">
+                <h4><?= esc(lang('Site.nocturneNewsletter')) ?></h4>
+                <?= $this->include('themes/default/components/site_footer_info') ?>
+            </div>
+            <nav class="nc-footer__col nc-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
+                <h4><?= esc(lang('Site.nocturneBrowse')) ?></h4>
+                <ul class="nc-foot-links">
+                    <?php foreach ($menus as $menu): ?>
+                    <li><a href="<?= esc($menu['url'], 'attr') ?>"<?= $menu['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?></a></li>
+                    <?php endforeach; ?>
+                    <?php if (! empty($archiveCounts)): ?><li><a href="/archive"><?= esc(lang('Site.seogaArchive')) ?></a></li><?php endif; ?>
+                    <li><a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.rssSubscribe')) ?></a></li>
+                </ul>
             </nav>
         </div>
-        <?= view('themes/nocturne/components/keys') ?>
+        <div class="nc-footer__base">
+            <span><?= esc($settings['copyright'] ?? '') ?></span>
+            <?php if (! empty($settings['business_num'])): ?><span><?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?></span><?php endif; ?>
+        </div>
     </footer>
 </div>
 

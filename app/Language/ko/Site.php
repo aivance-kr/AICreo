@@ -203,4 +203,6 @@ return [
     'nocturneRail'       => '시리즈와 본문 목차',
     'nocturneEmptyTitle' => '찾는 글이 없습니다',
     'nocturneNth'        => '{0}번째 글',
+    'nocturneNewsletter' => '뉴스레터',
+    'nocturneBrowse'     => '둘러보기',
 ];

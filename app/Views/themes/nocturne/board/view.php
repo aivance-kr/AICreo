@@ -69,7 +69,7 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
     <?php endif; ?>
     <?php $postTags = \App\Models\PostModel::splitTags($post['tags'] ?? null); ?>
     <?php if ($postTags !== []): ?>
-    <div class="nc-tags">
+    <div class="nc-arttags">
         <span class="visually-hidden"><?= esc(lang('Board.tag')) ?></span>
         <?php foreach ($postTags as $tag): ?><a href="/board/<?= esc($board['slug']) ?>?type=tag&amp;keyword=<?= urlencode($tag) ?>">#<?= esc($tag) ?></a><?php endforeach; ?>
     </div>
