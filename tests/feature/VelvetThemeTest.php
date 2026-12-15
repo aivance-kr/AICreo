@@ -145,7 +145,9 @@ final class VelvetThemeTest extends FeatureTestCase
 
         $this->assertStringContainsString('vl-byline', $body);
         $this->assertStringContainsString('vl-action-bar', $body);
-        $this->assertStringContainsString('vl-cat-label', $body);
+        $this->assertStringContainsString('vl-kicker', $body);
+        $this->assertStringContainsString('data-share-copy', $body);
+        $this->assertStringContainsString('id="share-btn"', $body);
         $this->assertStringContainsString('vl-prev-next', $body);
         $this->assertStringNotContainsString('vl-rail', $body);
         $this->assertStringContainsString('id="comments"', $body);

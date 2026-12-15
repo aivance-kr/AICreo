@@ -360,3 +360,19 @@ body.vl-reading .vl-progress{display:block}
 .vl-share a, .vl-share button { border: 1px solid var(--vl-line); background: var(--vl-card); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--vl-ink2); text-decoration: none; display: inline-flex; align-items: center; }
 .vl-share a:hover, .vl-share button:hover { border-color: var(--vl-gold); color: var(--vl-wine-text); }
 .vl-related .vl-cat-label { margin-bottom: 0; }
+
+/* 카테고리 활성 표시: 밑줄 + 굵게, 항목 간격 확보 */
+.vl-cats{gap:22px}
+.vl-cats a.vl-active{color:var(--vl-wine-text);font-weight:800;box-shadow:inset 0 -3px 0 var(--vl-gold)}
+
+/* 글 상세 — 액션 바(왼쪽 목록·글쓰기·수정·삭제 / 오른쪽 공유)·요약 박스·시리즈 키커·공감 줄 */
+.vl-action-bar .vl-share{display:inline-flex;flex-wrap:wrap;gap:8px;margin:0}
+.vl-action-bar form{display:inline-flex}
+.vl-like-row{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}
+.vl-like-row .vl-like-btn,.vl-like-row .vl-to-comments{border:1px solid var(--vl-line);background:var(--vl-card);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--vl-ink2);display:inline-flex;gap:7px;align-items:center;text-decoration:none}
+.vl-like-row .vl-like-btn[aria-pressed="true"]{background:var(--vl-wine);color:var(--vl-on-green);border-color:var(--vl-wine)}
+.vl-article .vl-summary{background:var(--vl-chip, var(--vl-card));border:1px solid var(--vl-gold);border-radius:12px;padding:14px 18px;font-size:16px;line-height:1.7;color:var(--vl-ink2);margin:0 0 18px}
+.vl-summary__label{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--vl-wine-text);margin-bottom:4px}
+.vl-article .vl-kicker{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--vl-wine-text);text-decoration:none}
+.vl-article .vl-kicker .vl-meta{font-weight:600;color:var(--vl-muted);margin-left:6px}
+.vl-article .vl-kicker:hover{text-decoration:underline}
