@@ -209,4 +209,17 @@ return [
     'nocturneRssFeed'        => 'RSS feed',
     'nocturneThemeLabel'     => 'THEME — Nocturne',
     'nocturneNewsletterNote' => 'We send one quiet email when a new post goes up.',
+    // velvet 테마 (#744)
+    'velvetLeadKicker'     => 'Today\'s lead · LEAD TRACK',
+    'velvetAllPosts'       => 'All posts →',
+    'velvetShelfTitle'     => 'Series shelf',
+    'velvetSideAText'      => 'Notes from the maker',
+    'velvetSideBText'      => 'Notes from daily life',
+    'velvetPostCount'      => '{0} posts',
+    'velvetRecentComments' => 'Recent comments',
+    'velvetViewsN'         => '{0} views',
+    'velvetLikesN'         => '{0} likes',
+    'velvetTracklistLabel' => 'Latest posts',
+    'velvetPopularTitle'   => 'Most read',
+    'velvetReadSlow'       => 'Read slowly →',
 ];

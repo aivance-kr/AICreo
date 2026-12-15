@@ -209,4 +209,17 @@ return [
     'nocturneRssFeed'        => 'RSS 피드',
     'nocturneThemeLabel'     => 'THEME — 밤의 피아노 (NOCTURNE)',
     'nocturneNewsletterNote' => '새 글이 올라오면 조용히 한 통만 보냅니다.',
+    // velvet 테마 (#744)
+    'velvetLeadKicker'     => '오늘의 리드 · LEAD TRACK',
+    'velvetAllPosts'       => '전체 목록 →',
+    'velvetShelfTitle'     => '시리즈 서가',
+    'velvetSideAText'      => '만드는 사람의 기록',
+    'velvetSideBText'      => '사는 사람의 기록',
+    'velvetPostCount'      => '{0}편',
+    'velvetRecentComments' => '최근 댓글',
+    'velvetViewsN'         => '조회 {0}',
+    'velvetLikesN'         => '공감 {0}',
+    'velvetTracklistLabel' => '최신 글',
+    'velvetPopularTitle'   => '많이 읽은 글',
+    'velvetReadSlow'       => '천천히 읽기 →',
 ];
