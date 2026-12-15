@@ -21,28 +21,27 @@
         });
     }
 
-    var copyBtn = document.getElementById('share-btn');
-    if (copyBtn) {
+    Array.prototype.forEach.call(document.querySelectorAll('#share-btn, [data-share-copy]'), function (copyBtn) {
         copyBtn.addEventListener('click', function () {
             var label = copyBtn.querySelector('span');
             var icon = copyBtn.querySelector('i');
             copyText(copyBtn.dataset.url).then(function () {
                 label.textContent = '복사됨';
-                icon.className = 'bi bi-check2';
+                if (icon) { icon.className = 'bi bi-check2'; }
                 copyBtn.classList.add('is-copied');
                 setTimeout(function () {
                     label.textContent = '링크 복사';
-                    icon.className = 'bi bi-link-45deg';
+                    if (icon) { icon.className = 'bi bi-link-45deg'; }
                     copyBtn.classList.remove('is-copied');
                 }, 2000);
             }, function () {
                 window.prompt('주소를 복사하세요', copyBtn.dataset.url);
             });
         });
-    }
+    });
 
-    var kakaoBtn = document.querySelector('[data-kakao-share]');
-    if (!kakaoBtn) { return; }
+    var kakaoBtns = document.querySelectorAll('[data-kakao-share]');
+    if (!kakaoBtns.length) { return; }
 
     var sdkLoading = null;
     function loadKakao() {
@@ -60,7 +59,7 @@
         return sdkLoading;
     }
 
-    kakaoBtn.addEventListener('click', function () {
+    Array.prototype.forEach.call(kakaoBtns, function (kakaoBtn) { kakaoBtn.addEventListener('click', function () {
         var url = kakaoBtn.dataset.url;
         loadKakao().then(function (Kakao) {
             if (!Kakao.isInitialized()) { Kakao.init(kakaoBtn.dataset.kakaoKey); }
@@ -75,5 +74,5 @@
         }).catch(function () {
             window.prompt('카카오톡 공유를 불러오지 못했습니다. 주소를 복사하세요', url);
         });
-    });
+    }); });
 }());
