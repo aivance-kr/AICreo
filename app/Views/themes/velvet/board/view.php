@@ -36,52 +36,63 @@ $shelfNo = $seriesNavs === [] ? [] : array_flip(array_map('intval', array_column
 $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . $p['id'];
 ?>
 
-<header class="vl-arthead">
-    <?php foreach ($seriesNavs as $seriesNav): ?>
-    <a class="vl-series-kicker" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Site.velvetSeriesKicker')) ?> · <?= esc($seriesNav['series']['title']) ?> <span aria-hidden="true">→</span></a>
-    <?php endforeach; ?>
-    <h1 class="post-title"><?= esc($post['title']) ?></h1>
-    <?php if (! empty($post['meta_desc'])): ?><p class="vl-arthead__deck"><?= esc($post['meta_desc']) ?></p><?php endif; ?>
-    <p class="vl-arthead__meta">
-        <?php if (! empty($post['category_name'])): ?><span><span class="visually-hidden"><?= esc(lang('Board.category')) ?> </span><?= esc($post['category_name']) ?></span><?php endif; ?>
-        <strong><span class="visually-hidden"><?= esc(lang('Board.author')) ?> </span><?= esc($post['user_nickname'] ?? mask_name($post['author_name'])) ?></strong>
-        <span><span class="visually-hidden"><?= esc(lang('Board.createdAt')) ?> </span><time datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc(substr((string) $post['created_at'], 0, 10)) ?></time></span>
-        <span><?= esc(lang('Board.views')) ?> <?= number_format($post['views']) ?></span>
-        <span><?= esc(lang('Site.readingTime', [(string) post_read_minutes($post['content'])])) ?></span>
-    </p>
-    <div class="vl-headbar">
-        <div class="vl-headbar__actions">
-            <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" class="btn btn-sm btn-outline-secondary" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
-            <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write" class="btn btn-sm btn-primary"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
-            <?= $postActions ?>
-        </div>
+<?php
+$boardUrl   = '/board/' . $board['slug'];
+$authorName = (string) ($post['user_nickname'] ?? mask_name($post['author_name']));
+$postTags   = \App\Models\PostModel::splitTags($post['tags'] ?? null);
+// 상·하단 액션바는 같은 구성 — 공감 폼 id 는 하단 한 곳에만 둔다.
+$actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $liked, $likeCount, $boardUrl, $canWrite, $postActions, $comments): string {
+    ob_start();
+    ?>
+    <div class="vl-action-bar">
         <?php if (! $preview): ?>
-        <div class="vl-share" role="group" aria-label="<?= esc(lang('Board.share'), 'attr') ?>">
-            <button type="button" id="share-btn" data-url="<?= esc($shortUrl, 'attr') ?>"><i class="d-none" aria-hidden="true"></i><span><?= esc(lang('Board.copyLink')) ?></span></button>
-            <?php if ($kakaoJsKey !== ''): ?>
-            <button type="button" data-kakao-share data-kakao-key="<?= esc($kakaoJsKey, 'attr') ?>" data-url="<?= esc($canonicalUrl, 'attr') ?>" data-title="<?= esc($post['title'], 'attr') ?>"><?= esc(lang('Board.shareKakao')) ?></button>
-            <?php endif; ?>
-            <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareXHidden'), 'attr') ?>" href="https://twitter.com/intent/tweet?url=<?= rawurlencode($canonicalUrl) ?>&amp;text=<?= rawurlencode($post['title']) ?>">X</a>
-            <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareFacebookHidden'), 'attr') ?>" href="https://www.facebook.com/sharer/sharer.php?u=<?= rawurlencode($canonicalUrl) ?>">Facebook</a>
-        </div>
+        <form <?= $withId ? 'id="post-like" ' : '' ?>method="post" action="<?= $postBase ?>/like<?= esc($listQs, 'attr') ?>" style="display:contents">
+            <?= csrf_field() ?>
+            <button type="submit" class="vl-like-btn" aria-pressed="<?= $liked ? 'true' : 'false' ?>">♥ <?= esc(lang('Board.likes')) ?> <span class="vl-like-count"><?= number_format($likeCount) ?></span></button>
+        </form>
+        <a class="vl-to-comments" href="#comments"><?= esc(lang('Board.comments')) ?> <span class="vl-comment-count"><?= count($comments) ?></span></a>
         <?php endif; ?>
+        <span class="vl-grow"></span>
+        <?php if ($canWrite): ?><a href="<?= esc($boardUrl, 'attr') ?>/write"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
+        <?= $postActions ?>
+        <a href="<?= esc($boardUrl . $listQs, 'attr') ?>" title="<?= esc(lang('Board.list'), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
     </div>
-</header>
+    <?php
+    return (string) ob_get_clean();
+};
+?>
 
-<div class="vl-artgrid">
-    <div class="vl-artgrid__top">
 <article class="post">
+    <div class="vl-cat-row">
+        <?php if (! empty($post['category_name'])): ?><span class="vl-cat-label"><span class="visually-hidden"><?= esc(lang('Board.category')) ?> </span><?= esc($post['category_name']) ?></span><?php endif; ?>
+        <?php foreach ($seriesNavs as $seriesNav): ?>
+        <a class="vl-cat-label" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>" style="text-decoration:none"><?= esc($seriesNav['series']['title']) ?></a>
+        <span class="vl-meta"><?= esc(lang('Site.velvetSeriesPos', [(string) (int) $seriesNav['total'], (string) (int) $seriesNav['current']])) ?></span>
+        <?php endforeach; ?>
+    </div>
+    <h1 class="post-title"><?= esc($post['title']) ?></h1>
+    <?php if (! empty($post['meta_desc'])): ?><p class="vl-subtitle"><?= esc($post['meta_desc']) ?></p><?php endif; ?>
+    <div class="vl-byline">
+        <span><b><span class="visually-hidden"><?= esc(lang('Board.author')) ?> </span><?= esc($authorName) ?></b></span>
+        <span><span class="visually-hidden"><?= esc(lang('Board.createdAt')) ?> </span><time datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc(substr((string) $post['created_at'], 0, 16)) ?></time></span>
+        <span><?= esc(lang('Site.readingTime', [(string) post_read_minutes($post['content'])])) ?></span>
+        <span><?= esc(lang('Site.velvetViewsN', [number_format($post['views'])])) ?></span>
+    </div>
+
+    <?= $actionBar(false) ?>
+
     <div class="post-body">
         <!-- 본문 상단 광고 -->
         <?= view('components/ad_slot', ['ads' => $postTopAds]) ?>
 
-        <div class="post-content board-post-content">
+        <div class="post-content board-post-content vl-prose">
             <?= post_content_html($post['content']) ?>
         </div>
 
         <?php if (! empty($post['signature'])): ?>
-        <div class="post-signature post-content board-post-content mt-4 pt-3 border-top">
-            <?= post_content_html($post['signature']) ?>
+        <div class="vl-signature">
+            <span class="vl-avatar" aria-hidden="true"><?= esc(mb_substr($authorName, 0, 1)) ?></span>
+            <div class="post-content board-post-content"><?= post_content_html($post['signature']) ?></div>
         </div>
         <?php endif; ?>
 
@@ -124,100 +135,51 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
         <?php endif; ?>
 
 
-        <?php $postTags = \App\Models\PostModel::splitTags($post['tags'] ?? null); ?>
         <?php if ($postTags !== []): ?>
-        <div class="post-tags">
-            <span class="visually-hidden"><?= esc(lang('Board.tag')) ?></span>
-            <?php foreach ($postTags as $tag): ?><a href="/board/<?= esc($board['slug']) ?>?type=tag&amp;keyword=<?= urlencode($tag) ?>" class="badge text-bg-light border text-decoration-none">#<?= esc($tag) ?></a> <?php endforeach; ?>
+        <div class="vl-article-tags" aria-label="<?= esc(lang('Board.tag'), 'attr') ?>">
+            <?php foreach ($postTags as $tag): ?><a class="vl-cat-label" href="/board/<?= esc($board['slug']) ?>?type=tag&amp;keyword=<?= urlencode($tag) ?>" style="text-decoration:none">#<?= esc($tag) ?></a><?php endforeach; ?>
         </div>
         <?php endif; ?>
-
     </div>
-    <!-- 공감(좋아요) -->
-    <?php if (! $preview): ?>
-    <form id="post-like" method="post" action="<?= $postBase ?>/like<?= esc($listQs, 'attr') ?>" class="text-center my-4">
-        <?= csrf_field() ?>
-        <button type="submit" class="btn <?= $liked ? 'btn-danger' : 'btn-outline-danger' ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>">
-            <i class="bi <?= $liked ? 'bi-heart-fill' : 'bi-heart' ?>" aria-hidden="true"></i>
-            <?= esc(lang('Board.likes')) ?> <span class="fw-bold"><?= number_format($likeCount) ?></span>
-        </button>
-    </form>
+
+    <?= $actionBar(true) ?>
     <?= widget_slot('post_actions', ['post_id' => (int) $post['id']]) ?>
-    <?php endif; ?>
-
-</article>
-    </div>
-
-    <aside class="vl-rail" aria-label="<?= esc(lang('Site.velvetRail'), 'attr') ?>">
-        <?php foreach ($seriesNavs as $seriesNav): ?>
-        <?php $no = $shelfNo[(int) $seriesNav['series']['id']] ?? null; ?>
-        <section class="vl-seriescard">
-            <?php if ($no !== null): ?><p class="vl-seriescard__no"><?= esc(lang('Site.velvetShelfNo', [sprintf('%02d', $no + 1)])) ?></p><?php endif; ?>
-            <h2><?= esc($seriesNav['series']['title']) ?></h2>
-            <p class="vl-seriescard__pos"><?= esc(lang('Site.velvetSeriesPos', [(string) (int) $seriesNav['total'], (string) (int) $seriesNav['current']])) ?></p>
-            <ol>
-                <?php foreach ($seriesNav['posts'] as $i => $p): ?>
-                <li>
-                    <?php if ($i + 1 === $seriesNav['current']): ?>
-                    <span class="vl-seriescard__current" aria-current="page"><span><?= sprintf('%02d', $i + 1) ?></span><span><?= esc($p['title']) ?></span><em><?= esc(lang('Site.velvetReading')) ?></em></span>
-                    <?php else: ?>
-                    <a href="<?= esc($pUrl($p), 'attr') ?>"><span><?= sprintf('%02d', $i + 1) ?></span><span><?= esc($p['title']) ?></span></a>
-                    <?php endif; ?>
-                </li>
-                <?php endforeach; ?>
-            </ol>
-            <a class="vl-seriescard__intro" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Site.velvetSeriesIntro')) ?> →</a>
-            <?php if ($seriesNav['prev'] || $seriesNav['next']): ?>
-            <nav class="vl-seriescard__pager" aria-label="<?= esc(lang('Board.seriesPager'), 'attr') ?>">
-                <?php if ($seriesNav['prev']): ?><a href="<?= esc($pUrl($seriesNav['prev']), 'attr') ?>" rel="prev"><small><?= esc(lang('Board.prevEpisode')) ?></small><?= esc($seriesNav['prev']['title']) ?></a><?php endif; ?>
-                <?php if ($seriesNav['next']): ?><a href="<?= esc($pUrl($seriesNav['next']), 'attr') ?>" rel="next"><small><?= esc(lang('Board.nextEpisode')) ?></small><?= esc($seriesNav['next']['title']) ?></a><?php endif; ?>
-            </nav>
-            <?php endif; ?>
-        </section>
-        <?php endforeach; ?>
-    </aside>
-
-    <div class="vl-artgrid__bottom">
     <?= view('components/ad_slot', ['ads' => $postBotAds]) ?>
-
-    <div class="vl-actionbar">
-        <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" class="btn btn-sm btn-outline-secondary"><?= esc(lang('Board.list')) ?></a>
-        <span class="vl-actionbar__spacer"></span>
-        <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write" class="btn btn-sm btn-primary"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
-        <?= $postActions ?>
-    </div>
-
-    <?php if ($prevPost || $nextPost): ?>
-    <nav class="vl-prevnext" aria-label="<?= esc(lang('Board.prevNextPost'), 'attr') ?>">
-        <?php foreach (['next' => $nextPost, 'prev' => $prevPost] as $dir => $other): ?>
-        <?php if ($other): ?>
-        <a class="vl-prevnext__<?= $dir ?>" href="/board/<?= esc($board['slug']) ?>/<?= $other['id'] ?><?= esc($listQs, 'attr') ?>">
-            <small><?= $dir === 'next' ? esc(lang('Board.nextPost')) . ' →' : '← ' . esc(lang('Board.prevPost')) ?></small>
-            <span><?= esc($other['title']) ?></span>
-            <?php if (! empty($other['created_at'])): ?><time><?= esc(substr((string) $other['created_at'], 0, 10)) ?></time><?php endif; ?>
-        </a>
+    <?php if (! $preview): ?>
+    <div class="vl-share" role="group" aria-label="<?= esc(lang('Board.share'), 'attr') ?>">
+        <button type="button" id="share-btn" data-url="<?= esc($shortUrl, 'attr') ?>"><span><?= esc(lang('Board.copyLink')) ?></span></button>
+        <?php if ($kakaoJsKey !== ''): ?>
+        <button type="button" data-kakao-share data-kakao-key="<?= esc($kakaoJsKey, 'attr') ?>" data-url="<?= esc($canonicalUrl, 'attr') ?>" data-title="<?= esc($post['title'], 'attr') ?>"><?= esc(lang('Board.shareKakao')) ?></button>
         <?php endif; ?>
-        <?php endforeach; ?>
-    </nav>
+        <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareXHidden'), 'attr') ?>" href="https://twitter.com/intent/tweet?url=<?= rawurlencode($canonicalUrl) ?>&amp;text=<?= rawurlencode($post['title']) ?>">X</a>
+        <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareFacebookHidden'), 'attr') ?>" href="https://www.facebook.com/sharer/sharer.php?u=<?= rawurlencode($canonicalUrl) ?>">Facebook</a>
+    </div>
     <?php endif; ?>
+</article>
+
+<?php if ($prevPost || $nextPost): ?>
+<nav class="vl-prev-next" aria-label="<?= esc(lang('Board.prevNextPost'), 'attr') ?>">
+    <?php foreach (['next' => $nextPost, 'prev' => $prevPost] as $dir => $other): ?>
+    <?php if ($other): ?>
+    <a href="<?= esc($boardUrl, 'attr') ?>/<?= $other['id'] ?><?= esc($listQs, 'attr') ?>">
+        <span class="vl-pn-label"><?= $dir === 'next' ? esc(lang('Board.nextPost')) . ' →' : '← ' . esc(lang('Board.prevPost')) ?></span>
+        <span class="vl-pn-title"><?= esc($other['title']) ?></span>
+    </a>
+    <?php endif; ?>
+    <?php endforeach; ?>
+</nav>
+<?php endif; ?>
 
 <?php if (! empty($relatedPosts)): ?>
 <!-- 관련 글 -->
-<section class="post-section" aria-labelledby="related-posts-title">
-    <h2 id="related-posts-title" class="post-section__title"><?= esc(lang('Board.relatedPosts')) ?></h2>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+<section aria-label="<?= esc(lang('Board.relatedPosts'), 'attr') ?>" style="margin-top:36px">
+    <div class="vl-sec-head"><h2 style="font-size:20px"><?= esc(lang('Board.relatedPosts')) ?></h2><span class="vl-en">encore</span></div>
+    <div class="vl-related">
         <?php foreach ($relatedPosts as $related): ?>
-        <div class="col">
-            <a href="/board/<?= esc($related['board_slug'], 'attr') ?>/<?= (int) $related['id'] ?>" class="card h-100 text-decoration-none">
-                <?php if ($related['thumb']): ?>
-                <img src="<?= esc($related['thumb'], 'attr') ?>" alt="" class="card-img-top" loading="lazy" style="height:120px;object-fit:contain">
-                <?php endif; ?>
-                <div class="card-body p-2">
-                    <?php if (isset($relatedSeries[(int) $related['id']])): ?><span class="vl-related__cat"><?= esc($relatedSeries[(int) $related['id']]) ?></span><?php endif; ?>
-                    <span class="small"><?= esc($related['title']) ?></span>
-                </div>
-            </a>
-        </div>
+        <a href="/board/<?= esc($related['board_slug'], 'attr') ?>/<?= (int) $related['id'] ?>">
+            <?php if (isset($relatedSeries[(int) $related['id']])): ?><span class="vl-cat-label"><?= esc($relatedSeries[(int) $related['id']]) ?></span><?php endif; ?>
+            <span class="vl-r-title"><?= esc($related['title']) ?></span>
+        </a>
         <?php endforeach; ?>
     </div>
 </section>
@@ -225,14 +187,14 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 
 <?php if (! $preview): ?>
 <!-- 댓글 -->
-<section id="comments" class="post-section" aria-labelledby="comments-title">
-    <h2 id="comments-title" class="post-section__title"><?= esc(lang('Board.comments')) ?> <span class="text-muted fw-normal"><?= count($comments) ?></span></h2>
+<section class="vl-comments" id="comments" aria-labelledby="comments-title">
+    <div class="vl-sec-head"><h2 id="comments-title" style="font-size:20px"><?= esc(lang('Board.comments')) ?> <span class="vl-comment-count"><?= count($comments) ?></span></h2><span class="vl-en">voices</span></div>
     <?php if ($comments === []): ?>
     <p class="text-muted small mb-3"><?= esc(lang('Board.noComments')) ?></p>
     <?php else: ?>
-    <div class="list-group list-group-flush mb-3">
+    <div>
         <?php foreach ($comments as $c): ?>
-        <div class="list-group-item comment-box px-0">
+        <div class="vl-comment comment-box">
             <div class="d-flex justify-content-between">
                 <strong class="small"><?= esc($c['user_nickname'] ?? mask_name($c['author_name'])) ?></strong>
                 <div class="d-flex align-items-center gap-2">
@@ -253,9 +215,9 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
     <?php endif; ?>
 
     <!-- 댓글 작성 -->
-    <h3 class="vl-comment-title"><?= esc(lang('Site.velvetCommentTitle')) ?></h3>
-    <form method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment<?= esc($listQs, 'attr') ?>">
+    <form class="vl-comment-form" method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment<?= esc($listQs, 'attr') ?>">
         <?= csrf_field() ?>
+        <h3><?= esc(lang('Site.velvetCommentTitle')) ?></h3>
         <?php if (! session()->get('user_id')): ?>
         <div class="row g-2 mb-2">
             <div class="col-sm-4">

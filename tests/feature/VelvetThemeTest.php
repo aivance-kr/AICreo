@@ -51,12 +51,12 @@ final class VelvetThemeTest extends FeatureTestCase
         $this->assertStringContainsString('class="skip-link"', $body);
         $this->assertStringContainsString('id="main-content"', $body);
         $this->assertStringContainsString('vl-masthead', $body);
-        $this->assertStringNotContainsString('vl-shelf', $body);
+        $this->assertStringNotContainsString('vl-sides', $body);
         $this->assertStringNotContainsString('vl-cats', $body);
-        $this->assertStringNotContainsString('vl-write', $body);
+        $this->assertStringNotContainsString('vl-staff', $body);
     }
 
-    public function testHomeSplitsPostsIntoLeadDuoAndIndex(): void
+    public function testHomeSplitsPostsIntoLeadAndTracklist(): void
     {
         foreach (range(1, 9) as $i) {
             $this->insertPost(['title' => "글 {$i}번"]);
@@ -65,8 +65,8 @@ final class VelvetThemeTest extends FeatureTestCase
         $body = $this->get('/')->getBody();
 
         $this->assertStringContainsString('vl-lead', $body);
-        $this->assertStringContainsString('vl-duo', $body);
-        $this->assertSame(5, substr_count($body, 'class="vl-index__no"'));
+        $this->assertStringContainsString('vl-tracklist', $body);
+        $this->assertSame(6, substr_count($body, 'class="vl-no"'));
     }
 
     public function testShelfShowsAtMostEightSeries(): void
@@ -77,8 +77,8 @@ final class VelvetThemeTest extends FeatureTestCase
 
         $body = $this->get('/')->getBody();
 
-        $this->assertStringContainsString('vl-shelf', $body);
-        $this->assertSame(8, substr_count($body, '<a class="vl-book'));
+        $this->assertStringContainsString('vl-sides', $body);
+        $this->assertSame(8, substr_count($body, '<a class="vl-spine"'));
         $this->assertStringContainsString('href="/series/s9"', $body);
         $this->assertStringNotContainsString('href="/series/s1"', $body);
         $this->assertStringContainsString('href="/series"', $body);
@@ -95,7 +95,7 @@ final class VelvetThemeTest extends FeatureTestCase
 
         $body = html_entity_decode((string) $this->get('/')->getBody());
 
-        $this->assertStringContainsString('vl-talk', $body);
+        $this->assertStringContainsString('vl-recent-comments', $body);
         $this->assertStringContainsString('잘 읽었습니다', $body);
         $this->assertStringContainsString('href="/board/notice/' . $postId . '#comments"', $body);
         $this->assertStringNotContainsString('홍길동', $body);
@@ -107,14 +107,15 @@ final class VelvetThemeTest extends FeatureTestCase
     {
         $this->insertPost(['title' => '조용한 글']);
 
-        $this->assertStringNotContainsString('vl-talk', (string) $this->get('/')->getBody());
+        $this->assertStringNotContainsString('vl-recent-comments', (string) $this->get('/')->getBody());
     }
 
-    public function testWriteButtonOnlyForLoggedInUser(): void
+    public function testNoNocturneElementsInHeader(): void
     {
         $body = $this->withSession(['user_id' => 1, 'user_nickname' => '웅파', 'user_role' => 'admin'])
             ->get('/')->getBody();
-        $this->assertStringContainsString('vl-write', $body);
+        $this->assertStringContainsString('vl-masthead', $body);
+        $this->assertStringContainsString('vl-menu', $body);
     }
 
     public function testListShowsCategoriesInMenubarAndSeriesName(): void
@@ -128,13 +129,13 @@ final class VelvetThemeTest extends FeatureTestCase
         $body = html_entity_decode((string) $this->get('/board/notice')->getBody());
 
         $this->assertStringContainsString('vl-cats', $body);
-        $this->assertStringContainsString('vl-rows', $body);
+        $this->assertStringContainsString('vl-post-row', $body);
         $this->assertStringContainsString('서버 일지', $body);
         $this->assertStringNotContainsString('감춰야 하는 본문', $body);
         $this->assertStringNotContainsString('nav-pills', $body);
     }
 
-    public function testViewHasActionBarsAndSeriesRail(): void
+    public function testViewHasActionBarsAndSeriesLabel(): void
     {
         $first  = $this->insertPost(['title' => '첫 회']);
         $second = $this->insertPost(['title' => '둘째 회']);
@@ -142,11 +143,11 @@ final class VelvetThemeTest extends FeatureTestCase
 
         $body = $this->get('/board/notice/' . $second)->getBody();
 
-        $this->assertStringContainsString('vl-headbar', $body);
-        $this->assertStringContainsString('vl-actionbar', $body);
-        $this->assertStringContainsString('vl-series-kicker', $body);
-        $this->assertStringContainsString('vl-rail', $body);
-        $this->assertStringContainsString('vl-seriescard', $body);
+        $this->assertStringContainsString('vl-byline', $body);
+        $this->assertStringContainsString('vl-action-bar', $body);
+        $this->assertStringContainsString('vl-cat-label', $body);
+        $this->assertStringContainsString('vl-prev-next', $body);
+        $this->assertStringNotContainsString('vl-rail', $body);
         $this->assertStringContainsString('id="comments"', $body);
     }
 

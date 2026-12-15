@@ -1,67 +1,52 @@
-/* 서가 테마: 메뉴 드롭다운(Esc·터치), 본문 목차를 우측 레일로 이동, 에디터 본문 서체. */
+/* 벨벳 테마: 메뉴 드롭다운(호버·포커스·클릭·Esc), 에디터 본문 서체. */
 (function () {
     'use strict';
 
-    var items = Array.prototype.slice.call(document.querySelectorAll('.vl-nav__item'));
-    var touch = window.matchMedia('(max-width: 760px), (hover: none)');
+    var dds = Array.prototype.slice.call(document.querySelectorAll('.vl-dd'));
 
-    function close(item) {
-        item.classList.remove('is-open');
-        item.querySelector('.vl-nav__parent').setAttribute('aria-expanded', 'false');
+    function place(dd) {
+        var r = dd.querySelector('button').getBoundingClientRect();
+        var panel = dd.querySelector('.vl-dd-panel');
+        panel.style.top = (r.bottom + 2) + 'px';
+        panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 196)) + 'px';
+    }
+    function expand(dd, open) { dd.querySelector('button').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    function closeAll(except) {
+        dds.forEach(function (dd) {
+            if (dd !== except) { dd.classList.remove('vl-open'); expand(dd, false); }
+        });
     }
 
-    items.forEach(function (item) {
-        var parent = item.querySelector('.vl-nav__parent');
-        var reset = function () { item.classList.remove('is-closed'); };
-
-        // 터치·좁은 화면: 첫 탭은 패널을 열고, 다시 누르면 이동한다.
-        parent.addEventListener('click', function (event) {
-            var opened = item.classList.contains('is-open');
-            if (!touch.matches || (opened && parent.getAttribute('href') !== '#')) {
-                return;
-            }
-            event.preventDefault();
-            items.forEach(close);
-            if (!opened) {
-                item.classList.add('is-open');
-                // 가로 스크롤 영역에 잘리지 않게 패널은 fixed — 메뉴바 아래에 놓는다.
-                item.querySelector('.vl-drop').style.top = item.closest('.vl-nav').getBoundingClientRect().bottom + 'px';
-                parent.setAttribute('aria-expanded', 'true');
-            }
+    dds.forEach(function (dd) {
+        var btn = dd.querySelector('button');
+        dd.addEventListener('mouseenter', function () { dd.classList.remove('vl-closed'); place(dd); expand(dd, true); });
+        dd.addEventListener('mouseleave', function () { dd.classList.remove('vl-open', 'vl-closed'); expand(dd, false); });
+        dd.addEventListener('focusin', function () { dd.classList.remove('vl-closed'); place(dd); expand(dd, true); });
+        dd.addEventListener('focusout', function (e) {
+            if (!dd.contains(e.relatedTarget)) { dd.classList.remove('vl-open', 'vl-closed'); expand(dd, false); }
         });
-        item.addEventListener('mouseenter', function () { if (!touch.matches) { parent.setAttribute('aria-expanded', 'true'); } });
-        item.addEventListener('mouseleave', function () { reset(); if (!touch.matches) { parent.setAttribute('aria-expanded', 'false'); } });
-        item.addEventListener('focusin', function () { if (!touch.matches) { parent.setAttribute('aria-expanded', 'true'); } });
-        item.addEventListener('focusout', function (event) {
-            if (!item.contains(event.relatedTarget)) {
-                reset();
-                close(item);
-            }
-        });
-        item.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                parent.focus();
-                item.classList.add('is-closed');
-                close(item);
-            }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var willOpen = !dd.classList.contains('vl-open');
+            closeAll(dd);
+            dd.classList.remove('vl-closed');
+            dd.classList.toggle('vl-open', willOpen);
+            if (willOpen) { place(dd); }
+            expand(dd, willOpen);
         });
     });
-
-    window.addEventListener('scroll', function () { items.forEach(close); }, { passive: true });
-    // 좁은 화면이 아니면 fixed 용으로 넣은 위치를 지운다.
-    touch.addEventListener('change', function () {
-        items.forEach(function (item) {
-            close(item);
-            item.querySelector('.vl-drop').style.top = '';
+    document.addEventListener('click', function () { closeAll(); });
+    window.addEventListener('resize', function () { closeAll(); });
+    var menu = document.querySelector('.vl-menu');
+    if (menu) {
+        menu.addEventListener('scroll', function () {
+            dds.forEach(function (dd) { if (dd.classList.contains('vl-open')) { place(dd); } });
         });
-    });
-
-    document.addEventListener('click', function (event) {
-        items.forEach(function (item) {
-            if (!item.contains(event.target)) {
-                close(item);
-            }
-        });
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            dds.forEach(function (dd) { dd.classList.remove('vl-open'); dd.classList.add('vl-closed'); expand(dd, false); });
+        }
     });
 
     // 에디터 본문 서체·색을 글 읽기와 맞춘다.
