@@ -124,7 +124,12 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
             </div>
             <div class="nc-footer__col">
                 <h4><?= esc(lang('Site.nocturneNewsletter')) ?></h4>
-                <?= $this->include('themes/default/components/site_footer_info') ?>
+                <?php if (($settings['show_footer_newsletter'] ?? '1') === '1'): ?>
+                <div class="site-footer__newsletter position-relative">
+                    <?= view('themes/default/components/newsletter_form', ['inputId' => 'footer-newsletter-email', 'note' => lang('Site.nocturneNewsletterNote')]) ?>
+                </div>
+                <?php endif; ?>
+                <?= view('themes/default/components/site_footer_info', ['showNewsletter' => false, 'showRss' => false, 'settings' => $settings]) ?>
             </div>
             <nav class="nc-footer__col nc-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
                 <h4><?= esc(lang('Site.nocturneBrowse')) ?></h4>
@@ -138,8 +143,8 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
             </nav>
         </div>
         <div class="nc-footer__base">
-            <span><?= esc($settings['copyright'] ?? '') ?></span>
-            <?php if (! empty($settings['business_num'])): ?><span><?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?></span><?php endif; ?>
+            <span><?= esc($settings['copyright'] ?? '') ?><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></span>
+            <span><?= esc(lang('Site.nocturneThemeLabel')) ?></span>
         </div>
     </footer>
 </div>

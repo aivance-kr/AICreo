@@ -4,9 +4,11 @@
  *
  * @var string $inputId
  * @var bool   $dark    어두운 배경(푸터)에 놓을지
+ * @var string $note    폼 아래 안내 문구(생략 시 개인정보 안내만)
  */
 $inputId = $inputId ?? 'newsletter-email';
 $dark    = $dark ?? false;
+$note    = $note ?? '';
 ?>
 <form method="post" action="<?= esc(site_url('newsletter/subscribe'), 'attr') ?>" class="newsletter-form">
     <?= csrf_field() ?>
@@ -21,6 +23,7 @@ $dark    = $dark ?? false;
         <label for="<?= esc($inputId, 'attr') ?>-hp"><?= esc(lang('Site.website')) ?></label>
         <input type="text" name="<?= esc(\App\Controllers\Front\NewsletterController::HONEYPOT_FIELD, 'attr') ?>" id="<?= esc($inputId, 'attr') ?>-hp" value="" tabindex="-1" autocomplete="off">
     </div>
+    <?php if ($note !== ''): ?><p class="newsletter-form__note small mb-0 mt-1"><?= esc($note) ?></p><?php endif; ?>
     <p id="<?= esc($inputId, 'attr') ?>-privacy" class="small mb-0 mt-1 <?= $dark ? 'text-white-50' : 'text-muted' ?>">
         <?= esc(\App\Libraries\NewsletterMailer::privacyNotice()) ?>
     </p>
