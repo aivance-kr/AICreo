@@ -72,7 +72,6 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
                         <rect class="vl-accent" x="60" y="10" width="20" height="20"/>
                     </svg>
                     <?php if ($isHome): ?><h1><?= esc($siteName) ?></h1><?php else: ?><div class="vl-site-title"><?= esc($siteName) ?></div><?php endif; ?>
-                    <img class="vl-chacha" src="/themes/velvet/img/chacha-velvet.webp" alt="<?= esc(lang('Site.velvetChachaAlt'), 'attr') ?>" width="82" height="55" decoding="async">
                     <span class="vl-vinyl" aria-hidden="true"></span>
                 </a>
             </div>
@@ -137,7 +136,10 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
             <a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.rssSubscribe')) ?></a>
             <?php if (! empty($archiveCounts)): ?><a href="/archive"><?= esc(lang('Site.velvetArchive')) ?></a><?php endif; ?>
         </nav>
-        <p class="vl-copyright">&copy; <?= date('Y') ?> <?= esc($siteName) ?> · <?= esc((string) parse_url(base_url(), PHP_URL_HOST)) ?> — <span class="vl-italic-accent"><?= esc(lang('Site.velvetTagline')) ?></span><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></p>
+        <div class="vl-foot-bottom">
+            <img class="vl-chacha" src="/themes/velvet/img/chacha-velvet.webp" alt="<?= esc(lang('Site.velvetChachaAlt'), 'attr') ?>" width="64" height="64" loading="lazy" decoding="async">
+            <p class="vl-copyright">&copy; <?= date('Y') ?> <?= esc($siteName) ?> · <?= esc((string) parse_url(base_url(), PHP_URL_HOST)) ?> — <span class="vl-italic-accent"><?= esc(lang('Site.velvetTagline')) ?></span><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></p>
+        </div>
         <?= widget_slot('footer') ?>
     </div>
 </footer>
