@@ -205,6 +205,8 @@ return [
     'nocturneNth'            => 'Post #{0}',
     'nocturneNewsletter'     => 'Newsletter',
     'nocturneBrowse'         => 'Browse',
+    'nocturneAbout'          => 'About',
+    'nocturneRssFeed'        => 'RSS feed',
     'nocturneThemeLabel'     => 'THEME — Nocturne',
     'nocturneNewsletterNote' => 'We send one quiet email when a new post goes up.',
 ];
