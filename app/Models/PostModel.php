@@ -385,7 +385,7 @@ class PostModel extends Model
         $candidates = [];
 
         foreach ($matches === [] ? [null] : [implode(' OR ', $matches), null] as $condition) {
-            $builder = $this->select('posts.id, posts.title, posts.tags, posts.category_id, posts.content, board_categories.name AS category_name, boards.slug AS board_slug, (SELECT COUNT(*) FROM post_likes WHERE post_likes.post_id = posts.id) AS like_count')
+            $builder = $this->select('posts.id, posts.title, posts.tags, posts.category_id, posts.content, board_categories.name AS category_name, boards.slug AS board_slug, boards.name AS board_name, (SELECT COUNT(*) FROM post_likes WHERE post_likes.post_id = posts.id) AS like_count')
                 ->join('boards', 'boards.id = posts.board_id', 'inner')
                 ->join('board_categories', 'board_categories.id = posts.category_id', 'left')
                 ->where('posts.id !=', $postId)
@@ -438,6 +438,7 @@ class PostModel extends Model
             'content',
             'id',
         );
+        // 벨벳 등 카드형 관련 글이 쓰는 부가 정보(카테고리·게시판명·읽는 시간·공감)
 
         helper('image');
 
@@ -445,10 +446,14 @@ class PostModel extends Model
             $thumb = self::extractThumbnail($contents[$item['id']] ?? null);
 
             return [
-                'id'         => $item['id'],
-                'title'      => (string) $item['row']['title'],
-                'board_slug' => (string) $item['row']['board_slug'],
-                'thumb'      => $thumb === null ? null : content_thumb_url($thumb),
+                'id'            => $item['id'],
+                'title'         => (string) $item['row']['title'],
+                'board_slug'    => (string) $item['row']['board_slug'],
+                'board_name'    => (string) ($item['row']['board_name'] ?? ''),
+                'category_name' => (string) ($item['row']['category_name'] ?? ''),
+                'like_count'    => (int) ($item['row']['like_count'] ?? 0),
+                'content'       => (string) ($contents[$item['id']] ?? ''),
+                'thumb'         => $thumb === null ? null : content_thumb_url($thumb),
             ];
         }, $top);
     }

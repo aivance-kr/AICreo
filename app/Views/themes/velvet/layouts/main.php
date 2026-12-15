@@ -120,7 +120,7 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
                 <div style="position:absolute;left:-9999px" aria-hidden="true">
                     <input type="text" id="vl-nl-hp" name="<?= esc(\App\Controllers\Front\NewsletterController::HONEYPOT_FIELD, 'attr') ?>" value="" tabindex="-1" autocomplete="off">
                 </div>
-                <button type="submit"><?= esc(lang('Site.subscribe')) ?></button>
+                <button type="submit"><?= esc(lang('Site.velvetSubscribe')) ?></button>
             </form>
         </div>
         <p class="vl-news-msg"><?= esc(\App\Libraries\NewsletterMailer::privacyNotice()) ?></p>
