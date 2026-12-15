@@ -632,3 +632,9 @@ body { --nc-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospac
 .nc-artbottom { min-width: 0; }
 .nc-artbottom > .nc-actionbar--foot { margin-top: 26px; }
 .nc-artbottom > .post-section { max-width: 820px; }
+
+/* 목록 행 — 예전 서가식 `.nc-rows a`(flex·패딩)가 제목 링크에 걸리지 않게 되돌린다 */
+.nc-rows { list-style: none; padding: 0; }
+.nc-rows li.nc-row a, .nc-rows li.nc-row a:hover { background: transparent; border-radius: 0; display: inline; gap: 0; padding: 0; }
+.nc-rows li.nc-row .nc-rows__thumb { display: block; }
+.nc-row__main { min-width: 0; }

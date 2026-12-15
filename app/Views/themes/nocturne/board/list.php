@@ -18,24 +18,10 @@ $seriesTitles = (new \App\Models\SeriesModel())->titlesForPosts(array_map(static
 $boardUrl     = '/board/' . $board['slug'];
 ?>
 
-<section class="nc-listhead" id="nc-search">
+<section class="nc-listhead">
     <span class="nc-cat"><?= esc(lang('Site.seogaBoardKind')) ?></span>
     <h1><?= esc($board['name']) ?></h1>
     <?php if ($board['description']): ?><p><?= esc($board['description']) ?></p><?php endif; ?>
-    <form class="nc-listsearch" method="get" role="search">
-        <?php if ($currentCategory): ?><input type="hidden" name="category" value="<?= $currentCategory ?>"><?php endif; ?>
-        <label class="visually-hidden" for="search-type"><?= esc(lang('Board.searchScope')) ?></label>
-        <select name="type" id="search-type">
-            <option value="title"   <?= $searchType === 'title'   ? 'selected' : '' ?>><?= esc(lang('Board.title')) ?></option>
-            <option value="content" <?= $searchType === 'content' ? 'selected' : '' ?>><?= esc(lang('Board.content')) ?></option>
-            <option value="all"     <?= $searchType === 'all' || $searchType === null || $searchType === '' ? 'selected' : '' ?>><?= esc(lang('Board.titleContent')) ?></option>
-            <option value="tag"     <?= $searchType === 'tag'     ? 'selected' : '' ?>><?= esc(lang('Board.tag')) ?></option>
-        </select>
-        <label class="visually-hidden" for="search-keyword"><?= esc(lang('Board.keyword')) ?></label>
-        <input type="search" name="keyword" id="search-keyword" value="<?= esc($keyword ?? '') ?>" placeholder="<?= esc(lang('Board.keyword'), 'attr') ?>">
-        <?php if ($keyword): ?><a class="nc-listsearch__reset" href="<?= esc($boardUrl, 'attr') ?>"><?= esc(lang('Board.reset')) ?></a><?php endif; ?>
-        <button type="submit"><?= esc(lang('Board.search')) ?></button>
-    </form>
 </section>
 
 <?php if ($rows === []): ?>
@@ -113,12 +99,6 @@ $endPage   = min($startPage + $blockSize - 1, $totalPages);
     <?php if ($currentPage < $totalPages): ?><a class="nc-pagination__block" href="?page=<?= $currentPage + 1 ?><?= esc($extraQs, 'attr') ?>" rel="next"><?= esc(lang('Board.nextPage')) ?> ›</a><?php endif; ?>
     <?php if ($endPage < $totalPages): ?><a class="nc-pagination__block" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>">»</a><?php endif; ?>
 </nav>
-<?php endif; ?>
-
-<?php if (session()->get('user_id')): ?>
-<div class="nc-listfoot">
-    <a class="nc-pill" href="<?= esc($boardUrl, 'attr') ?>/write<?= $currentCategory ? '?category=' . $currentCategory : '' ?>"><i class="bi bi-pencil" aria-hidden="true"></i> <?= esc(lang('Board.writePost')) ?></a>
-</div>
 <?php endif; ?>
 
 <?= $this->endSection() ?>
