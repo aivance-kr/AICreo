@@ -1,6 +1,7 @@
 /* 서가(velvet) — 기록보관소 지면. 승인 시안의 토큰·배치를 옮긴 것. 규칙은 DESIGN.md. */
 body {
-    --vl-paper: #f6efe6; --vl-paper2: #efe3d3; --vl-card: #fffaf2;
+    --vl-card2: #fbf3e7; --vl-line-soft: #e0cfb8; --vl-wine-text2: #8a3550; --vl-mat: #fffdf8; --vl-focus: #8a5a12;
+    --vl-paper: #ffffff; --vl-paper2: #efe3d3; --vl-card: #fffaf2;
     --vl-ink: #2e1f18; --vl-ink2: #4c372a; --vl-muted: #6d5546; --vl-line: #e0cfb8;
     --vl-wine: #6e2438; --vl-wine2: #47253a; --vl-wine-soft: #f3e7d6; --vl-wine-text: #6e2438;
     --vl-gold: #c99a3f; --vl-gold-text: #7d5510; --vl-gold-pale: #f3e3bd; --vl-gold-on-green: #e3b45c;
@@ -40,6 +41,7 @@ body {
     word-break: keep-all;
 }
 [data-bs-theme="dark"] body {
+    --vl-card2: #24161e; --vl-line-soft: #382631; --vl-wine-text2: #efc3d1; --vl-mat: #f6efe6; --vl-focus: #eec27a;
     --vl-paper: #1d1218; --vl-paper2: #170d13; --vl-card: #2a1a23;
     --vl-ink: #f3e9dc; --vl-ink2: #e6d5c4; --vl-muted: #cdb2a2; --vl-line: #46303d;
     --vl-wine: #8a3550; --vl-wine2: #a14563; --vl-wine-soft: #35222d; --vl-wine-text: #e3a7ba;
@@ -114,8 +116,6 @@ p { margin-bottom: 0; }
 .vl-brand, .vl-utility a { text-decoration: none; }
 .vl-site-title { font-family: "Noto Serif KR", serif; font-weight: 900; letter-spacing: .01em; line-height: 1.05; font-size: clamp(46px, 6.5vw, 72px); margin: 0; color: var(--vl-ink); white-space: nowrap; }
 @media (max-width: 640px) { .vl-site-title { font-size: 44px; } }
-body { --vl-card2: #fbf3e7; --vl-line-soft: #eadcc8; --vl-wine-text2: #8a3550; --vl-mat: #fffdf8; --vl-focus: #8a5a12; }
-[data-bs-theme="dark"] body { --vl-card2: #24161e; --vl-line-soft: #382631; --vl-wine-text2: #efc3d1; --vl-mat: #f6efe6; --vl-focus: #eec27a; }
 
 /* ───── 시안(mockup.html) 이식 — 클래스 vl- 접두 ───── */
 .vl-italic-accent{font-family:"Playfair Display","Noto Serif KR",serif;font-style:italic}
@@ -344,3 +344,11 @@ body.vl-reading .vl-progress{display:block}
 .vl-popup .vl-p-close{background:none;border:0;font-size:13.5px;font-weight:700;color:var(--vl-ink2);padding:8px 10px}
 @media (prefers-reduced-motion: reduce){ .vl-popup .vl-p-disc,.vl-view.vl-active{animation:none !important} }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; } }
+
+.vl-masthead .vl-site-title { font-family: "Noto Serif KR", serif; font-size: clamp(46px, 6.5vw, 72px); font-weight: 900; line-height: 1.05; }
+@media (max-width: 640px) { .vl-masthead .vl-site-title { font-size: 44px; } }
+.vl-news-msg { font-size: 13px; color: var(--vl-muted); margin: 10px 0 0; }
+.vl-related .vl-meta { font-size: 13px; color: var(--vl-muted); display: block; }
+.vl-related a { text-decoration: none; color: inherit; display: block; }
+.vl-comment .vl-c-head { margin: 0 0 4px; }
+.vl-comment-form .vl-hint { font-size: 13px; color: var(--vl-muted); margin: 0 0 14px; }

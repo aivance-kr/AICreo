@@ -222,4 +222,9 @@ return [
     'velvetTracklistLabel' => 'Latest posts',
     'velvetPopularTitle'   => 'Most read',
     'velvetReadSlow'       => 'Read slowly →',
+    'velvetNewsletterName' => '{0} Letter',
+    'velvetNewsletterLead' => 'When a new post lands, we send it at a late-night pace.',
+    'velvetTagline'        => 'velvet soul, a theme in progress',
+    'velvetRelatedTitle'   => 'Worth reading next',
+    'velvetCommentHint'    => 'No sign-up needed. Enter a name, a password (for edit/delete) and the check question below.',
 ];

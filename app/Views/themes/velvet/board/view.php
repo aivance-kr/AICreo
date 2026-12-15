@@ -173,12 +173,13 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
 <?php if (! empty($relatedPosts)): ?>
 <!-- 관련 글 -->
 <section aria-label="<?= esc(lang('Board.relatedPosts'), 'attr') ?>" style="margin-top:36px">
-    <div class="vl-sec-head"><h2 style="font-size:20px"><?= esc(lang('Board.relatedPosts')) ?></h2><span class="vl-en">encore</span></div>
+    <div class="vl-sec-head"><h2 style="font-size:20px"><?= esc(lang('Site.velvetRelatedTitle')) ?></h2><span class="vl-en">encore</span></div>
     <div class="vl-related">
-        <?php foreach ($relatedPosts as $related): ?>
+        <?php foreach (array_slice($relatedPosts, 0, 3) as $related): ?>
         <a href="/board/<?= esc($related['board_slug'], 'attr') ?>/<?= (int) $related['id'] ?>">
-            <?php if (isset($relatedSeries[(int) $related['id']])): ?><span class="vl-cat-label"><?= esc($relatedSeries[(int) $related['id']]) ?></span><?php endif; ?>
+            <?php if (! empty($related['category_name'])): ?><span class="vl-cat-label"><?= esc($related['category_name']) ?></span><?php endif; ?>
             <span class="vl-r-title"><?= esc($related['title']) ?></span>
+            <span class="vl-meta"><?= esc(lang('Site.readingTime', [(string) post_read_minutes((string) ($related['content'] ?? ''))])) ?> · <?= esc(lang('Site.velvetLikesN', [number_format((int) ($related['like_count'] ?? 0))])) ?></span>
         </a>
         <?php endforeach; ?>
     </div>
@@ -195,10 +196,9 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
     <div>
         <?php foreach ($comments as $c): ?>
         <div class="vl-comment comment-box">
-            <div class="d-flex justify-content-between">
-                <strong class="small"><?= esc($c['user_nickname'] ?? mask_name($c['author_name'])) ?></strong>
+            <div class="d-flex justify-content-between align-items-baseline">
+                <p class="vl-c-head mb-0"><b><?= esc($c['user_nickname'] ?? mask_name($c['author_name'])) ?></b> · <?= substr($c['created_at'], 0, 16) ?></p>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="text-muted small"><?= substr($c['created_at'], 0, 16) ?></span>
                     <?php if ($role === 'admin' || ($userId && $c['user_id'] == $userId)): ?>
                     <form method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment/<?= $c['id'] ?>/delete<?= esc($listQs, 'attr') ?>"
                           onsubmit="return confirm('<?= esc(lang('Board.confirmDeleteComment'), 'js') ?>')">
@@ -208,7 +208,7 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
                     <?php endif; ?>
                 </div>
             </div>
-            <p class="mb-0 mt-1 small"><?= comment_html($c['content']) ?></p>
+            <p class="mb-0"><?= comment_html($c['content']) ?></p>
         </div>
         <?php endforeach; ?>
     </div>
@@ -218,6 +218,7 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
     <form class="vl-comment-form" method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment<?= esc($listQs, 'attr') ?>">
         <?= csrf_field() ?>
         <h3><?= esc(lang('Site.velvetCommentTitle')) ?></h3>
+        <?php if (! session()->get('user_id')): ?><p class="vl-hint"><?= esc(lang('Site.velvetCommentHint')) ?></p><?php endif; ?>
         <?php if (! session()->get('user_id')): ?>
         <div class="row g-2 mb-2">
             <div class="col-sm-4">
