@@ -385,8 +385,9 @@ class PostModel extends Model
         $candidates = [];
 
         foreach ($matches === [] ? [null] : [implode(' OR ', $matches), null] as $condition) {
-            $builder = $this->select('posts.id, posts.title, posts.tags, posts.category_id, boards.slug AS board_slug')
+            $builder = $this->select('posts.id, posts.title, posts.tags, posts.category_id, posts.content, board_categories.name AS category_name, boards.slug AS board_slug, (SELECT COUNT(*) FROM post_likes WHERE post_likes.post_id = posts.id) AS like_count')
                 ->join('boards', 'boards.id = posts.board_id', 'inner')
+                ->join('board_categories', 'board_categories.id = posts.category_id', 'left')
                 ->where('posts.id !=', $postId)
                 ->where('posts.is_secret', 0)
                 ->where('posts.is_active', 1)

@@ -71,7 +71,7 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
                         <line x1="3" y1="38" x2="87" y2="38" stroke="currentColor" stroke-width="5"/>
                         <rect class="vl-accent" x="60" y="10" width="20" height="20"/>
                     </svg>
-                    <?php if ($isHome): ?><h1><?= esc($siteName) ?></h1><?php else: ?><p class="vl-site-title"><?= esc($siteName) ?></p><?php endif; ?>
+                    <?php if ($isHome): ?><h1><?= esc($siteName) ?></h1><?php else: ?><div class="vl-site-title"><?= esc($siteName) ?></div><?php endif; ?>
                 </a>
             </div>
             <div class="vl-mast-right">
@@ -111,8 +111,8 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
         <?php if (($settings['show_footer_newsletter'] ?? '1') === '1'): ?>
         <div class="vl-newsletter">
             <div>
-                <h3><?= esc($siteName) ?> <?= esc(lang('Site.newsletterTitle')) ?></h3>
-                <p><?= esc(\App\Libraries\NewsletterMailer::privacyNotice()) ?></p>
+                <h3><?= esc(lang('Site.velvetNewsletterName', [$siteName])) ?></h3>
+                <p><?= esc(lang('Site.velvetNewsletterLead')) ?></p>
             </div>
             <form method="post" action="<?= esc(site_url('newsletter/subscribe'), 'attr') ?>">
                 <?= csrf_field() ?>
@@ -123,6 +123,7 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
                 <button type="submit"><?= esc(lang('Site.subscribe')) ?></button>
             </form>
         </div>
+        <p class="vl-news-msg"><?= esc(\App\Libraries\NewsletterMailer::privacyNotice()) ?></p>
         <?php endif; ?>
         <nav class="vl-footer-links" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
             <a href="<?= esc($homePath, 'attr') ?>"><?= esc(lang('Site.home')) ?></a>
@@ -133,7 +134,7 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
             <a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.rssSubscribe')) ?></a>
             <?php if (! empty($archiveCounts)): ?><a href="/archive"><?= esc(lang('Site.velvetArchive')) ?></a><?php endif; ?>
         </nav>
-        <p class="vl-copyright"><?= esc($settings['copyright'] ?? '') ?><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></p>
+        <p class="vl-copyright">&copy; <?= date('Y') ?> <?= esc($siteName) ?> · <?= esc((string) parse_url(base_url(), PHP_URL_HOST)) ?> — <span class="vl-italic-accent"><?= esc(lang('Site.velvetTagline')) ?></span><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></p>
         <?= widget_slot('footer') ?>
     </div>
 </footer>

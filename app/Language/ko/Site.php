@@ -222,4 +222,9 @@ return [
     'velvetTracklistLabel' => '최신 글',
     'velvetPopularTitle'   => '많이 읽은 글',
     'velvetReadSlow'       => '천천히 읽기 →',
+    'velvetNewsletterName' => '{0} 레터',
+    'velvetNewsletterLead' => '새 글이 올라오면, 늦은 밤에 어울리는 속도로 보내 드립니다.',
+    'velvetTagline'        => 'velvet soul, a theme in progress',
+    'velvetRelatedTitle'   => '함께 읽으면 좋은 글',
+    'velvetCommentHint'    => '회원가입 없이 남길 수 있습니다. 이름과 비밀번호(수정·삭제용), 그리고 아래 확인 문제를 입력해 주세요.',
 ];
