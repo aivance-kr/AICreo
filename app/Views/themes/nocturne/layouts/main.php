@@ -134,11 +134,14 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
             <nav class="nc-footer__col nc-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
                 <h4><?= esc(lang('Site.nocturneBrowse')) ?></h4>
                 <ul class="nc-foot-links">
+                    <li><a href="<?= esc(locale_url('series'), 'attr') ?>"><?= esc(lang('Site.nocturneSeries')) ?></a></li>
                     <?php foreach ($menus as $menu): ?>
-                    <li><a href="<?= esc($menu['url'], 'attr') ?>"<?= $menu['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?></a></li>
+                    <?php if (rtrim((string) parse_url($menu['url'], PHP_URL_PATH), '/') === '/about'): ?>
+                    <li><a href="<?= esc($menu['url'], 'attr') ?>"><?= esc(lang('Site.nocturneAbout')) ?></a></li>
+                    <?php break; endif; ?>
                     <?php endforeach; ?>
-                    <?php if (! empty($archiveCounts)): ?><li><a href="/archive"><?= esc(lang('Site.seogaArchive')) ?></a></li><?php endif; ?>
-                    <li><a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.rssSubscribe')) ?></a></li>
+                    <li><a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.nocturneRssFeed')) ?></a></li>
+                    <li><a href="<?= esc($searchHref, 'attr') ?>"><?= esc(lang('Site.seogaSearch')) ?></a></li>
                 </ul>
             </nav>
         </div>

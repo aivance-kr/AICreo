@@ -205,6 +205,8 @@ return [
     'nocturneNth'            => '{0}번째 글',
     'nocturneNewsletter'     => '뉴스레터',
     'nocturneBrowse'         => '둘러보기',
+    'nocturneAbout'          => '소개',
+    'nocturneRssFeed'        => 'RSS 피드',
     'nocturneThemeLabel'     => 'THEME — 밤의 피아노 (NOCTURNE)',
     'nocturneNewsletterNote' => '새 글이 올라오면 조용히 한 통만 보냅니다.',
 ];
