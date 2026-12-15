@@ -54,49 +54,45 @@ $siteName = (string) ($settings['site_name'] ?? '');
 $siteDesc = (string) ($settings['site_desc'] ?? '');
 $homePath = (string) parse_url(locale_url(''), PHP_URL_PATH) ?: '/';
 $isHome   = in_array(trim(uri_string(), '/'), ['', service('request')->getLocale()], true);
-// 마지막 글자만 잉크그린으로 — 시안의 제호 강조
-$brandHead = mb_substr($siteName, 0, -1);
-$brandTail = mb_substr($siteName, -1);
 // 뷰가 채우는 카테고리 구역은 메뉴바를 그리기 전에 받아 둔다.
 $catsHtml   = trim($this->renderSection('cats'));
-$searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#vl-search' : (string) parse_url(locale_url('search'), PHP_URL_PATH);
+$searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
 ?>
 <div class="vl-wrap">
-    <?php ob_start(); ?>
-    <nav class="vl-account" aria-label="<?= esc(lang('Site.profile'), 'attr') ?>">
-        <?php if ($authUser['loggedIn']): ?>
-            <span class="vl-account__nick"><?= esc($authUser['nickname']) ?></span>
-            <?php if ($authUser['role'] === 'admin'): ?><a href="/admin"><?= esc(lang('Site.admin')) ?></a><?php endif; ?>
-            <a href="/auth/profile"><?= esc(lang('Site.profile')) ?></a>
-            <a href="/auth/logout"><?= esc(lang('Site.logout')) ?></a>
-        <?php else: ?>
-            <a href="/auth/login"><?= esc(lang('Site.login')) ?></a>
-        <?php endif; ?>
-    </nav>
-    <?php $account = ob_get_clean(); ?>
-
-    <?php if ($isHome): ?>
-    <header class="vl-masthead">
-        <div class="vl-masthead__brand">
-            <span class="vl-masthead__date"><?= esc(date('Y.m.d')) ?></span>
-            <h1><a href="<?= esc($homePath, 'attr') ?>"><?php if (! empty($settings['site_logo'])): ?><img src="/<?= esc($settings['site_logo']) ?>" alt="<?= esc($siteName) ?>"><?php else: ?><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span><?php endif; ?></a></h1>
-            <span class="vl-vinyl" aria-hidden="true"></span>
+    <header>
+        <div class="vl-masthead">
+            <div class="vl-mast-left">
+                <p class="vl-v-date"><time datetime="<?= esc(date('Y-m-d')) ?>"><?= esc(date('Y.m.d')) ?></time></p>
+                <span class="vl-v-rule" aria-hidden="true"></span>
+                <a class="vl-brand" href="<?= esc($homePath, 'attr') ?>" aria-label="<?= esc($siteName . ' ' . lang('Site.home'), 'attr') ?>">
+                    <svg class="vl-logo-mark" viewBox="0 0 90 90" aria-hidden="true" focusable="false">
+                        <rect x="3" y="3" width="84" height="84" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <line x1="52" y1="3" x2="52" y2="87" stroke="currentColor" stroke-width="5"/>
+                        <line x1="3" y1="38" x2="87" y2="38" stroke="currentColor" stroke-width="5"/>
+                        <rect class="vl-accent" x="60" y="10" width="20" height="20"/>
+                    </svg>
+                    <?php if ($isHome): ?><h1><?= esc($siteName) ?></h1><?php else: ?><div class="vl-site-title"><?= esc($siteName) ?></div><?php endif; ?>
+                    <span class="vl-vinyl" aria-hidden="true"></span>
+                </a>
+            </div>
+            <div class="vl-mast-right">
+                <?php if ($siteDesc !== ''): ?><p class="vl-archive-line"><?= esc($siteDesc) ?></p><?php endif; ?>
+                <nav class="vl-utility" aria-label="<?= esc(lang('Site.profile'), 'attr') ?>">
+                    <?php if ($authUser['loggedIn']): ?>
+                        <a class="vl-write" href="/write"><?= esc(lang('Board.writePost')) ?></a>
+                        <span class="vl-nick"><?= esc($authUser['nickname']) ?></span>
+                        <?php if ($authUser['role'] === 'admin'): ?><a href="/admin"><?= esc(lang('Site.admin')) ?></a><?php endif; ?>
+                        <a href="/auth/profile"><?= esc(lang('Site.profile')) ?></a>
+                        <a href="/auth/logout"><?= esc(lang('Site.logout')) ?></a>
+                    <?php else: ?>
+                        <a href="/auth/login"><?= esc(lang('Site.login')) ?></a>
+                    <?php endif; ?>
+                </nav>
+            </div>
         </div>
-        <div class="vl-masthead__side">
-            <?php if ($siteDesc !== ''): ?><p class="vl-tagline"><?= esc($siteDesc) ?></p><?php endif; ?>
-            <?= $account ?>
-        </div>
+        <?= view('themes/velvet/components/menubar', ['menus' => $menus, 'catsHtml' => $catsHtml, 'searchHref' => $searchHref]) ?>
+        <div class="vl-eq" aria-hidden="true"><?php foreach ([5,9,6,13,8,4,11,7,14,6,10,5,12,8,3,9,13,6,11,7,4,10,14,8,5,12,7,9,3,11,6,13,8,5,10,14,7,4,12,9,6,11,8,3,13,10,5,7] as $h): ?><span style="height:<?= $h ?>px"></span><?php endforeach; ?></div>
     </header>
-    <?php else: ?>
-    <header class="vl-top">
-        <a class="vl-top__brand" href="<?= esc($homePath, 'attr') ?>"><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span></a>
-        <?php if ($siteDesc !== ''): ?><span class="vl-top__tag"><?= esc($siteDesc) ?></span><?php endif; ?>
-        <?= $account ?>
-    </header>
-    <?php endif; ?>
-
-    <?= view('themes/velvet/components/menubar', ['menus' => $menus, 'catsHtml' => $catsHtml, 'loggedIn' => $authUser['loggedIn'], 'searchHref' => $searchHref]) ?>
-    <div class="vl-eq" aria-hidden="true"></div>
 
     <main id="main-content" tabindex="-1" class="velvet-main">
         <?php foreach (['success' => 'success', 'warning' => 'warning', 'error' => 'danger'] as $key => $cls): ?>
@@ -110,28 +106,43 @@ $searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#vl-s
 
         <?= $this->renderSection('content') ?>
     </main>
-
-    <footer class="vl-footer">
-        <div class="vl-footer__grid">
-            <div>
-                <p class="vl-footer__brand"><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span></p>
-                <?php if ($siteDesc !== ''): ?><p class="vl-footer__desc"><?= esc($siteDesc) ?></p><?php endif; ?>
-                <a class="vl-rss" href="<?= esc(locale_url('rss'), 'attr') ?>"><i class="bi bi-rss-fill" aria-hidden="true"></i> <?= esc(lang('Site.rssSubscribe')) ?></a>
-            </div>
-            <?= $this->include('themes/default/components/site_footer_info') ?>
-            <nav class="vl-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
-                <?php foreach ($menus as $menu): ?>
-                <a href="<?= esc($menu['url'], 'attr') ?>"<?= $menu['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?><?php if ($menu['target'] === '_blank'): ?><span class="visually-hidden"> <?= esc(lang('Site.newWindow')) ?></span><?php endif; ?></a>
-                <?php endforeach; ?>
-                <?php if (! empty($archiveCounts)): ?><a href="/archive"><?= esc(lang('Site.velvetArchive')) ?></a><?php endif; ?>
-            </nav>
-        </div>
-        <p class="vl-chacha">
-            <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true" focusable="false"><path d="M3 13c1-4 5-6 9-6 3 0 5 1 7 3l2-3c.4-.6 1.4-.3 1.4.5L22 12c0 1-1 2-3 2H6c-2 0-3.4-.6-3-1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-            <span><?= esc(lang('Site.velvetCatLine')) ?></span>
-        </p>
-    </footer>
 </div>
+
+<footer class="vl-footer">
+    <div class="vl-footer-in">
+        <?php if (($settings['show_footer_newsletter'] ?? '1') === '1'): ?>
+        <div class="vl-newsletter">
+            <div>
+                <h3><?= esc(lang('Site.velvetNewsletterName', [$siteName])) ?></h3>
+                <p><?= esc(lang('Site.velvetNewsletterLead')) ?></p>
+            </div>
+            <form method="post" action="<?= esc(site_url('newsletter/subscribe'), 'attr') ?>">
+                <?= csrf_field() ?>
+                <input type="email" id="vl-nl-email" name="email" placeholder="<?= esc(lang('Site.emailAddress'), 'attr') ?>" aria-label="<?= esc(lang('Site.newsletterTitle'), 'attr') ?>" required maxlength="190" autocomplete="email">
+                <div style="position:absolute;left:-9999px" aria-hidden="true">
+                    <input type="text" id="vl-nl-hp" name="<?= esc(\App\Controllers\Front\NewsletterController::HONEYPOT_FIELD, 'attr') ?>" value="" tabindex="-1" autocomplete="off">
+                </div>
+                <button type="submit"><?= esc(lang('Site.velvetSubscribe')) ?></button>
+            </form>
+        </div>
+        <p class="vl-news-msg"><?= esc(\App\Libraries\NewsletterMailer::privacyNotice()) ?></p>
+        <?php endif; ?>
+        <nav class="vl-footer-links" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
+            <a href="<?= esc($homePath, 'attr') ?>"><?= esc(lang('Site.home')) ?></a>
+            <?php foreach ($menus as $menu): ?>
+                <?php if (($menu['url'] ?? '') === '/' || ($menu['url'] ?? '') === '') { continue; } ?>
+            <a href="<?= esc($menu['url'], 'attr') ?>"<?= ($menu['target'] ?? '') === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?></a>
+            <?php endforeach; ?>
+            <a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.rssSubscribe')) ?></a>
+            <?php if (! empty($archiveCounts)): ?><a href="/archive"><?= esc(lang('Site.velvetArchive')) ?></a><?php endif; ?>
+        </nav>
+        <div class="vl-foot-bottom">
+            <img class="vl-chacha" src="/themes/velvet/img/chacha-velvet.webp" alt="<?= esc(lang('Site.velvetChachaAlt'), 'attr') ?>" width="64" height="64" loading="lazy" decoding="async">
+            <p class="vl-copyright">&copy; <?= date('Y') ?> <?= esc($siteName) ?> · <?= esc((string) parse_url(base_url(), PHP_URL_HOST)) ?> — <span class="vl-italic-accent"><?= esc(lang('Site.velvetTagline')) ?></span><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></p>
+        </div>
+        <?= widget_slot('footer') ?>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer
         integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>

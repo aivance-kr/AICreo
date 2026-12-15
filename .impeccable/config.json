@@ -22,6 +22,18 @@
         "reason": "Agent: book-spine shading on series book covers, copied from the mockup the user asked to match exactly"
       },
       {
+        "rule": "design-system-font",
+        "value": "noto serif kr",
+        "createdAt": "2026-12-15T01:36:59.936Z",
+        "reason": "시안(docs/theme-velvet/mockup.html)이 지정한 서체. 사용자 지시: 시안 그대로 구현(#744). DESIGN.md 글꼴 항목에 기재"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "playfair display",
+        "createdAt": "2026-12-15T01:36:59.956Z",
+        "reason": "시안(docs/theme-velvet/mockup.html)이 지정한 서체. 사용자 지시: 시안 그대로 구현(#744). DESIGN.md 글꼴 항목에 기재"
+      },
+      {
         "rule": "side-tab",
         "value": "*",
         "files": [
