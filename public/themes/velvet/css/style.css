@@ -1,7 +1,7 @@
 /* 서가(velvet) — 기록보관소 지면. 승인 시안의 토큰·배치를 옮긴 것. 규칙은 DESIGN.md. */
 body {
     --vl-card2: #fbf3e7; --vl-line-soft: #e0cfb8; --vl-wine-text2: #8a3550; --vl-mat: #fffdf8; --vl-focus: #8a5a12;
-    --vl-paper: #ffffff; --vl-field: #f6efe6; --vl-paper2: #efe3d3; --vl-card: #fffaf2;
+    --vl-paper: #f6efe6; --vl-field: #f6efe6; --vl-paper2: #efe3d3; --vl-card: #fffaf2;
     --vl-ink: #2e1f18; --vl-ink2: #4c372a; --vl-muted: #6d5546; --vl-line: #e0cfb8;
     --vl-wine: #6e2438; --vl-wine2: #47253a; --vl-wine-soft: #f3e7d6; --vl-wine-text: #6e2438;
     --vl-gold: #c99a3f; --vl-gold-text: #7d5510; --vl-gold-pale: #f3e3bd; --vl-gold-on-green: #e3b45c;
@@ -96,8 +96,12 @@ p { margin-bottom: 0; }
 /* ───── 팝업 (default 테마의 팝업 마크업) ───── */
 .site-popup { background: var(--vl-card); border: 1.5px solid var(--vl-line); border-radius: 16px; box-shadow: var(--vl-shadow-sm); color: var(--vl-ink); display: none; max-width: min(380px, calc(100vw - 40px)); position: fixed; width: max-content; z-index: 9999; }
 /* 관리자가 지정한 left/top 은 데스크톱 화면을 기준으로 잡은 절대 좌표라
-
-
+   좁은 화면에서는 화면 밖으로 나갈 수 있다. 그 폭에서는 좌표를 무시하고
+   가운데로 고정한다 — !important 없이는 인라인 style="left:...;top:..."
+   을 이길 수 없다. */
+@media (max-width: 480px) {
+    .site-popup { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
+}
 .vl-thumb--img::before { display: none; }
 .vl-action-bar a, .vl-action-bar .vl-to-comments { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
 .vl-share { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
@@ -361,8 +365,27 @@ body.vl-reading .vl-progress{display:block}
 .vl-share a:hover, .vl-share button:hover { border-color: var(--vl-gold); color: var(--vl-wine-text); }
 .vl-related .vl-cat-label { margin-bottom: 0; }
 
+/* 제호 옆 바이닐 동심원 (26초 1회전) */
+.vl-vinyl{flex:0 0 auto;width:54px;height:54px;border-radius:50%;position:relative;margin-left:2px;background:repeating-radial-gradient(circle,#241419 0 2px,#3a2733 2px 4px);animation:vl-spin 26s linear infinite}
+.vl-vinyl::before{content:"";position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#a8435f,#6e2438 68%)}
+.vl-vinyl::after{content:"";position:absolute;inset:46%;border-radius:50%;background:var(--vl-gold)}
+@keyframes vl-spin{to{transform:rotate(360deg)}}
+@media(max-width:640px){.vl-vinyl{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.vl-vinyl{animation:none}}
+/* 메뉴 아래 이퀄라이저 구분선 */
+.vl-eq{display:flex;align-items:flex-end;gap:3px;height:16px;overflow:hidden;margin:0;padding:6px 0 0;border-bottom:1px solid var(--vl-line)}
+.vl-eq span{flex:1 1 0;min-width:2px;max-width:5px;background:var(--vl-gold);opacity:.75;border-radius:1px 1px 0 0}
+.vl-lead figcaption{font-size:12.5px;color:var(--vl-muted);margin-top:10px;text-align:right}
+/* 글 이미지(스크린샷·차트)는 자르지 않는다 — 매트 프레임 안에 전체를 그대로 */
+.vl-lead img.vl-lead-img{aspect-ratio:auto;object-fit:contain;height:auto;max-height:none}
+/* 목록 썸네일: 자르지 않고 매트 프레임 안에 전체를 보인다(동심원 오버레이 없음) */
+.vl-thumb--img{aspect-ratio:auto;background:var(--vl-mat)}
+.vl-thumb--img img{height:auto;object-fit:contain}
 /* 카테고리 활성 표시: 밑줄 + 굵게, 항목 간격 확보 */
-.vl-cats{gap:22px}
+.vl-cats{gap:20px}
+@media(max-width:640px){.vl-cats{gap:16px}}
+.vl-chacha{flex:0 0 auto;width:82px;height:auto;border-radius:8px;margin-left:4px}
+@media(max-width:640px){.vl-chacha{width:56px}}
 .vl-cats a.vl-active{color:var(--vl-wine-text);font-weight:800;box-shadow:inset 0 -3px 0 var(--vl-gold)}
 
 /* 글 상세 — 액션 바(왼쪽 목록·글쓰기·수정·삭제 / 오른쪽 공유)·요약 박스·시리즈 키커·공감 줄 */
@@ -376,3 +399,32 @@ body.vl-reading .vl-progress{display:block}
 .vl-article .vl-kicker{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--vl-wine-text);text-decoration:none}
 .vl-article .vl-kicker .vl-meta{font-weight:600;color:var(--vl-muted);margin-left:6px}
 .vl-article .vl-kicker:hover{text-decoration:underline}
+
+/* 목록 — 얇은 바(게시판명 작게 + 설명 + 검색/글쓰기 한 줄) · 얇은 행 · 무크롭 썸네일 */
+.vl-list-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:28px 0 6px;padding:0 0 12px;border-bottom:1px solid var(--vl-line)}
+.vl-list-bar h2{font-family:"Noto Serif KR",serif;font-weight:900;font-size:18px;margin:0;color:var(--vl-ink)}
+.vl-list-bar .vl-list-desc{flex:1 1 200px;min-width:0;margin:0;font-size:13.5px;color:var(--vl-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl-list-bar .vl-list-tools{display:flex;align-items:center;gap:8px;margin:0;margin-left:auto}
+.vl-list-bar .vl-search{margin:0;flex:0 1 auto;max-width:none;gap:4px}
+.vl-list-bar .vl-search input{width:180px;min-height:32px;padding:4px 12px;font-size:13px;border-radius:8px}
+.vl-list-bar .vl-search button{padding:4px 12px;min-height:32px;font-size:13px;border-radius:8px}
+.vl-list-write{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--vl-wine-text);border:1px solid var(--vl-wine);border-radius:8px;text-decoration:none;white-space:nowrap}
+@media(max-width:640px){.vl-list-bar .vl-list-desc{flex-basis:100%;white-space:normal}.vl-list-bar .vl-list-tools{margin-left:0;width:100%}.vl-list-bar .vl-search{flex:1}.vl-list-bar .vl-search input{width:100%;min-width:0}}
+.vl-post-rows{margin-top:0;gap:0}
+.vl-post-row{grid-template-columns:120px 1fr;gap:16px;background:none;border:0;border-bottom:1px solid var(--vl-line-soft);border-radius:0;padding:14px 2px}
+.vl-post-row:hover{border-color:var(--vl-line-soft);background:var(--vl-card2)}
+.vl-post-row h3{font-size:17px;margin:0 0 4px}
+.vl-post-row .vl-excerpt{font-size:13.5px;margin:0 0 6px}
+@media(max-width:640px){.vl-post-row{grid-template-columns:84px 1fr;gap:12px;padding:12px 2px}}
+.vl-thumb-mat{padding:4px;border-radius:8px;box-shadow:none}
+.vl-thumb{display:block;border-radius:5px}
+.vl-thumb::before{display:none}
+.vl-thumb:not(.vl-thumb--img){display:flex}
+.vl-thumb span{font-size:26px}
+.vl-thumb--img{aspect-ratio:auto;background:none}
+.vl-thumb--img img{width:100%;height:auto;max-height:none;object-fit:contain}
+
+/* 글 상세 상단 액션 바 — 공감·댓글을 맨 앞에(시안 순서). 하단 공감 줄과 같은 폼(#post-like)을 쓴다 */
+.vl-like-row--top{margin:0}
+/* 모바일 헤더 — 로고·제목·차차·비닐이 한 줄에 들어가도록 간격·크기를 줄인다 */
+@media(max-width:640px){.vl-brand{gap:8px}.vl-chacha{width:44px;margin-left:0}.vl-vinyl{width:28px;height:28px;margin-left:0}.vl-masthead h1,.vl-masthead .vl-site-title{font-size:40px}.vl-mast-left{gap:12px}}

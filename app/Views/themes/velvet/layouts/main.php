@@ -72,6 +72,8 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
                         <rect class="vl-accent" x="60" y="10" width="20" height="20"/>
                     </svg>
                     <?php if ($isHome): ?><h1><?= esc($siteName) ?></h1><?php else: ?><div class="vl-site-title"><?= esc($siteName) ?></div><?php endif; ?>
+                    <img class="vl-chacha" src="/themes/velvet/img/chacha-velvet.webp" alt="<?= esc(lang('Site.velvetChachaAlt'), 'attr') ?>" width="82" height="55" decoding="async">
+                    <span class="vl-vinyl" aria-hidden="true"></span>
                 </a>
             </div>
             <div class="vl-mast-right">
@@ -90,6 +92,7 @@ $searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
             </div>
         </div>
         <?= view('themes/velvet/components/menubar', ['menus' => $menus, 'catsHtml' => $catsHtml, 'searchHref' => $searchHref]) ?>
+        <div class="vl-eq" aria-hidden="true"><?php foreach ([5,9,6,13,8,4,11,7,14,6,10,5,12,8,3,9,13,6,11,7,4,10,14,8,5,12,7,9,3,11,6,13,8,5,10,14,7,4,12,9,6,11,8,3,13,10,5,7] as $h): ?><span style="height:<?= $h ?>px"></span><?php endforeach; ?></div>
     </header>
 
     <main id="main-content" tabindex="-1" class="velvet-main">

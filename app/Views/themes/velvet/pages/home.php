@@ -29,7 +29,7 @@ $spineColors = ['#6e2438', '#c99a3f', '#47253a', '#a86a2c', '#8a3550', '#5b3a52'
         </div>
         <?php if ($leadThumb): ?>
         <figure>
-            <div class="vl-mat-frame"><img src="<?= esc($leadThumb, 'attr') ?>" alt=""></div>
+            <div class="vl-mat-frame"><img class="vl-lead-img" src="<?= esc($leadThumb, 'attr') ?>" alt="" loading="lazy"></div>
         </figure>
         <?php endif; ?>
     </div>
