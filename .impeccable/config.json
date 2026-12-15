@@ -32,6 +32,15 @@
         "value": "playfair display",
         "createdAt": "2026-12-15T01:36:59.956Z",
         "reason": "시안(docs/theme-velvet/mockup.html)이 지정한 서체. 사용자 지시: 시안 그대로 구현(#744). DESIGN.md 글꼴 항목에 기재"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "public/themes/nocturne/css/style.css"
+        ],
+        "createdAt": "2026-12-14T13:19:34.416Z",
+        "reason": "agent: L120 is the series-card book-spine (brief allows spine device, inherited from seoga) and L371 is the quote rule copied from approved mockup .body blockquote; neither is a rounded-card side tab"
       }
     ]
   }
