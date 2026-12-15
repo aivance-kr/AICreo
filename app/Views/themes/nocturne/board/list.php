@@ -18,33 +18,15 @@ $seriesTitles = (new \App\Models\SeriesModel())->titlesForPosts(array_map(static
 $boardUrl     = '/board/' . $board['slug'];
 ?>
 
-<div class="nc-boardbar" id="nc-search">
-    <div>
-        <div class="nc-boardbar__title">
-            <h1><?= esc($board['name']) ?></h1>
-            <span><?= esc(lang('Site.seogaBoardKind')) ?></span>
-        </div>
-        <?php if ($board['description']): ?><p><?= esc($board['description']) ?></p><?php endif; ?>
-    </div>
-    <form class="nc-listsearch" method="get" role="search">
-        <?php if ($currentCategory): ?><input type="hidden" name="category" value="<?= $currentCategory ?>"><?php endif; ?>
-        <label class="visually-hidden" for="search-type"><?= esc(lang('Board.searchScope')) ?></label>
-        <select name="type" id="search-type">
-            <option value="title"   <?= $searchType === 'title'   ? 'selected' : '' ?>><?= esc(lang('Board.title')) ?></option>
-            <option value="content" <?= $searchType === 'content' ? 'selected' : '' ?>><?= esc(lang('Board.content')) ?></option>
-            <option value="all"     <?= $searchType === 'all' || $searchType === null || $searchType === '' ? 'selected' : '' ?>><?= esc(lang('Board.titleContent')) ?></option>
-            <option value="tag"     <?= $searchType === 'tag'     ? 'selected' : '' ?>><?= esc(lang('Board.tag')) ?></option>
-        </select>
-        <label class="visually-hidden" for="search-keyword"><?= esc(lang('Board.keyword')) ?></label>
-        <input type="search" name="keyword" id="search-keyword" value="<?= esc($keyword ?? '') ?>" placeholder="<?= esc(lang('Board.keyword'), 'attr') ?>">
-        <?php if ($keyword): ?><a class="nc-listsearch__reset" href="<?= esc($boardUrl, 'attr') ?>"><?= esc(lang('Board.reset')) ?></a><?php endif; ?>
-        <button type="submit"><?= esc(lang('Board.search')) ?></button>
-    </form>
-</div>
+<section class="nc-listhead">
+    <span class="nc-cat"><?= esc(lang('Site.seogaBoardKind')) ?></span>
+    <h1><?= esc($board['name']) ?></h1>
+    <?php if ($board['description']): ?><p><?= esc($board['description']) ?></p><?php endif; ?>
+</section>
 
 <?php if ($rows === []): ?>
 <div class="nc-listempty">
-    <p class="nc-listempty__title"><?= esc(lang('Site.seogaEmptyTitle')) ?></p>
+    <p class="nc-listempty__title"><?= esc(lang('Site.nocturneEmptyTitle')) ?></p>
     <p><?= esc(lang('Site.seogaEmptyBody')) ?></p>
     <a class="nc-pill" href="<?= esc($boardUrl, 'attr') ?>"><?= esc(lang('Site.seogaShowAll')) ?></a>
 </div>
@@ -79,27 +61,19 @@ $boardUrl     = '/board/' . $board['slug'];
     $secret = (bool) $post['is_secret'];
     $thumb  = $secret ? null : \App\Models\PostModel::extractThumbnail($post['content'] ?? null);
     $series = $seriesTitles[(int) $post['id']] ?? '';
+    $tag    = (string) ($post['category_name'] ?? '');
     ?>
-    <li<?= $post['is_notice'] ? ' class="is-notice"' : '' ?>>
-        <a href="<?= esc($boardUrl, 'attr') ?>/<?= $post['id'] ?><?= esc($listQs, 'attr') ?>">
-            <span class="nc-rows__body">
-                <span class="nc-rows__cat">
-                    <?php if ($post['is_notice']): ?><span class="nc-chip"><?= esc(lang('Board.notice')) ?></span><span class="nc-rows__pin"><?= esc(lang('Site.seogaPinned')) ?></span><?php endif; ?>
-                    <?php if (! empty($post['category_name'])): ?><?= esc($post['category_name']) ?><?php endif; ?>
-                    <?php if ($series !== ''): ?><span class="nc-rows__series">· <?= esc($series) ?></span><?php endif; ?>
-                </span>
-                <span class="nc-rows__title"><?php if ($secret): ?><i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden"><?= esc(lang('Board.secret')) ?></span> <?php endif; ?><?= esc($post['title']) ?></span>
-                <?php if (! $secret): ?><span class="nc-rows__excerpt"><?= esc(post_excerpt($post['content'], 160)) ?></span><?php endif; ?>
-                <span class="nc-meta">
-                    <strong><?= esc($post['user_nickname'] ?? mask_name($post['author_name'])) ?></strong>
-                    <span><?= esc(substr((string) $post['created_at'], 0, 10)) ?></span>
-                    <span><?= esc(lang('Board.views')) ?> <?= number_format($post['views']) ?></span>
-                    <span><?= esc(lang('Board.likes')) ?> <?= number_format((int) ($post['like_count'] ?? 0)) ?></span>
-                    <span class="nc-meta__comments"><?= esc(lang('Board.comments')) ?> <?= number_format((int) ($post['comment_count'] ?? 0)) ?></span>
-                </span>
-            </span>
+    <li class="nc-row<?= $post['is_notice'] ? ' is-notice' : '' ?>">
+        <time class="nc-row__date" datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc(str_replace('-', '.', substr((string) $post['created_at'], 0, 10))) ?></time>
+        <div class="nc-row__main">
+            <div class="nc-row__text">
+                <h3><a href="<?= esc($boardUrl, 'attr') ?>/<?= $post['id'] ?><?= esc($listQs, 'attr') ?>"><?php if ($post['is_notice']): ?><span class="nc-chip"><?= esc(lang('Board.notice')) ?></span> <?php endif; ?><?php if ($secret): ?><i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden"><?= esc(lang('Board.secret')) ?></span> <?php endif; ?><?= esc($post['title']) ?></a></h3>
+                <?php if (! $secret): ?><p><?= esc(post_excerpt($post['content'], 160)) ?></p><?php endif; ?>
+                <?php if ($series !== ''): ?><p class="nc-row__series"><?= esc(lang('Site.seogaSeriesKicker')) ?> · <?= esc($series) ?></p><?php endif; ?>
+            </div>
             <?php if ($thumb): ?><span class="nc-rows__thumb"><img src="<?= esc(content_thumb_url($thumb), 'attr') ?>" alt="" loading="lazy"></span><?php endif; ?>
-        </a>
+        </div>
+        <?php if ($tag !== ''): ?><span class="nc-row__tag"><?= esc($tag) ?></span><?php else: ?><span></span><?php endif; ?>
     </li>
     <?php endforeach; ?>
 </ol>
@@ -125,12 +99,6 @@ $endPage   = min($startPage + $blockSize - 1, $totalPages);
     <?php if ($currentPage < $totalPages): ?><a class="nc-pagination__block" href="?page=<?= $currentPage + 1 ?><?= esc($extraQs, 'attr') ?>" rel="next"><?= esc(lang('Board.nextPage')) ?> ›</a><?php endif; ?>
     <?php if ($endPage < $totalPages): ?><a class="nc-pagination__block" href="?page=<?= $endPage + 1 ?><?= esc($extraQs, 'attr') ?>" aria-label="<?= esc(lang('Board.nextBlock'), 'attr') ?>">»</a><?php endif; ?>
 </nav>
-<?php endif; ?>
-
-<?php if (session()->get('user_id')): ?>
-<div class="nc-listfoot">
-    <a class="nc-pill" href="<?= esc($boardUrl, 'attr') ?>/write<?= $currentCategory ? '?category=' . $currentCategory : '' ?>"><i class="bi bi-pencil" aria-hidden="true"></i> <?= esc(lang('Board.writePost')) ?></a>
-</div>
 <?php endif; ?>
 
 <?= $this->endSection() ?>

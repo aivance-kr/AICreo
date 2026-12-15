@@ -33,7 +33,7 @@
     <?php endif; ?>
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
           integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
@@ -57,9 +57,15 @@ $isHome   = in_array(trim(uri_string(), '/'), ['', service('request')->getLocale
 // 제호 끝에 브라스 점 하나 — 시안의 제호 강조
 $brandHead = $siteName;
 $brandTail = '.';
+// 시안 제호 위 키커: "2026년 12월 14일 월요일 · 도메인"
+$weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+$kicker   = service('request')->getLocale() === 'ko'
+    ? date('Y년 n월 j일') . ' ' . $weekdays[(int) date('w')] . '요일'
+    : date('F j, Y · l');
+$kicker .= ' · ' . (string) parse_url(base_url(), PHP_URL_HOST);
 // 뷰가 채우는 카테고리 구역은 메뉴바를 그리기 전에 받아 둔다.
 $catsHtml   = trim($this->renderSection('cats'));
-$searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-search' : (string) parse_url(locale_url('search'), PHP_URL_PATH);
+$searchHref = (string) parse_url(locale_url('search'), PHP_URL_PATH);
 ?>
 <div class="nc-wrap">
     <?php ob_start(); ?>
@@ -78,12 +84,12 @@ $searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-s
     <?php if ($isHome): ?>
     <header class="nc-masthead">
         <div class="nc-masthead__brand">
-            <span class="nc-masthead__date"><?= esc(date('Y.m.d')) ?></span>
+            <p class="nc-masthead__date"><?= esc($kicker) ?></p>
             <h1><a href="<?= esc($homePath, 'attr') ?>"><?php if (! empty($settings['site_logo'])): ?><img src="/<?= esc($settings['site_logo']) ?>" alt="<?= esc($siteName) ?>"><?php else: ?><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span><?php endif; ?></a></h1>
+            <?php if ($siteDesc !== ''): ?><p class="nc-mast-sub"><b><?= esc($siteDesc) ?></b></p><?php endif; ?>
         </div>
         <div class="nc-masthead__side">
             <?= view('themes/nocturne/components/keys') ?>
-            <?php if ($siteDesc !== ''): ?><p class="nc-tagline"><?= esc($siteDesc) ?></p><?php endif; ?>
             <?= $account ?>
         </div>
     </header>
@@ -115,17 +121,34 @@ $searchHref = $isHome && ($settings['show_home_search'] ?? '1') === '1' ? '#nc-s
             <div>
                 <p class="nc-footer__brand"><?= esc($brandHead) ?><span><?= esc($brandTail) ?></span></p>
                 <?php if ($siteDesc !== ''): ?><p class="nc-footer__desc"><?= esc($siteDesc) ?></p><?php endif; ?>
-                <a class="nc-rss" href="<?= esc(locale_url('rss'), 'attr') ?>"><i class="bi bi-rss-fill" aria-hidden="true"></i> <?= esc(lang('Site.rssSubscribe')) ?></a>
             </div>
-            <?= $this->include('themes/default/components/site_footer_info') ?>
-            <nav class="nc-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
-                <?php foreach ($menus as $menu): ?>
-                <a href="<?= esc($menu['url'], 'attr') ?>"<?= $menu['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= esc($menu['title']) ?><?php if ($menu['target'] === '_blank'): ?><span class="visually-hidden"> <?= esc(lang('Site.newWindow')) ?></span><?php endif; ?></a>
-                <?php endforeach; ?>
-                <?php if (! empty($archiveCounts)): ?><a href="/archive"><?= esc(lang('Site.seogaArchive')) ?></a><?php endif; ?>
+            <div class="nc-footer__col">
+                <h4><?= esc(lang('Site.nocturneNewsletter')) ?></h4>
+                <?php if (($settings['show_footer_newsletter'] ?? '1') === '1'): ?>
+                <div class="site-footer__newsletter position-relative">
+                    <?= view('themes/default/components/newsletter_form', ['inputId' => 'footer-newsletter-email', 'note' => lang('Site.nocturneNewsletterNote')]) ?>
+                </div>
+                <?php endif; ?>
+                <?= view('themes/default/components/site_footer_info', ['showNewsletter' => false, 'showRss' => false, 'settings' => $settings]) ?>
+            </div>
+            <nav class="nc-footer__col nc-footer__nav" aria-label="<?= esc(lang('Site.footerMenu'), 'attr') ?>">
+                <h4><?= esc(lang('Site.nocturneBrowse')) ?></h4>
+                <ul class="nc-foot-links">
+                    <li><a href="<?= esc(locale_url('series'), 'attr') ?>"><?= esc(lang('Site.nocturneSeries')) ?></a></li>
+                    <?php foreach ($menus as $menu): ?>
+                    <?php if (rtrim((string) parse_url($menu['url'], PHP_URL_PATH), '/') === '/about'): ?>
+                    <li><a href="<?= esc($menu['url'], 'attr') ?>"><?= esc(lang('Site.nocturneAbout')) ?></a></li>
+                    <?php break; endif; ?>
+                    <?php endforeach; ?>
+                    <li><a href="<?= esc(locale_url('rss'), 'attr') ?>"><?= esc(lang('Site.nocturneRssFeed')) ?></a></li>
+                    <li><a href="<?= esc($searchHref, 'attr') ?>"><?= esc(lang('Site.seogaSearch')) ?></a></li>
+                </ul>
             </nav>
         </div>
-        <?= view('themes/nocturne/components/keys') ?>
+        <div class="nc-footer__base">
+            <span><?= esc($settings['copyright'] ?? '') ?><?php if (! empty($settings['business_num'])): ?> · <?= esc(lang('Site.businessNum')) ?> <?= esc($settings['business_num']) ?><?php endif; ?></span>
+            <span><?= esc(lang('Site.nocturneThemeLabel')) ?></span>
+        </div>
     </footer>
 </div>
 

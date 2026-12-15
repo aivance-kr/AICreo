@@ -31,41 +31,51 @@ ob_start();
 <?php
 $seriesModel   = new \App\Models\SeriesModel();
 $relatedSeries = $seriesModel->titlesForPosts(array_map(static fn (array $p): int => (int) $p['id'], $relatedPosts ?? []));
-// 서가 번호 — 시리즈 페이지·홈 서가와 같은 순서(최근 글 순)
-$shelfNo = $seriesNavs === [] ? [] : array_flip(array_map('intval', array_column($seriesModel->listPublic(), 'id')));
 $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . $p['id'];
 ?>
 
-<header class="nc-arthead">
-    <?php foreach ($seriesNavs as $seriesNav): ?>
-    <a class="nc-series-kicker" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Site.seogaSeriesKicker')) ?> · <?= esc($seriesNav['series']['title']) ?> <span aria-hidden="true">→</span></a>
-    <?php endforeach; ?>
-    <h1 class="post-title"><?= esc($post['title']) ?></h1>
-    <?php if (! empty($post['meta_desc'])): ?><p class="nc-arthead__deck"><?= esc($post['meta_desc']) ?></p><?php endif; ?>
-    <p class="nc-arthead__meta">
-        <?php if (! empty($post['category_name'])): ?><span><span class="visually-hidden"><?= esc(lang('Board.category')) ?> </span><?= esc($post['category_name']) ?></span><?php endif; ?>
-        <strong><span class="visually-hidden"><?= esc(lang('Board.author')) ?> </span><?= esc($post['user_nickname'] ?? mask_name($post['author_name'])) ?></strong>
-        <span><span class="visually-hidden"><?= esc(lang('Board.createdAt')) ?> </span><time datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc(substr((string) $post['created_at'], 0, 10)) ?></time></span>
-        <span><?= esc(lang('Board.views')) ?> <?= number_format($post['views']) ?></span>
-        <span><?= esc(lang('Site.readingTime', [(string) post_read_minutes($post['content'])])) ?></span>
-    </p>
-    <div class="nc-headbar">
-        <div class="nc-headbar__actions">
-            <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" class="btn btn-sm btn-outline-secondary" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
-            <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write" class="btn btn-sm btn-primary"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
-            <?= $postActions ?>
-        </div>
-        <?php if (! $preview): ?>
-        <div class="nc-share" role="group" aria-label="<?= esc(lang('Board.share'), 'attr') ?>">
-            <button type="button" id="share-btn" data-url="<?= esc($shortUrl, 'attr') ?>"><i class="d-none" aria-hidden="true"></i><span><?= esc(lang('Board.copyLink')) ?></span></button>
-            <?php if ($kakaoJsKey !== ''): ?>
-            <button type="button" data-kakao-share data-kakao-key="<?= esc($kakaoJsKey, 'attr') ?>" data-url="<?= esc($canonicalUrl, 'attr') ?>" data-title="<?= esc($post['title'], 'attr') ?>"><?= esc(lang('Board.shareKakao')) ?></button>
-            <?php endif; ?>
-            <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareXHidden'), 'attr') ?>" href="https://twitter.com/intent/tweet?url=<?= rawurlencode($canonicalUrl) ?>&amp;text=<?= rawurlencode($post['title']) ?>">X</a>
-            <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareFacebookHidden'), 'attr') ?>" href="https://www.facebook.com/sharer/sharer.php?u=<?= rawurlencode($canonicalUrl) ?>">Facebook</a>
-        </div>
+<div class="nc-actionbar">
+    <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
+    <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
+    <?php if (! $preview): ?>
+    <div class="nc-share" role="group" aria-label="<?= esc(lang('Board.share'), 'attr') ?>">
+        <button type="button" id="share-btn" data-url="<?= esc($shortUrl, 'attr') ?>"><i class="d-none" aria-hidden="true"></i><span><?= esc(lang('Board.copyLink')) ?></span></button>
+        <?php if ($kakaoJsKey !== ''): ?>
+        <button type="button" data-kakao-share data-kakao-key="<?= esc($kakaoJsKey, 'attr') ?>" data-url="<?= esc($canonicalUrl, 'attr') ?>" data-title="<?= esc($post['title'], 'attr') ?>"><?= esc(lang('Board.shareKakao')) ?></button>
         <?php endif; ?>
+        <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareXHidden'), 'attr') ?>" href="https://twitter.com/intent/tweet?url=<?= rawurlencode($canonicalUrl) ?>&amp;text=<?= rawurlencode($post['title']) ?>">X</a>
+        <a target="_blank" rel="noopener noreferrer" aria-label="<?= esc(lang('Board.shareFacebookHidden'), 'attr') ?>" href="https://www.facebook.com/sharer/sharer.php?u=<?= rawurlencode($canonicalUrl) ?>">Facebook</a>
     </div>
+    <?php endif; ?>
+    <span class="nc-actionbar__spacer"></span>
+    <?= $postActions ?>
+</div>
+
+<header class="nc-arthead">
+    <p class="nc-cat">
+        <?php $catParts = []; ?>
+        <?php if (! empty($post['category_name'])): ?><?php $catParts[] = esc($post['category_name']); ?><?php endif; ?>
+        <?php foreach ($seriesNavs as $seriesNav): ?>
+        <?php $catParts[] = esc(lang('Site.seogaSeriesKicker')) . ' 「<a href="/series/' . esc($seriesNav['series']['slug'], 'attr') . '">' . esc($seriesNav['series']['title']) . '</a>」 ' . esc(lang('Site.nocturneNth', [(string) (int) $seriesNav['current']])); ?>
+        <?php endforeach; ?>
+        <?= implode(' · ', $catParts) ?>
+    </p>
+    <h1 class="post-title"><?= esc($post['title']) ?></h1>
+    <div class="nc-arthead__meta">
+        <span class="nc-meta"><span class="visually-hidden"><?= esc(lang('Board.createdAt')) ?> </span><time datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc(date('Y. m. d H:i', (int) strtotime((string) $post['created_at']))) ?></time></span>
+        <span class="nc-meta"><span class="visually-hidden"><?= esc(lang('Board.author')) ?> </span><?= esc($post['user_nickname'] ?? mask_name($post['author_name'])) ?></span>
+        <span class="nc-meta"><?= esc(lang('Board.views')) ?> <?= number_format($post['views']) ?> · <?= esc(lang('Board.comments')) ?> <?= count($comments) ?></span>
+    </div>
+    <?php if (! empty($post['meta_desc'])): ?>
+    <div class="nc-summary"><b><?= esc(lang('Board.summary')) ?></b><?= esc($post['meta_desc']) ?></div>
+    <?php endif; ?>
+    <?php $postTags = \App\Models\PostModel::splitTags($post['tags'] ?? null); ?>
+    <?php if ($postTags !== []): ?>
+    <div class="nc-arttags">
+        <span class="visually-hidden"><?= esc(lang('Board.tag')) ?></span>
+        <?php foreach ($postTags as $tag): ?><a href="/board/<?= esc($board['slug']) ?>?type=tag&amp;keyword=<?= urlencode($tag) ?>">#<?= esc($tag) ?></a><?php endforeach; ?>
+    </div>
+    <?php endif; ?>
 </header>
 
 <div class="nc-artgrid">
@@ -124,13 +134,6 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
         <?php endif; ?>
 
 
-        <?php $postTags = \App\Models\PostModel::splitTags($post['tags'] ?? null); ?>
-        <?php if ($postTags !== []): ?>
-        <div class="post-tags">
-            <span class="visually-hidden"><?= esc(lang('Board.tag')) ?></span>
-            <?php foreach ($postTags as $tag): ?><a href="/board/<?= esc($board['slug']) ?>?type=tag&amp;keyword=<?= urlencode($tag) ?>" class="badge text-bg-light border text-decoration-none">#<?= esc($tag) ?></a> <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
 
     </div>
     <!-- 공감(좋아요) -->
@@ -148,58 +151,48 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 </article>
     </div>
 
-    <aside class="nc-rail" aria-label="<?= esc(lang('Site.seogaRail'), 'attr') ?>">
+    <aside class="nc-rail" aria-label="<?= esc(lang('Site.nocturneRail'), 'attr') ?>">
         <?php foreach ($seriesNavs as $seriesNav): ?>
-        <?php $no = $shelfNo[(int) $seriesNav['series']['id']] ?? null; ?>
-        <section class="nc-seriescard">
-            <?php if ($no !== null): ?><p class="nc-seriescard__no"><?= esc(lang('Site.seogaShelfNo', [sprintf('%02d', $no + 1)])) ?></p><?php endif; ?>
-            <h2><?= esc($seriesNav['series']['title']) ?></h2>
-            <p class="nc-seriescard__pos"><?= esc(lang('Site.seogaSeriesPos', [(string) (int) $seriesNav['total'], (string) (int) $seriesNav['current']])) ?></p>
+        <div class="nc-railbox">
+            <h4><?= esc(lang('Site.seogaSeriesKicker')) ?></h4>
+            <p class="nc-railbox__name"><a href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc($seriesNav['series']['title']) ?></a></p>
             <ol>
                 <?php foreach ($seriesNav['posts'] as $i => $p): ?>
-                <li>
-                    <?php if ($i + 1 === $seriesNav['current']): ?>
-                    <span class="nc-seriescard__current" aria-current="page"><span><?= sprintf('%02d', $i + 1) ?></span><span><?= esc($p['title']) ?></span><em><?= esc(lang('Site.seogaReading')) ?></em></span>
-                    <?php else: ?>
-                    <a href="<?= esc($pUrl($p), 'attr') ?>"><span><?= sprintf('%02d', $i + 1) ?></span><span><?= esc($p['title']) ?></span></a>
-                    <?php endif; ?>
+                <?php $isNow = $i + 1 === $seriesNav['current']; ?>
+                <li<?= $isNow ? ' class="now"' : '' ?>>
+                    <a href="<?= esc($pUrl($p), 'attr') ?>"<?= $isNow ? ' aria-current="page"' : '' ?>><span class="n"><?= sprintf('%02d', $i + 1) ?></span><span><?= esc($p['title']) ?></span></a>
                 </li>
                 <?php endforeach; ?>
             </ol>
-            <a class="nc-seriescard__intro" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Site.seogaSeriesIntro')) ?> →</a>
-            <?php if ($seriesNav['prev'] || $seriesNav['next']): ?>
-            <nav class="nc-seriescard__pager" aria-label="<?= esc(lang('Board.seriesPager'), 'attr') ?>">
-                <?php if ($seriesNav['prev']): ?><a href="<?= esc($pUrl($seriesNav['prev']), 'attr') ?>" rel="prev"><small><?= esc(lang('Board.prevEpisode')) ?></small><?= esc($seriesNav['prev']['title']) ?></a><?php endif; ?>
-                <?php if ($seriesNav['next']): ?><a href="<?= esc($pUrl($seriesNav['next']), 'attr') ?>" rel="next"><small><?= esc(lang('Board.nextEpisode')) ?></small><?= esc($seriesNav['next']['title']) ?></a><?php endif; ?>
-            </nav>
-            <?php endif; ?>
-        </section>
+        </div>
         <?php endforeach; ?>
     </aside>
 
-    <div class="nc-artgrid__bottom">
-    <?= view('components/ad_slot', ['ads' => $postBotAds]) ?>
+</div>
 
-    <div class="nc-actionbar">
-        <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" class="btn btn-sm btn-outline-secondary"><?= esc(lang('Board.list')) ?></a>
-        <span class="nc-actionbar__spacer"></span>
-        <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write" class="btn btn-sm btn-primary"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
-        <?= $postActions ?>
-    </div>
+<div class="nc-artbottom">
+    <?= view('components/ad_slot', ['ads' => $postBotAds]) ?>
 
     <?php if ($prevPost || $nextPost): ?>
     <nav class="nc-prevnext" aria-label="<?= esc(lang('Board.prevNextPost'), 'attr') ?>">
-        <?php foreach (['next' => $nextPost, 'prev' => $prevPost] as $dir => $other): ?>
+        <?php foreach (['prev' => $prevPost, 'next' => $nextPost] as $dir => $other): ?>
         <?php if ($other): ?>
         <a class="nc-prevnext__<?= $dir ?>" href="/board/<?= esc($board['slug']) ?>/<?= $other['id'] ?><?= esc($listQs, 'attr') ?>">
             <small><?= $dir === 'next' ? esc(lang('Board.nextPost')) . ' →' : '← ' . esc(lang('Board.prevPost')) ?></small>
             <span><?= esc($other['title']) ?></span>
-            <?php if (! empty($other['created_at'])): ?><time><?= esc(substr((string) $other['created_at'], 0, 10)) ?></time><?php endif; ?>
         </a>
         <?php endif; ?>
+
         <?php endforeach; ?>
     </nav>
     <?php endif; ?>
+
+    <div class="nc-actionbar nc-actionbar--foot">
+        <a href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
+        <?php if ($canWrite): ?><a href="/board/<?= esc($board['slug']) ?>/write"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
+        <span class="nc-actionbar__spacer"></span>
+        <?= $postActions ?>
+    </div>
 
 <?php if (! empty($relatedPosts)): ?>
 <!-- 관련 글 -->
@@ -226,17 +219,20 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 <?php if (! $preview): ?>
 <!-- 댓글 -->
 <section id="comments" class="post-section" aria-labelledby="comments-title">
-    <h2 id="comments-title" class="post-section__title"><?= esc(lang('Board.comments')) ?> <span class="text-muted fw-normal"><?= count($comments) ?></span></h2>
+    <div class="nc-head"><span class="nc-head__no">COMMENTS</span><h2 id="comments-title"><?= esc(lang('Board.comments')) ?> <?= count($comments) ?></h2></div>
     <?php if ($comments === []): ?>
     <p class="text-muted small mb-3"><?= esc(lang('Board.noComments')) ?></p>
     <?php else: ?>
-    <div class="list-group list-group-flush mb-3">
+    <div class="nc-comments">
         <?php foreach ($comments as $c): ?>
-        <div class="list-group-item comment-box px-0">
-            <div class="d-flex justify-content-between">
-                <strong class="small"><?= esc($c['user_nickname'] ?? mask_name($c['author_name'])) ?></strong>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="text-muted small"><?= substr($c['created_at'], 0, 16) ?></span>
+        <?php $cName = (string) ($c['user_nickname'] ?? mask_name($c['author_name'])); ?>
+        <div class="nc-comment comment-box">
+            <div class="nc-avatar" aria-hidden="true"><?= esc(mb_substr($cName, 0, 1)) ?></div>
+            <div class="nc-comment__body">
+            <div class="nc-comment__head">
+                <span class="nc-comment__who"><?= esc($cName) ?></span>
+                <div class="nc-comment__side">
+                    <span class="nc-comment__when"><?= esc(str_replace('-', '.', substr($c['created_at'], 0, 16))) ?></span>
                     <?php if ($role === 'admin' || ($userId && $c['user_id'] == $userId)): ?>
                     <form method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment/<?= $c['id'] ?>/delete<?= esc($listQs, 'attr') ?>"
                           onsubmit="return confirm('<?= esc(lang('Board.confirmDeleteComment'), 'js') ?>')">
@@ -246,7 +242,8 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
                     <?php endif; ?>
                 </div>
             </div>
-            <p class="mb-0 mt-1 small"><?= comment_html($c['content']) ?></p>
+            <p><?= comment_html($c['content']) ?></p>
+            </div>
         </div>
         <?php endforeach; ?>
     </div>
@@ -254,7 +251,7 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 
     <!-- 댓글 작성 -->
     <h3 class="nc-comment-title"><?= esc(lang('Site.seogaCommentTitle')) ?></h3>
-    <form method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment<?= esc($listQs, 'attr') ?>">
+    <form class="nc-comment-form" method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment<?= esc($listQs, 'attr') ?>">
         <?= csrf_field() ?>
         <?php if (! session()->get('user_id')): ?>
         <div class="row g-2 mb-2">
@@ -283,8 +280,8 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
         </div>
         <?php endif; ?>
         <label class="visually-hidden" for="comment-content"><?= esc(lang('Board.commentContent')) ?></label>
-        <textarea name="content" id="comment-content" class="form-control mb-2" rows="3" placeholder="<?= esc(lang('Board.commentPlaceholder'), 'attr') ?>" required></textarea>
-        <div class="text-end"><button class="btn btn-primary px-4"><?= esc(lang('Board.commentSubmit')) ?></button></div>
+        <textarea name="content" id="comment-content" rows="3" placeholder="<?= esc(lang('Board.commentPlaceholder'), 'attr') ?>" required></textarea>
+        <div class="nc-comment-form__row"><button><?= esc(lang('Board.commentSubmit')) ?></button></div>
     </form>
 </section>
 
@@ -311,7 +308,6 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 </div>
 <?php endif; ?>
     </div>
-</div>
 </div>
 
 <div class="post-scroll-buttons">

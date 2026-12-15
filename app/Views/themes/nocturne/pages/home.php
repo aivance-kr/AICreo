@@ -26,7 +26,6 @@ $label        = static fn (array $p): string => (string) ($seriesTitles[(int) $p
 $shelfSize  = 8;
 $seriesList = $homeSeries ?? [];
 $movements  = array_slice($seriesList, 0, $shelfSize);
-$showSearch = ($settings['show_home_search'] ?? '1') === '1';
 
 // 싱코페이션 그리드: 글을 세 열에 돌려 담는다 (읽는 순서는 왼쪽→오른쪽, 위→아래).
 $columns = [[], [], []];
@@ -75,13 +74,11 @@ foreach ($phrase as $i => $post) {
 
 <?= view('components/ad_slot', ['ads' => $homeTopAds, 'slot' => 'home_top']) ?>
 
-<?php if ($phrase !== [] || $showSearch): ?>
+<?php if ($phrase !== []): ?>
 <div class="nc-staff" aria-hidden="true"></div>
-<div class="nc-head" id="nc-search">
-    <h2><?= esc(lang('Site.seogaIndex')) ?></h2>
-    <?php if ($showSearch): ?>
-    <?= view('components/search_form', ['keyword' => '']) ?>
-    <?php endif; ?>
+<div class="nc-head">
+    <span class="nc-head__no">PHRASE 02</span><h2><?= esc(lang('Site.nocturneRecent')) ?></h2>
+    <?php if (! empty($archiveCounts)): ?><a class="nc-more" href="/archive"><?= esc(lang('Site.nocturneAllPosts')) ?> →</a><?php endif; ?>
 </div>
 <?php endif; ?>
 <?php if ($phrase !== []): ?>
@@ -106,9 +103,9 @@ foreach ($phrase as $i => $post) {
 <?php if ($movements !== []): ?>
 <div class="nc-staff" aria-hidden="true"></div>
 <div class="nc-head">
-    <h2><?= esc(lang('Site.seogaShelf')) ?> <span><?= esc(lang('Site.seogaShelfAccent')) ?></span></h2>
+    <span class="nc-head__no">PHRASE 03</span><h2><?= esc(lang('Site.nocturneSeries')) ?></h2>
     <p><?= esc(count($seriesList) > $shelfSize ? lang('Site.seogaShelfSubMore', [(string) count($seriesList), (string) $shelfSize]) : lang('Site.seogaShelfSub')) ?></p>
-    <a class="nc-more" href="/series"><?= esc(lang('Site.seogaAllSeries')) ?> →</a>
+    <a class="nc-more" href="/series"><?= esc(lang('Site.nocturneAllSeries')) ?> →</a>
 </div>
 <div class="nc-movements">
     <?php foreach ($movements as $i => $series): ?>
@@ -127,8 +124,7 @@ foreach ($phrase as $i => $post) {
 <?php if (! empty($recentComments)): ?>
 <div class="nc-staff" aria-hidden="true"></div>
 <div class="nc-head">
-    <h2><?= esc(lang('Site.seogaTalk')) ?> <span><?= esc(lang('Site.seogaTalkAccent')) ?></span></h2>
-    <p><?= esc(lang('Site.seogaTalkSub')) ?></p>
+    <span class="nc-head__no">PHRASE 04</span><h2><?= esc(lang('Site.nocturneComments')) ?></h2>
 </div>
 <ul class="nc-talk">
     <?php foreach ($recentComments as $comment): ?>
@@ -148,7 +144,7 @@ foreach ($phrase as $i => $post) {
 <section class="nc-extra">
     <?php if (! empty($popularPosts)): ?>
     <div>
-        <div class="nc-head"><h2><?= esc(lang('Site.popularPosts')) ?></h2><p><?= esc(lang('Site.seogaPopularSub')) ?></p></div>
+        <div class="nc-head"><h2><?= esc(lang('Site.popularPosts')) ?></h2><p><?= esc(lang('Site.nocturnePopularSub')) ?></p></div>
         <ol class="nc-rank">
             <?php foreach ($popularPosts as $i => $post): ?>
             <li><a href="<?= esc($postUrl($post)) ?>"><span aria-hidden="true"><?= $i + 1 ?></span><span><?= esc($post['title']) ?></span></a></li>

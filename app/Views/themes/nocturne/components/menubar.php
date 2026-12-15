@@ -26,7 +26,7 @@ $external    = static fn (array $item): string => ($item['target'] ?? '') === '_
                 <a class="nc-nav__link<?= $active ? ' active' : '' ?>" href="<?= esc($menu['url'], 'attr') ?>"<?= $external($menu) ?><?= $active ? ' aria-current="page"' : '' ?>><?= esc($menu['title']) ?></a>
                 <?php else: ?>
                 <span class="nc-nav__item">
-                    <a class="nc-nav__link nc-nav__parent<?= $active ? ' active' : '' ?>" href="<?= esc($menu['url'] ?: '#', 'attr') ?>" aria-haspopup="true" aria-expanded="false"><?= esc($menu['title']) ?></a>
+                    <a class="nc-nav__link nc-nav__parent<?= $active ? ' active' : '' ?>" href="<?= esc($menu['url'] ?: '#', 'attr') ?>" aria-haspopup="true" aria-expanded="false"><?= esc($menu['title']) ?><span class="nc-caret" aria-hidden="true">▾</span></a>
                     <span class="nc-drop" role="group" aria-label="<?= esc($menu['title'], 'attr') ?>">
                         <?php foreach ($children as $child): ?>
                         <a href="<?= esc($child['url'], 'attr') ?>"<?= $external($child) ?><?= $isCurrent($child['url'] ?? null) ? ' aria-current="page"' : '' ?>><?= esc($child['title']) ?><?php if (($child['target'] ?? '') === '_blank'): ?><span class="visually-hidden"> <?= esc(lang('Site.newWindow')) ?></span><?php endif; ?></a>
@@ -39,9 +39,9 @@ $external    = static fn (array $item): string => ($item['target'] ?? '') === '_
         <?= $catsHtml ?>
     </div>
     <div class="nc-nav__aux">
-        <a class="nc-nav__search" href="<?= esc($searchHref, 'attr') ?>"><span class="nc-nav__search-word"><?= esc(lang('Site.seogaSearch')) ?> </span><i class="bi bi-search" aria-hidden="true"></i></a>
+        <a class="nc-nav__search" href="<?= esc($searchHref, 'attr') ?>"><?= esc(lang('Site.seogaSearch')) ?></a>
         <?php if ($loggedIn): ?>
-        <a class="nc-write" href="/write"><i class="bi bi-pencil" aria-hidden="true"></i> <?= esc(lang('Board.writePost')) ?></a>
+        <a class="nc-write" href="/write"><?= esc(lang('Board.writePost')) ?></a>
         <?php endif; ?>
     </div>
 </nav>
