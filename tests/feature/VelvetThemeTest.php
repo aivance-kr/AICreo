@@ -118,7 +118,7 @@ final class VelvetThemeTest extends FeatureTestCase
         $this->assertStringContainsString('vl-menu', $body);
     }
 
-    public function testListShowsCategoriesInMenubarAndSeriesName(): void
+    public function testListShowsCategoriesInMenubarWithoutRowChips(): void
     {
         $categoryId = (int) (new BoardCategoryModel())->insert(['board_id' => $this->boardId(), 'name' => '개발일지']);
         $postId     = $this->insertPost(['title' => '목록 글', 'category_id' => $categoryId]);
@@ -130,7 +130,9 @@ final class VelvetThemeTest extends FeatureTestCase
 
         $this->assertStringContainsString('vl-cats', $body);
         $this->assertStringContainsString('vl-post-row', $body);
-        $this->assertStringContainsString('서버 일지', $body);
+        $this->assertStringContainsString('vl-list-bar', $body);
+        $this->assertStringNotContainsString('서버 일지', $body);
+        $this->assertStringNotContainsString('vl-cat-label', $body);
         $this->assertStringNotContainsString('감춰야 하는 본문', $body);
         $this->assertStringNotContainsString('nav-pills', $body);
     }

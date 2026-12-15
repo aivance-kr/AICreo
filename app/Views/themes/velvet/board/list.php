@@ -14,17 +14,14 @@
 <?php
 $listSkin     = $board['list_skin'] ?? 'list';
 $rows         = array_merge($notices, $posts);
-$seriesTitles = (new \App\Models\SeriesModel())->titlesForPosts(array_map(static fn (array $p): int => (int) $p['id'], $rows));
 $boardUrl     = '/board/' . $board['slug'];
 ?>
 
 <div class="vl-view">
-<div class="vl-list-head">
-    <p class="vl-en"><?= esc(lang('Site.velvetBoardKind')) ?></p>
+<div class="vl-list-bar">
     <h2><?= esc($board['name']) ?></h2>
-    <?php if ($board['description']): ?><p><?= esc($board['description']) ?></p><?php endif; ?>
-</div>
-<div class="vl-list-tools" id="vl-search">
+    <?php if ($board['description']): ?><p class="vl-list-desc"><?= esc($board['description']) ?></p><?php endif; ?>
+    <div class="vl-list-tools" id="vl-search">
     <form class="vl-search" method="get" role="search">
         <?php if ($currentCategory): ?><input type="hidden" name="category" value="<?= $currentCategory ?>"><?php endif; ?>
         <label class="visually-hidden" for="search-type"><?= esc(lang('Board.searchScope')) ?></label>
@@ -38,6 +35,8 @@ $boardUrl     = '/board/' . $board['slug'];
         <input type="search" name="keyword" id="search-keyword" value="<?= esc($keyword ?? '') ?>" placeholder="<?= esc(lang('Board.keyword'), 'attr') ?>">
         <button type="submit"><?= esc(lang('Board.search')) ?></button>
     </form>
+    <?php if (session()->get('user_id')): ?><a class="vl-list-write" href="<?= esc($boardUrl, 'attr') ?>/write<?= $currentCategory ? '?category=' . $currentCategory : '' ?>"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
+    </div>
 </div>
 <?php if ($keyword): ?>
 <p class="vl-result-note">“<?= esc($keyword) ?>” · <a href="<?= esc($boardUrl, 'attr') ?>"><?= esc(lang('Board.reset')) ?></a></p>
@@ -79,15 +78,12 @@ $boardUrl     = '/board/' . $board['slug'];
     // 비밀글은 본문에서 뽑는 요약·썸네일을 보이지 않는다.
     $secret = (bool) $post['is_secret'];
     $thumb  = $secret ? null : \App\Models\PostModel::extractThumbnail($post['content'] ?? null);
-    $series = $seriesTitles[(int) $post['id']] ?? '';
     $hue    = ['a', 'b', 'c', 'd', 'e'][(int) $post['id'] % 5];
     ?>
     <a class="vl-post-row" href="<?= esc($boardUrl, 'attr') ?>/<?= $post['id'] ?><?= esc($listQs, 'attr') ?>">
         <span class="vl-thumb-mat"><span class="vl-thumb vl-hue-<?= $hue ?><?= $thumb ? ' vl-thumb--img' : '' ?>"><?php if ($thumb): ?><img src="<?= esc(content_thumb_url($thumb), 'attr') ?>" alt="" loading="lazy"><?php else: ?><span><?= esc(mb_substr((string) $post['title'], 0, 1)) ?></span><?php endif; ?></span></span>
         <span>
             <?php if ($post['is_notice']): ?><span class="vl-pin-badge"><?= esc(lang('Board.notice')) ?></span><?php endif; ?>
-            <?php if (! empty($post['category_name'])): ?><span class="vl-cat-label"><?= esc($post['category_name']) ?></span><?php endif; ?>
-            <?php if ($series !== ''): ?><span class="vl-cat-label"><?= esc($series) ?></span><?php endif; ?>
             <h3><?php if ($secret): ?><i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden"><?= esc(lang('Board.secret')) ?></span> <?php endif; ?><?= esc($post['title']) ?></h3>
             <?php if (! $secret): ?><span class="vl-excerpt"><?= esc(post_excerpt($post['content'], 160)) ?></span><?php endif; ?>
             <span class="vl-meta"><?= esc(substr((string) $post['created_at'], 0, 10)) ?><?php if (! $secret): ?> · <?= esc(lang('Site.readingTime', [(string) post_read_minutes($post['content'])])) ?><?php endif; ?> · <?= esc(lang('Site.velvetLikesN', [number_format((int) ($post['like_count'] ?? 0))])) ?> · <?= esc(lang('Board.comments')) ?> <?= number_format((int) ($post['comment_count'] ?? 0)) ?></span>

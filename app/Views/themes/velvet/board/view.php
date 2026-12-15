@@ -41,10 +41,16 @@ $boardUrl   = '/board/' . $board['slug'];
 $authorName = (string) ($post['user_nickname'] ?? mask_name($post['author_name']));
 $postTags   = \App\Models\PostModel::splitTags($post['tags'] ?? null);
 // 상·하단 액션바는 같은 구성 — 공감 폼 id 는 하단 한 곳에만 둔다.
-$actionBar = static function (bool $withId) use ($preview, $listQs, $boardUrl, $canWrite, $postActions, $shortUrl, $kakaoJsKey, $canonicalUrl, $post): string {
+$actionBar = static function (bool $withId) use ($preview, $listQs, $boardUrl, $canWrite, $postActions, $shortUrl, $kakaoJsKey, $canonicalUrl, $post, $liked, $likeCount, $comments): string {
     ob_start();
     ?>
     <div class="vl-action-bar">
+        <?php if (! $withId && ! $preview): ?>
+        <span class="vl-like-row vl-like-row--top">
+            <button type="submit" form="post-like" class="vl-like-btn" aria-pressed="<?= $liked ? 'true' : 'false' ?>">♥ <?= esc(lang('Board.likes')) ?> <span class="vl-like-count"><?= number_format($likeCount) ?></span></button>
+            <a class="vl-to-comments" href="#comments"><?= esc(lang('Board.comments')) ?> <span class="vl-comment-count"><?= count($comments) ?></span></a>
+        </span>
+        <?php endif; ?>
         <a href="<?= esc($boardUrl . $listQs, 'attr') ?>" title="<?= esc(lang('Board.list'), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
         <?php if ($canWrite): ?><a href="<?= esc($boardUrl, 'attr') ?>/write"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
         <?= $postActions ?>
@@ -78,12 +84,13 @@ $commentWhen = static function (string $at): string {
 };
 ?>
 <article class="post">
+    <?php if ($seriesNavs !== []): ?>
     <div class="vl-cat-row">
-        <?php if (! empty($post['category_name'])): ?><span class="vl-cat-label"><span class="visually-hidden"><?= esc(lang('Board.category')) ?> </span><?= esc($post['category_name']) ?></span><?php endif; ?>
         <?php foreach ($seriesNavs as $seriesNav): ?>
         <a class="vl-kicker" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Site.velvetSeriesKicker')) ?> · <?= esc($seriesNav['series']['title']) ?> <span aria-hidden="true">→</span> <span class="vl-meta"><?= esc(lang('Site.velvetSeriesPos', [(string) (int) $seriesNav['total'], (string) (int) $seriesNav['current']])) ?></span></a>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
     <h1 class="post-title"><?= esc($post['title']) ?></h1>
     <?php if (! empty($post['meta_desc'])): ?><p class="vl-summary"><span class="vl-summary__label"><?= esc(lang('Site.velvetSummary')) ?></span><?= esc($post['meta_desc']) ?></p><?php endif; ?>
     <div class="vl-byline">
