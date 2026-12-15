@@ -53,10 +53,12 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 
 <header class="nc-arthead">
     <p class="nc-cat">
-        <?php if (! empty($post['category_name'])): ?><?= esc($post['category_name']) ?><?php endif; ?>
+        <?php $catParts = []; ?>
+        <?php if (! empty($post['category_name'])): ?><?php $catParts[] = esc($post['category_name']); ?><?php endif; ?>
         <?php foreach ($seriesNavs as $seriesNav): ?>
-        · <?= esc(lang('Site.seogaSeriesKicker')) ?> 「<a href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc($seriesNav['series']['title']) ?></a>」 <?= esc(lang('Site.nocturneNth', [(string) (int) $seriesNav['current']])) ?>
+        <?php $catParts[] = esc(lang('Site.seogaSeriesKicker')) . ' 「<a href="/series/' . esc($seriesNav['series']['slug'], 'attr') . '">' . esc($seriesNav['series']['title']) . '</a>」 ' . esc(lang('Site.nocturneNth', [(string) (int) $seriesNav['current']])); ?>
         <?php endforeach; ?>
+        <?= implode(' · ', $catParts) ?>
     </p>
     <h1 class="post-title"><?= esc($post['title']) ?></h1>
     <div class="nc-arthead__meta">
