@@ -1,7 +1,7 @@
 /* 서가(velvet) — 기록보관소 지면. 승인 시안의 토큰·배치를 옮긴 것. 규칙은 DESIGN.md. */
 body {
     --vl-card2: #fbf3e7; --vl-line-soft: #e0cfb8; --vl-wine-text2: #8a3550; --vl-mat: #fffdf8; --vl-focus: #8a5a12;
-    --vl-paper: #ffffff; --vl-paper2: #efe3d3; --vl-card: #fffaf2;
+    --vl-paper: #ffffff; --vl-field: #f6efe6; --vl-paper2: #efe3d3; --vl-card: #fffaf2;
     --vl-ink: #2e1f18; --vl-ink2: #4c372a; --vl-muted: #6d5546; --vl-line: #e0cfb8;
     --vl-wine: #6e2438; --vl-wine2: #47253a; --vl-wine-soft: #f3e7d6; --vl-wine-text: #6e2438;
     --vl-gold: #c99a3f; --vl-gold-text: #7d5510; --vl-gold-pale: #f3e3bd; --vl-gold-on-green: #e3b45c;
@@ -41,6 +41,7 @@ body {
     word-break: keep-all;
 }
 [data-bs-theme="dark"] body {
+    --vl-field: #1d1218;
     --vl-card2: #24161e; --vl-line-soft: #382631; --vl-wine-text2: #efc3d1; --vl-mat: #f6efe6; --vl-focus: #eec27a;
     --vl-paper: #1d1218; --vl-paper2: #170d13; --vl-card: #2a1a23;
     --vl-ink: #f3e9dc; --vl-ink2: #e6d5c4; --vl-muted: #cdb2a2; --vl-line: #46303d;
@@ -306,7 +307,7 @@ body.vl-reading .vl-progress{display:block}
 .vl-comment-form .vl-hint{font-size:13px;color:var(--vl-muted);margin:0 0 14px}
 .vl-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){ .vl-form-grid{grid-template-columns:1fr} }
-.vl-comment-form input,.vl-comment-form textarea{width:100%;border:1px solid var(--vl-line);background:var(--vl-paper); border-radius:12px;padding:11px 14px;font-size:15px;min-height:44px}
+.vl-comment-form input,.vl-comment-form textarea{width:100%;border:1px solid var(--vl-line);background:var(--vl-field); border-radius:12px;padding:11px 14px;font-size:15px;min-height:44px}
 .vl-comment-form textarea{margin-top:10px;min-height:96px;resize:vertical}
 .vl-captcha-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .vl-captcha-q{font-weight:800;background:var(--vl-wine-soft);border-radius:10px;padding:9px 14px;font-size:15px}
@@ -352,3 +353,10 @@ body.vl-reading .vl-progress{display:block}
 .vl-related a { text-decoration: none; color: inherit; display: block; }
 .vl-comment .vl-c-head { margin: 0 0 4px; }
 .vl-comment-form .vl-hint { font-size: 13px; color: var(--vl-muted); margin: 0 0 14px; }
+.vl-news-msg { font-weight: 400; min-height: 0; }
+.vl-captcha-row input { width: 130px; }
+.vl-captcha-row .vl-submit { margin-left: auto; background: var(--vl-wine); color: var(--vl-on-green); border: 0; border-radius: 999px; padding: 11px 24px; font-weight: 700; min-height: 44px; }
+.vl-share { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.vl-share a, .vl-share button { border: 1px solid var(--vl-line); background: var(--vl-card); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--vl-ink2); text-decoration: none; display: inline-flex; align-items: center; }
+.vl-share a:hover, .vl-share button:hover { border-color: var(--vl-gold); color: var(--vl-wine-text); }
+.vl-related .vl-cat-label { margin-bottom: 0; }

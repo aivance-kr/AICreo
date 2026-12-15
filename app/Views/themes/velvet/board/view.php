@@ -62,6 +62,18 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
 };
 ?>
 
+<?php
+$commentWhen = static function (string $at): string {
+    $t = strtotime($at);
+    if ($t === false) {
+        return substr($at, 0, 16);
+    }
+    $h      = (int) date('G', $t);
+    $period = $h < 6 ? '새벽' : ($h < 12 ? '오전' : ($h < 18 ? '오후' : '밤'));
+
+    return date('Y년 n월 j일', $t) . ' ' . $period . ' ' . ($h % 12 === 0 ? 12 : $h % 12) . date(':i', $t);
+};
+?>
 <article class="post">
     <div class="vl-cat-row">
         <?php if (! empty($post['category_name'])): ?><span class="vl-cat-label"><span class="visually-hidden"><?= esc(lang('Board.category')) ?> </span><?= esc($post['category_name']) ?></span><?php endif; ?>
@@ -74,7 +86,7 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
     <?php if (! empty($post['meta_desc'])): ?><p class="vl-subtitle"><?= esc($post['meta_desc']) ?></p><?php endif; ?>
     <div class="vl-byline">
         <span><b><span class="visually-hidden"><?= esc(lang('Board.author')) ?> </span><?= esc($authorName) ?></b></span>
-        <span><span class="visually-hidden"><?= esc(lang('Board.createdAt')) ?> </span><time datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc(substr((string) $post['created_at'], 0, 16)) ?></time></span>
+        <span><span class="visually-hidden"><?= esc(lang('Board.createdAt')) ?> </span><time datetime="<?= esc(substr((string) $post['created_at'], 0, 10), 'attr') ?>"><?= esc($commentWhen((string) $post['created_at'])) ?></time></span>
         <span><?= esc(lang('Site.readingTime', [(string) post_read_minutes($post['content'])])) ?></span>
         <span><?= esc(lang('Site.velvetViewsN', [number_format($post['views'])])) ?></span>
     </div>
@@ -162,7 +174,7 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
     <?php foreach (['next' => $nextPost, 'prev' => $prevPost] as $dir => $other): ?>
     <?php if ($other): ?>
     <a href="<?= esc($boardUrl, 'attr') ?>/<?= $other['id'] ?><?= esc($listQs, 'attr') ?>">
-        <span class="vl-pn-label"><?= $dir === 'next' ? esc(lang('Board.nextPost')) . ' →' : '← ' . esc(lang('Board.prevPost')) ?></span>
+        <span class="vl-pn-label"><?= $dir === 'next' ? esc(lang('Site.velvetNextPost')) . ' →' : '← ' . esc(lang('Site.velvetPrevPost')) ?></span>
         <span class="vl-pn-title"><?= esc($other['title']) ?></span>
     </a>
     <?php endif; ?>
@@ -177,7 +189,8 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
     <div class="vl-related">
         <?php foreach (array_slice($relatedPosts, 0, 3) as $related): ?>
         <a href="/board/<?= esc($related['board_slug'], 'attr') ?>/<?= (int) $related['id'] ?>">
-            <?php if (! empty($related['category_name'])): ?><span class="vl-cat-label"><?= esc($related['category_name']) ?></span><?php endif; ?>
+            <?php $relLabel = (string) ($related['category_name'] ?? '') !== '' ? $related['category_name'] : ($related['board_name'] ?? ''); ?>
+            <?php if ($relLabel !== ''): ?><span class="vl-cat-label"><?= esc($relLabel) ?></span><?php endif; ?>
             <span class="vl-r-title"><?= esc($related['title']) ?></span>
             <span class="vl-meta"><?= esc(lang('Site.readingTime', [(string) post_read_minutes((string) ($related['content'] ?? ''))])) ?> · <?= esc(lang('Site.velvetLikesN', [number_format((int) ($related['like_count'] ?? 0))])) ?></span>
         </a>
@@ -197,7 +210,7 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
         <?php foreach ($comments as $c): ?>
         <div class="vl-comment comment-box">
             <div class="d-flex justify-content-between align-items-baseline">
-                <p class="vl-c-head mb-0"><b><?= esc($c['user_nickname'] ?? mask_name($c['author_name'])) ?></b> · <?= substr($c['created_at'], 0, 16) ?></p>
+                <p class="vl-c-head mb-0"><b><?= esc($c['user_nickname'] ?? mask_name($c['author_name'])) ?></b> · <?= esc($commentWhen($c['created_at'])) ?></p>
                 <div class="d-flex align-items-center gap-2">
                     <?php if ($role === 'admin' || ($userId && $c['user_id'] == $userId)): ?>
                     <form method="post" action="/board/<?= esc($board['slug']) ?>/<?= $post['id'] ?>/comment/<?= $c['id'] ?>/delete<?= esc($listQs, 'attr') ?>"
@@ -219,35 +232,29 @@ $actionBar = static function (bool $withId) use ($preview, $postBase, $listQs, $
         <?= csrf_field() ?>
         <h3><?= esc(lang('Site.velvetCommentTitle')) ?></h3>
         <?php if (! session()->get('user_id')): ?><p class="vl-hint"><?= esc(lang('Site.velvetCommentHint')) ?></p><?php endif; ?>
-        <?php if (! session()->get('user_id')): ?>
-        <div class="row g-2 mb-2">
-            <div class="col-sm-4">
-                <label class="visually-hidden" for="comment-author-name"><?= esc(lang('Board.name')) ?></label>
-                <input type="text" name="author_name" id="comment-author-name" class="form-control"
-                       placeholder="<?= esc(lang('Board.name'), 'attr') ?>" required autocomplete="name">
-            </div>
-            <div class="col-sm-4">
-                <label class="visually-hidden" for="comment-author-password"><?= esc(lang('Board.password')) ?></label>
-                <input type="password" name="author_password" id="comment-author-password" class="form-control"
-                       placeholder="<?= esc(lang('Board.password'), 'attr') ?>" required autocomplete="new-password">
-            </div>
-            <div class="col-sm-4">
-                <label class="visually-hidden" for="comment-captcha-answer"><?= esc(lang('Board.captchaLabel')) ?></label>
-                <div class="input-group">
-                    <span class="input-group-text" aria-hidden="true"><?= esc($guestCommentCaptcha['question']) ?></span>
-                    <input type="text" inputmode="numeric" name="captcha_answer" id="comment-captcha-answer" class="form-control"
-                           placeholder="<?= esc(lang('Board.captchaAnswerPlaceholder'), 'attr') ?>" required autocomplete="off" aria-label="<?= esc(lang('Board.captchaAnswerLabel'), 'attr') ?>">
-                </div>
-            </div>
-            <div class="visually-hidden" aria-hidden="true">
-                <label for="comment-website"><?= esc(lang('Board.website')) ?></label>
-                <input type="text" name="website" id="comment-website" tabindex="-1" autocomplete="off">
-            </div>
+        <?php $isGuest = ! session()->get('user_id'); ?>
+        <?php if ($isGuest): ?>
+        <div class="vl-form-grid">
+            <label class="visually-hidden" for="comment-author-name"><?= esc(lang('Board.name')) ?></label>
+            <input type="text" name="author_name" id="comment-author-name" placeholder="<?= esc(lang('Board.name'), 'attr') ?>" required autocomplete="name">
+            <label class="visually-hidden" for="comment-author-password"><?= esc(lang('Board.password')) ?></label>
+            <input type="password" name="author_password" id="comment-author-password" placeholder="<?= esc(lang('Board.password'), 'attr') ?>" required autocomplete="new-password">
+        </div>
+        <div class="visually-hidden" aria-hidden="true">
+            <label for="comment-website"><?= esc(lang('Board.website')) ?></label>
+            <input type="text" name="website" id="comment-website" tabindex="-1" autocomplete="off">
         </div>
         <?php endif; ?>
         <label class="visually-hidden" for="comment-content"><?= esc(lang('Board.commentContent')) ?></label>
-        <textarea name="content" id="comment-content" class="form-control mb-2" rows="3" placeholder="<?= esc(lang('Board.commentPlaceholder'), 'attr') ?>" required></textarea>
-        <div class="text-end"><button class="btn btn-primary px-4"><?= esc(lang('Board.commentSubmit')) ?></button></div>
+        <textarea name="content" id="comment-content" rows="3" placeholder="<?= esc(lang('Site.velvetCommentPlaceholder'), 'attr') ?>" required></textarea>
+        <div class="vl-captcha-row">
+            <?php if ($isGuest): ?>
+            <span class="vl-captcha-q"><?= esc($guestCommentCaptcha['question']) ?></span>
+            <label class="visually-hidden" for="comment-captcha-answer"><?= esc(lang('Board.captchaLabel')) ?></label>
+            <input type="text" inputmode="numeric" name="captcha_answer" id="comment-captcha-answer" placeholder="<?= esc(lang('Site.velvetCaptchaPlaceholder'), 'attr') ?>" required autocomplete="off" aria-label="<?= esc(lang('Board.captchaAnswerLabel'), 'attr') ?>">
+            <?php endif; ?>
+            <button type="submit" class="vl-submit"><?= esc(lang('Board.commentSubmit')) ?></button>
+        </div>
     </form>
 </section>
 
