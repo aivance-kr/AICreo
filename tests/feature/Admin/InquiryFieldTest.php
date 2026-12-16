@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Libraries\InquirySpamGuard;
 use App\Models\InquiryFieldModel;
 use App\Models\InquiryModel;
 use Tests\Support\AdminTestCase;
@@ -64,7 +65,7 @@ final class InquiryFieldTest extends AdminTestCase
     public function testPublicSubmitStoresExtraAndHoneypotSkips(): void
     {
         $fieldId = $this->makeField('회사명', 'text', 1);
-        $base    = ['name' => '홍길동', 'email' => 'a@example.com', 'message' => '열 글자 이상 문의 내용입니다'];
+        $base    = ['name' => '홍길동', 'email' => 'a@example.com', 'message' => '열 글자 이상 문의 내용입니다', 'form_ts' => $this->formToken()];
 
         // 필수 항목 누락 → 저장 안 됨
         $this->post('inquiry/submit', $base);
@@ -79,6 +80,33 @@ final class InquiryFieldTest extends AdminTestCase
         // 허니팟
         $this->post('inquiry/submit', ['email' => 'bot@example.com', 'website' => 'http://spam'] + $base);
         $this->assertSame(0, (new InquiryModel())->where('email', 'bot@example.com')->countAllResults());
+    }
+
+    public function testSpamIsDroppedButLooksSuccessful(): void
+    {
+        $normal = ['name' => '홍길동', 'email' => 'spam@example.com', 'message' => '열 글자 이상 문의 내용입니다'];
+        $cases  = [
+            // 시간 함정: 렌더 직후 제출, 토큰 없음
+            $normal + ['form_ts' => InquirySpamGuard::fromConfig()->token(time())],
+            $normal,
+            // 내용 휴리스틱
+            [
+                'name'    => 'LfbDjrOpTvnsosnODLMkYm', 'email' => 'spam@example.com', 'phone' => '2631256443',
+                'subject' => 'GjZqmwzBaVxGEAKOSXhxiSzm', 'message' => 'YswtHwSuMrQpEGBo', 'form_ts' => $this->formToken(),
+            ],
+        ];
+
+        foreach ($cases as $post) {
+            $result = $this->post('inquiry/submit', $post);
+            $result->assertSessionHas('success');
+        }
+
+        $this->assertSame(0, (new InquiryModel())->where('email', 'spam@example.com')->countAllResults());
+    }
+
+    private function formToken(): string
+    {
+        return InquirySpamGuard::fromConfig()->token(time() - 60);
     }
 
     public function testViewEscapesExtraAndLegacyInquiryStillRenders(): void

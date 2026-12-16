@@ -222,6 +222,7 @@ post_series         — 글↔시리즈 다대다 피벗 (PK series_id+post_id, 
 - 기본 항목(이름·이메일·연락처·제목·내용)은 고정이고, `inquiry_fields`(라벨·종류 text/textarea/select/checkbox/file·선택지·필수·표시·순서)에 등록한 추가 항목이 그 뒤에 붙는다. 관리자 `/admin/inquiry-fields`(추가·수정·위/아래 이동·숨김·삭제).
 - 제출 값은 `App\Libraries\InquiryForm::collect()` 가 서버에서 검증(필수·선택지 일치·길이·파일 확장자/5MB)하고, 제출 당시 라벨과 함께 `inquiries.extra_data`(JSON `[{label,type,value,file?}]`)에 저장한다. 항목을 지우거나 바꿔도 기존 문의는 그대로 읽히고, `extra_data` 가 NULL 인 옛 문의도 정상이다. 출력은 모두 `esc()`.
 - 허니팟 `website` 가 채워지면 저장·알림 없이 성공처럼 돌려보낸다. 추가 항목은 Slack 알림·이메일 본문에도 붙는다.
+- 추가 스팸 판정은 `App\Libraries\InquirySpamGuard` 가 검증 통과 후·첨부 저장 전에 한다: 서명한 렌더 시각(`form_ts`, 3초 미만·위조·누락이면 스팸)과 내용 휴리스틱(신호 4개 중 3개 이상). 스팸은 접수와 같게 응답하고 `[InquirySpam] reason= ip=` 만 `error` 레벨로 남긴다. 새 문의 폼 뷰를 만들면 `form_ts` 를 반드시 넣는다(없으면 모두 버려진다).
 - 첨부 파일은 `writable/uploads/inquiries/`(웹 루트 밖)에 랜덤 이름으로 저장하고, 관리자만 `/admin/inquiries/{id}/file/{n}` 로 내려받는다. 목록의 "CSV" 는 `/admin/inquiries/export`(추가 항목 라벨별 열, 수식 주입 방지로 `=+-@` 시작 값에 `'` 접두).
 
 ## 다국어(i18n) — 1단계 기반

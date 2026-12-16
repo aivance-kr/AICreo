@@ -12,6 +12,8 @@ $hasFile       = in_array('file', array_column($inquiryFields, 'field_type'), tr
 ?>
 <form method="post" action="/inquiry/submit" class="needs-validation" novalidate<?= $hasFile ? ' enctype="multipart/form-data"' : '' ?>>
     <?= csrf_field() ?>
+    <?php /* 시간 함정: 검증 실패로 다시 그릴 때는 첫 렌더 시각을 유지한다(바로 고쳐 낸 사람을 버리지 않게) */ ?>
+    <input type="hidden" name="form_ts" value="<?= esc(old('form_ts') ?: \App\Libraries\InquirySpamGuard::fromConfig()->token(), 'attr') ?>">
     <?php /* 허니팟: 봇만 채운다 */ ?>
     <div style="position:absolute;left:-9999px" aria-hidden="true">
         <label for="inquiry-website">website</label>
