@@ -5,6 +5,7 @@ namespace App\Controllers\Front;
 use App\Controllers\BaseController;
 use App\Libraries\BrevoMailer;
 use App\Libraries\InquiryForm;
+use App\Libraries\InquirySpamGuard;
 use App\Libraries\Seo\Alternates;
 use App\Libraries\Seo\JsonLdBuilder;
 use App\Libraries\SlackInquiryNotifier;
@@ -76,7 +77,7 @@ class PageController extends BaseController
     {
         // 허니팟: 사람 눈에 안 보이는 입력란이 채워졌으면 봇이다. 저장·알림 없이 성공처럼 돌려보낸다.
         if ((string) $this->request->getPost('website') !== '') {
-            return redirect()->back()->with('success', lang('Content.inquiryReceived'));
+            return $this->dropSpam('honeypot');
         }
 
         // 같은 IP 의 반복 제출(업로드·Slack·메일 폭주)을 막는다
@@ -92,6 +93,15 @@ class PageController extends BaseController
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        // 첨부 저장·DB·알림보다 먼저 판정한다
+        $spam = InquirySpamGuard::fromConfig()->check(
+            (array) $this->request->getPost(),
+            (string) $this->request->getPost(InquirySpamGuard::TOKEN_FIELD),
+        );
+        if ($spam !== null) {
+            return $this->dropSpam($spam);
         }
 
         $fields = model(InquiryFieldModel::class)->activeFields();
@@ -143,7 +153,23 @@ class PageController extends BaseController
         // 클라이언트 이메일 발송 (설정에서 수신 이메일 읽기)
         $this->sendInquiryEmail($extra['extra']);
 
+        return $this->received();
+    }
+
+    private function received(): ResponseInterface
+    {
         return redirect()->back()->with('success', lang('Content.inquiryReceived'));
+    }
+
+    /**
+     * 스팸은 봇에게 힌트를 주지 않도록 접수와 똑같이 응답하고 버린다. 로그에는 사유와 IP 만 남긴다.
+     */
+    private function dropSpam(string $reason): ResponseInterface
+    {
+        // 운영 로그 임계값(error 이상)에서도 남도록 error 로 기록한다
+        log_message('error', '[InquirySpam] reason={reason} ip={ip}', ['reason' => $reason, 'ip' => $this->request->getIPAddress()]);
+
+        return $this->received();
     }
 
     /**
