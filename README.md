@@ -17,6 +17,8 @@
 >
 > ⚙️ **설치·서버 설정**: 처음부터 띄우는 절차와 운영 서버 설정(크론·`.env`)은 [`SETUP.md`](SETUP.md) 에 있습니다.
 
+👉 [fairy에서 AICreo 후원하기](https://fairy.hada.io/@aicreo#support)
+
 ---
 
 ## 주요 기능
@@ -608,6 +610,12 @@ flowchart TD
 > 상세 규칙(Squash vs Merge commit, 문서 전용 예외, 브랜치 자동 삭제 정책)은 전역 `AGENTS.md`의 Git workflow 섹션 참고.
 
 ---
+
+## 후원
+
+AICreo는 1인 개발자가 만들고 운영하는 오픈소스(MIT)입니다. 써보고 좋았다면 커피 한 잔 값으로 응원해 주세요. 후원금은 서버 운영과 보안 업데이트, 새 테마와 문서 개선에 쓰입니다.
+
+> ☕ AICreo가 도움이 됐다면 [fairy 후원](https://fairy.hada.io/@aicreo#support)으로 응원해 주세요.
 
 ## License
 
