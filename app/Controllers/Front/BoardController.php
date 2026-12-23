@@ -147,6 +147,23 @@ class BoardController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
+        $denied = $this->denyUnreadable($board, $post);
+        if ($denied !== null) {
+            return $denied;
+        }
+
+        return ['board' => $board, 'post' => $post];
+    }
+
+    /**
+     * 현재 사용자가 글을 읽을 수 있으면 null. 숨김 글이면 404, 권한이 없으면 리다이렉트 응답을 돌려준다.
+     * 글 보기와 첨부 다운로드가 같은 기준을 쓴다.
+     *
+     * @param array<string, mixed> $board
+     * @param array<string, mixed> $post
+     */
+    private function denyUnreadable(array $board, array $post): ?ResponseInterface
+    {
         if (! $post['is_active'] && $this->getUserRole() !== 'admin') {
             throw PageNotFoundException::forPageNotFound();
         }
@@ -160,7 +177,7 @@ class BoardController extends BaseController
             return redirect()->back()->with('error', lang('Board.secretPost'));
         }
 
-        return ['board' => $board, 'post' => $post];
+        return null;
     }
 
     // ─── 좋아요 ─────────────────────────────────────────────────────────────
@@ -593,6 +610,18 @@ class BoardController extends BaseController
         $file = $this->fileModel->find($fileId);
         if (! $file) {
             return redirect()->back()->with('error', lang('Board.fileNotFound'));
+        }
+
+        // 휴지통 글은 소프트 삭제 필터로, 사용 안 함 게시판은 is_active 로 걸러 글 보기와 같게 404 로 답한다
+        $post  = $this->postModel->getDetail((int) $file['post_id']);
+        $board = $post === null ? null : $this->boardModel->where('is_active', 1)->find((int) $post['board_id']);
+        if ($post === null || $board === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $denied = $this->denyUnreadable($board, $post);
+        if ($denied !== null) {
+            return $denied;
         }
 
         $fullPath = FCPATH . $file['file_path'];

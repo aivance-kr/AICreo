@@ -33,6 +33,7 @@ abstract class FeatureTestCase extends CIUnitTestCase
         parent::setUp();
         $this->db->transBegin();
         $this->createAdmin();
+        $this->createMember(2); // 회원 세션을 쓰는 테스트들의 공용 계정
 
         // CSRF 전역 필터 제거 (HTTP 테스트는 토큰을 동봉하지 않음)
         $filters = config('Filters');
