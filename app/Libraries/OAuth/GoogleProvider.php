@@ -31,10 +31,11 @@ class GoogleProvider extends AbstractOAuthProvider
         }
 
         return [
-            'social_id' => $data['sub'],
-            'email'     => $data['email'] ?? null,
-            'nickname'  => $data['name'] ?? $data['given_name'] ?? '구글유저',
-            'avatar'    => $data['picture'] ?? null,
+            'social_id'      => $data['sub'],
+            'email'          => $data['email'] ?? null,
+            'email_verified' => ($data['email_verified'] ?? false) === true,
+            'nickname'       => $data['name'] ?? $data['given_name'] ?? '구글유저',
+            'avatar'         => $data['picture'] ?? null,
         ];
     }
 }

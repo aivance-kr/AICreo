@@ -14,10 +14,10 @@ concurrency:
 jobs:
   quality:
     name: PHP ${{ matrix.php }} - 정적분석 · 스타일 · 테스트
-    # self-hosted Linux 러너는 services: 도커 컨테이너도 지원하지만,
-    # 조직 러너 1개를 여러 워크플로우/잡이 공유하므로 포트 충돌을 피하기 위해
-    # 계속 docker run 으로 직접 띄우고 잡 종료 시 정리한다.
-    runs-on: [self-hosted, Linux, X64, docker]
+    # 공개 저장소라 포크 PR 코드가 조직 self-hosted 러너에서 돌지 않도록 GitHub 호스팅 러너를 쓴다.
+    # ubuntu-latest(26.04)는 libxml2 가 달라 HtmlSanitizer 결과가 운영과 어긋나므로 24.04 로 고정한다.
+    # MySQL 은 docker run 으로 직접 띄우고 잡 종료 시 정리한다.
+    runs-on: ubuntu-24.04
 
     strategy:
       fail-fast: false
@@ -151,9 +151,8 @@ jobs:
           php -r '$required = ["intl", "mbstring", "mysqli", "gd"]; if (!extension_loaded("xdebug") && !extension_loaded("pcov")) { fwrite(STDERR, "커버리지 드라이버(xdebug/pcov)가 없습니다.\n"); exit(1); } foreach ($required as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "필수 PHP 확장이 없습니다: {$extension}\n"); exit(1); } } if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION < 5) { fwrite(STDERR, "PHP 8.5 이상이 필요합니다.\n"); exit(1); }'
 
       - name: Install dependencies
-        # ramsey/composer-install 은 잡 종료 시 Composer 캐시를 GitHub 캐시로 올리는데(Post 단계),
-        # 이 러너는 영속 디스크라 로컬 Composer 캐시가 이미 남는다. 원격 업로드가 6분 넘게 걸려
-        # (실제 작업은 1분 반) 잡을 붙잡았으므로 액션 대신 직접 설치한다.
+        # ramsey/composer-install 은 잡 종료 시 캐시 업로드(Post 단계)에 6분 넘게 걸린 적이 있어
+        # (실제 작업은 1분 반) 액션 대신 직접 설치한다.
         run: composer install --no-interaction --no-progress --prefer-dist
 
       - name: Code style (php-cs-fixer)
@@ -202,7 +201,7 @@ jobs:
 
   notify:
     name: Slack 알림
-    runs-on: [self-hosted, Linux, X64, docker]
+    runs-on: ubuntu-24.04
     needs: [quality]
     if: always()
 

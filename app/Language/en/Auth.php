@@ -75,4 +75,6 @@ return [
     'socialError'              => 'An error occurred during social login.',
     'accountError'             => 'An error occurred while processing the account.',
     'accountInactive'          => 'This account is disabled.',
+    'socialEmailTaken'         => 'An account with this email already exists. Please log in the way you first signed up (email and password, or another social account).',
+    'socialLinkedNotice'       => 'Your social account is now linked. Your old password no longer works, so please log in with this social account from now on.',
 ];

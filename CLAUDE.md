@@ -56,9 +56,9 @@ composer rector:dry  # preview code modernization (optional), apply with compose
 
 Since `feature → dev` goes through a GitHub Squash merge, neither the local hook nor CI runs at that moment — so `feature/*` pushes enforce `composer ci` the same as `dev` pushes (never skipped). Skipping this step lets unverified code pile up on `dev`, with CI only catching it at the deploy PR stage where root-causing costs much more — skipping it is a rule violation.
 
-#### Runs on a self-hosted runner
+#### CI runs on GitHub-hosted runners
 
-Runs not on GitHub-hosted runners (`ubuntu-latest`) but on **the self-hosted Linux (X64) runners of the `aivance-kr` organization** (runner-01~03, Default runner group, shared by all org repos). `quality`, `notify`, and `deploy` jobs all use `runs-on: [self-hosted, Linux, X64, docker]`.
+All `ci.yml` jobs (`quality`, `notify`) use `runs-on: ubuntu-24.04`, so that fork PR code in this public repo does not run on the organization's self-hosted runners — do not move CI jobs back. Only `deploy.yml` uses the self-hosted runners of the `aivance-kr` organization (`runs-on: [self-hosted, Linux, X64, docker]`); the runner notes below apply to deploys.
 
 **Runner infra (as of 2026-11-20, after the server move):** each runner is a Docker container (`myoung34/github-runner:ubuntu-noble`) started by one `docker-compose.yml` on the runner server (`~/actions-runner`). Settings: `RUNNER_SCOPE=org`, `ORG_NAME=aivance-kr`, `RUNNER_NAME=runner-01|02|03`, `LABELS=docker,linux` (runner-01 also `gpu`), `ACCESS_TOKEN` = PAT of an org Owner (classic, `admin:org`), `/var/run/docker.sock` mounted. The image adds `self-hosted`/`Linux`/`X64` itself. Check status: `gh api orgs/aivance-kr/actions/runners`.
 
@@ -66,12 +66,11 @@ Runs not on GitHub-hosted runners (`ubuntu-latest`) but on **the self-hosted Lin
 
 - The server's Docker is the **snap** build. AppArmor (`docker-default`) can deny dockerd's kill signal, so `docker compose up --force-recreate` fails with `cannot stop container: permission denied`. Recover with `sudo snap restart docker`, then `docker ps -aq --filter name=gh-runner | xargs -r docker rm -f` and `docker compose up -d` (a failed recreate leaves `<hash>_gh-runner-N` containers that cause name conflicts). Replacing snap Docker with apt `docker-ce` is the lasting fix.
 
-- **The repo is Public** — since a `pull_request` trigger on a self-hosted runner risks running external fork PR code on that runner (a well-known risk), the repo setting `fork-pr-contributor-approval` is set to `all_external_contributors`. External contributors' PRs don't run workflows until an admin manually approves them.
-- **MySQL**: runner is itself a container, so host-published ports (`-p`, `services: ports`) are unreachable from the job. Each job creates a per-run network (`ci-net-<run_id>`), attaches the runner (`$(hostname)`) and the `docker run` MySQL container to it, connects by container name on port `3306`, and cleans up in an `if: always()` step. Redis isn't needed in CI since the cache handler defaults to `file`.
+- **The repo is Public** — a fork PR can also change `runs-on` in its workflow files. Keep `fork-pr-contributor-approval` at `all_external_contributors`, and check a PR for `.github/workflows/` changes before approving its run.
+- **MySQL**: the job starts MySQL with `docker run` on a per-run network (`ci-net-<run_id>`), connects through the published random port on `127.0.0.1`, and cleans up in an `if: always()` step. Redis isn't needed in CI since the cache handler defaults to `file`.
 - **No fixed host ports**: because each run has its own network, concurrent jobs and other repos' jobs can't collide on ports (the old `43306`/`43307` scheme is gone). Still check the container is alive and ready right after startup and abort with `docker logs` on failure — `docker run -d` prints an ID even when the container dies at once.
 - **Always clean up containers with `docker rm -f -v`.** Without `-v`, only the container is removed and the `/var/lib/mysql` anonymous volume remains. These pile up by hundreds of MB per run, filling the runner's Docker disk, until one day MySQL can't even start with `No space left on device`. This actually happened — 210 volumes (44GB) accumulated over a month starting 2026-07-17, blocking PR #255's deploy CI. Recovery when blocked: `docker volume prune -f` (doesn't touch volumes in use).
-- **Several runners, jobs may run concurrently.** `quality`/`coverage` have no `needs` between them, so they can land on different runners at the same time; per-run container/network names (`<run_id>`) keep them isolated. Runner images can differ per runner, so a job must not assume PHP or extensions are preinstalled.
-- **To revert to a hosted runner**: just change `runs-on` to `ubuntu-latest` (it's Linux, so MySQL can optionally switch to a `services:` block and the standard `3306`).
+- **Fresh VM per run**: a job must not assume PHP 8.5 or its extensions are preinstalled; the first steps install them.
 
 **Cron (production — single line registration):**
 ```
