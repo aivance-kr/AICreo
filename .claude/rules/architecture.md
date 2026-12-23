@@ -39,6 +39,12 @@ Controllers use `$this->render('view/path', $extraData)` — automatically merge
 - All `/admin/*` routes require `auth:admin`
 - The dynamic-page catch-all `(:segment)` must always come last in `Routes.php`
 
+## 로그인·응답 보안
+
+- 비밀번호 로그인은 `App\Libraries\LoginThrottle` 이 15분 구간으로 제한한다: 같은 접속자(IPv6 는 /64)·같은 계정 10회, 같은 접속자 전체 50회. 계정 단위로만 잠그지 않는 이유는 남이 일부러 틀려 주인을 잠글 수 있기 때문이다. 카운터는 캐시에 있어 `cache:clear` 하면 초기화된다. 읽기·증가는 MySQL `GET_LOCK` 안에서 해 동시 요청이 제한을 넘지 못하고, 계정은 입력한 이메일이 아니라 찾은 회원 번호로 센다(DB 가 `é`·`e` 를 같게 보기 때문).
+- 비밀번호를 바꾸는 코드는 `users.session_version` 도 올려 다른 기기의 로그인을 끊는다. 2단계 인증을 기다리는 로그인도 시작할 때의 값(`twofa_session_version`)과 다르면 끝난다.
+- 보안 헤더는 `SecurityHeadersFilter`(required before·after)가 붙인다. CSP 는 `frame-ancestors`·`base-uri` 만 쓴다(테마·광고·에디터의 인라인 스크립트 때문에 스크립트 출처는 제한하지 않음). HSTS 와 쿠키 `Secure`(`Config\Cookie` 생성자)는 HTTPS 요청일 때만 붙는다. Apache 가 직접 주는 정적 파일에는 적용되지 않는다.
+
 ## CSRF exceptions
 
 The following paths accept POST without a CSRF token (editor / media upload), excluded in `Config/Filters.php`:

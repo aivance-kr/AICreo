@@ -9,6 +9,7 @@ use App\Filters\BlockedIpFilter;
 use App\Filters\EntitlementFilter;
 use App\Filters\LocaleFilter;
 use App\Filters\RedirectFilter;
+use App\Filters\SecurityHeadersFilter;
 use App\Filters\StaleSessionFilter;
 use App\Filters\VisitLogFilter;
 use CodeIgniter\Config\BaseConfig;
@@ -22,16 +23,17 @@ class Filters extends BaseConfig
      * @var array<string, class-string|list<class-string>>
      */
     public array $aliases = [
-        'csrf'         => CSRF::class,
-        'toolbar'      => DebugToolbar::class,
-        'honeypot'     => Honeypot::class,
-        'auth'         => AuthFilter::class,   // ← 추가
-        'redirect'     => RedirectFilter::class,
-        'visitLog'     => VisitLogFilter::class,
-        'blockedIp'    => BlockedIpFilter::class,
-        'locale'       => LocaleFilter::class,
-        'entitlement'  => EntitlementFilter::class,
-        'staleSession' => StaleSessionFilter::class,
+        'csrf'            => CSRF::class,
+        'toolbar'         => DebugToolbar::class,
+        'honeypot'        => Honeypot::class,
+        'auth'            => AuthFilter::class,   // ← 추가
+        'redirect'        => RedirectFilter::class,
+        'visitLog'        => VisitLogFilter::class,
+        'blockedIp'       => BlockedIpFilter::class,
+        'locale'          => LocaleFilter::class,
+        'entitlement'     => EntitlementFilter::class,
+        'staleSession'    => StaleSessionFilter::class,
+        'securityHeaders' => SecurityHeadersFilter::class,
     ];
 
     /**
@@ -56,9 +58,10 @@ class Filters extends BaseConfig
      */
     public array $required = [
         'before' => [
+            'securityHeaders',
             'blockedIp',
         ],
-        'after' => [],
+        'after' => ['securityHeaders'],
     ];
 
     /**

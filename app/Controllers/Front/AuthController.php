@@ -3,6 +3,7 @@
 namespace App\Controllers\Front;
 
 use App\Controllers\BaseController;
+use App\Libraries\LoginThrottle;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -35,11 +36,20 @@ class AuthController extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $user = $this->userModel->findByEmail($this->request->getPost('email'));
+        $email = (string) $this->request->getPost('email');
+        $user  = $this->userModel->findByEmail($email);
+
+        $account  = $user ? 'id:' . $user['id'] : 'email:' . mb_strtolower(trim($email));
+        $throttle = new LoginThrottle($account, $this->request->getIPAddress());
+        if (! $throttle->attempt()) {
+            return redirect()->back()->withInput()->with('error', lang('Auth.tooManyAttempts'));
+        }
 
         if (! $user || ! password_verify($this->request->getPost('password'), (string) $user['password'])) {
             return redirect()->back()->withInput()->with('error', lang('Auth.badCredentials'));
         }
+
+        $throttle->succeeded();
 
         return $this->finishLogin($user);
     }
@@ -150,9 +160,14 @@ class AuthController extends BaseController
                 return redirect()->back()->withInput()->with('error', lang('Auth.currentPasswordWrong'));
             }
 
+            // 다른 기기의 로그인은 StaleSessionFilter 가 끊고, 지금 세션만 새 버전으로 이어 간다
+            $sessionVersion = (int) $user['session_version'] + 1;
             $this->userModel->update($userId, [
-                'password' => password_hash($this->request->getPost('new_password'), PASSWORD_DEFAULT),
+                'password'        => password_hash($this->request->getPost('new_password'), PASSWORD_DEFAULT),
+                'session_version' => $sessionVersion,
             ]);
+            session()->regenerate(true);
+            session()->set('session_version', $sessionVersion);
 
             return redirect()->to('/auth/profile?tab=password')->with('success', lang('Auth.passwordChanged'));
         }
