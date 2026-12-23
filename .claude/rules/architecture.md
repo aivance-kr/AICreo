@@ -185,7 +185,7 @@ post_series         — 글↔시리즈 다대다 피벗 (PK series_id+post_id, 
 
 - 관리자 본인이 `/admin/security` 에서 켠다: QR(서버에서 SVG 생성, 시크릿이 외부로 나가지 않음) 스캔 → 앱의 6자리 코드 확인 → 복구 코드 8개 발급(그때 한 번만 표시). 끄기·복구 코드 재발급은 인증 코드(끄기는 비밀번호도) 재확인.
 - 켠 관리자는 비밀번호·소셜 로그인 모두 `BaseController::finishLogin()` 에서 세션(`user_id`)을 만들지 않고 `twofa_user_id` 만 둔 채 `/auth/2fa` 로 보낸다(5분 유효). 코드가 맞으면 `startSession()` 이 세션을 완성한다. 로그인 경로를 새로 만들면 반드시 `finishLogin()` 을 거칠 것.
-- `StaleSessionFilter`(전역 before)가 세션의 `session_version` 과 `users.session_version` 을 비교해 다르면 로그아웃시킨다. 계정의 다른 로그인을 모두 끊으려면 이 값을 올린다(소셜 연동이 비밀번호 삭제와 함께 쓴다).
+- `StaleSessionFilter`(전역 before)가 매 요청 계정을 읽어 삭제·정지됐거나 `role`·`session_version` 이 세션 값과 다르면 로그아웃시킨다. 역할을 세션에 바로 맞추지 않는 이유는 승격된 회원이 2단계 인증 없이 관리자가 되기 때문이다. 로그인 세션을 흉내 내는 테스트는 그 번호의 회원이 DB 에 있어야 한다(`createMember()`). 계정의 다른 로그인을 모두 끊으려면 이 값을 올린다(소셜 연동이 비밀번호 삭제와 함께 쓴다).
 - 로직은 `App\Libraries\TwoFactor`(spomky-labs/otphp, bacon/bacon-qr-code). 시크릿은 CI4 Encrypter 로 암호화해 `users.totp_secret` 에, 복구 코드는 SHA-256 해시만 `totp_recovery_codes` 에 저장한다. 같은 코드 재사용 불가(`totp_last_step`), 연속 5회 실패 시 15분 잠금(`totp_locked_until`), 시크릿·코드는 로그에 남기지 않는다.
 - **배포 전 서버 `.env` 에 `encryption.key` 필수**(`php spark key:generate`). 없으면 설정 화면이 켜기를 막는다. 키를 바꾸면 저장된 시크릿을 복호화할 수 없으니 `Config\Encryption::$previousKeys` 로 이전 키를 유지한다. 테스트용 키는 `phpunit.xml.dist` 에 있다.
 

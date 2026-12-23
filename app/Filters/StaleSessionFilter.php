@@ -10,7 +10,8 @@ use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
- * 계정의 세션 버전이 로그인 뒤에 올라간 세션을 로그아웃시킨다. 요청은 비로그인 상태로 이어 간다.
+ * 로그인 뒤에 계정이 삭제·정지됐거나 역할·세션 버전이 바뀐 세션을 로그아웃시킨다. 요청은 비로그인 상태로 이어 간다.
+ * 역할은 세션에 맞춰 넣지 않고 끊는다 — 승격을 바로 반영하면 관리자 2단계 인증을 건너뛰게 된다.
  * 버전 값이 없는 세션은 0 으로 본다.
  */
 class StaleSessionFilter implements FilterInterface
@@ -23,8 +24,13 @@ class StaleSessionFilter implements FilterInterface
             return null;
         }
 
-        $user = model(UserModel::class)->select('id, session_version')->find($userId);
-        if ($user !== null && (int) $user['session_version'] !== (int) $session->get('session_version')) {
+        $user = model(UserModel::class)->select('id, role, is_active, session_version')->find($userId);
+        if (
+            $user === null
+            || ! $user['is_active']
+            || $user['role'] !== $session->get('user_role')
+            || (int) $user['session_version'] !== (int) $session->get('session_version')
+        ) {
             $session->remove(['user_id', 'user_nickname', 'user_role', 'session_version']);
             $session->regenerate(true);
         }
