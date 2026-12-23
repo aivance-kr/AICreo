@@ -77,7 +77,9 @@ final class HtmlSanitizer
 
     private static function writableCacheDir(): ?string
     {
-        $dir = WRITEPATH . 'cache/htmlpurifier';
+        // writable/cache 밖에 둔다. 웹 서버 사용자가 만든 하위 폴더는 배포 사용자가 비울 수 없어
+        // 배포의 cache:clear 가 실패한다. 캐시 키에 버전·설정 해시가 들어가므로 비울 필요도 없다
+        $dir = WRITEPATH . 'htmlpurifier';
 
         try {
             if (! is_dir($dir)) {

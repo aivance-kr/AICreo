@@ -75,4 +75,17 @@ final class HtmlSanitizerTest extends CIUnitTestCase
         $this->assertSame('', HtmlSanitizer::clean(null));
         $this->assertSame('', HtmlSanitizer::clean(''));
     }
+
+    /**
+     * cache:clear 는 파일 캐시 경로를 하위 폴더까지 지운다. 웹 서버 사용자가 만든 정화기 캐시가
+     * 그 안에 있으면 배포 사용자가 지우지 못해 배포가 실패한다.
+     */
+    public function testDefinitionCacheLivesOutsideFileCachePath(): void
+    {
+        $dir = self::getPrivateMethodInvoker(HtmlSanitizer::class, 'writableCacheDir')();
+
+        $this->assertIsString($dir);
+        $this->assertDirectoryExists($dir);
+        $this->assertStringStartsNotWith(rtrim(config('Cache')->file['storePath'], '/') . '/', $dir . '/');
+    }
 }
