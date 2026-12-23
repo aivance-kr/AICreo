@@ -6,6 +6,7 @@ writable/logs/*
 writable/session/*
 writable/tmp/*
 writable/debugbar/*
+writable/htmlpurifier/
 !writable/cache/.gitkeep
 !writable/logs/.gitkeep
 !writable/session/.gitkeep
