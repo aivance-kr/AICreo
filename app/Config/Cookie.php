@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
+use CodeIgniter\HTTP\IncomingRequest;
 use DateTimeInterface;
 
 class Cookie extends BaseConfig
@@ -106,4 +107,15 @@ class Cookie extends BaseConfig
      * @see https://tools.ietf.org/html/rfc2616#section-2.2
      */
     public bool $raw = false;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // HTTPS 요청이면 Secure 를 붙인다. HTTP 요청에 Secure 쿠키를 보내면 CI4 가 예외를 던지므로 같은 판정(isSecure)을 쓴다.
+        $request = service('request');
+        if ($request instanceof IncomingRequest && $request->isSecure()) {
+            $this->secure = true;
+        }
+    }
 }
