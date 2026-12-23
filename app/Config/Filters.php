@@ -9,6 +9,7 @@ use App\Filters\BlockedIpFilter;
 use App\Filters\EntitlementFilter;
 use App\Filters\LocaleFilter;
 use App\Filters\RedirectFilter;
+use App\Filters\StaleSessionFilter;
 use App\Filters\VisitLogFilter;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Filters\CSRF;
@@ -21,15 +22,16 @@ class Filters extends BaseConfig
      * @var array<string, class-string|list<class-string>>
      */
     public array $aliases = [
-        'csrf'        => CSRF::class,
-        'toolbar'     => DebugToolbar::class,
-        'honeypot'    => Honeypot::class,
-        'auth'        => AuthFilter::class,   // ← 추가
-        'redirect'    => RedirectFilter::class,
-        'visitLog'    => VisitLogFilter::class,
-        'blockedIp'   => BlockedIpFilter::class,
-        'locale'      => LocaleFilter::class,
-        'entitlement' => EntitlementFilter::class,
+        'csrf'         => CSRF::class,
+        'toolbar'      => DebugToolbar::class,
+        'honeypot'     => Honeypot::class,
+        'auth'         => AuthFilter::class,   // ← 추가
+        'redirect'     => RedirectFilter::class,
+        'visitLog'     => VisitLogFilter::class,
+        'blockedIp'    => BlockedIpFilter::class,
+        'locale'       => LocaleFilter::class,
+        'entitlement'  => EntitlementFilter::class,
+        'staleSession' => StaleSessionFilter::class,
     ];
 
     /**
@@ -39,6 +41,7 @@ class Filters extends BaseConfig
         'before' => [
             'locale',
             'redirect',
+            'staleSession',
             'csrf'     => ['except' => ['api/*', 'board/image-upload', 'admin/media/upload']],
             'visitLog' => ['except' => VisitLogFilter::EXCLUDED_PATHS],
         ],

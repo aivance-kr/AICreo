@@ -33,8 +33,11 @@ class KakaoProvider extends AbstractOAuthProvider
         return [
             'social_id' => (string) $data['id'],
             'email'     => $account['email'] ?? null,
-            'nickname'  => $profile['nickname'] ?? '카카오유저',
-            'avatar'    => $profile['profile_image_url'] ?? null,
+            // 카카오는 만료된 이메일도 내려주므로 유효·인증을 모두 확인한다
+            'email_verified' => ($account['is_email_verified'] ?? false) === true
+                && ($account['is_email_valid'] ?? false) === true,
+            'nickname' => $profile['nickname'] ?? '카카오유저',
+            'avatar'   => $profile['profile_image_url'] ?? null,
         ];
     }
 }
