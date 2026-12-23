@@ -86,6 +86,60 @@ final class SocialAccountLinkTest extends FeatureTestCase
     }
 
     /**
+     * 이메일 소유자보다 먼저 가입해 둔 사람이 아는 비밀번호는 연동 뒤에 쓸 수 없어야 한다.
+     *
+     * @param array<string, mixed> $response
+     */
+    #[DataProvider('provideVerifiedProfiles')]
+    public function testLinkingDisablesPreviousPassword(string $provider, array $response): void
+    {
+        $userId = $this->insertUser('member');
+        $this->socialLogin($provider, $response);
+        $this->assertNotEmpty(session()->getFlashdata('success'));
+
+        $this->withSession([])->post('auth/login', ['email' => self::EMAIL, 'password' => 'local-password']);
+
+        $this->assertNull(session('user_id'));
+        $this->assertNull((new UserModel())->find($userId)['password']);
+    }
+
+    public function testPasswordStillWorksWithoutLinking(): void
+    {
+        $userId = $this->insertUser('member');
+
+        $this->withSession([])->post('auth/login', ['email' => self::EMAIL, 'password' => 'local-password']);
+        $this->assertSame($userId, (int) session('user_id'));
+
+        $this->withSession($_SESSION)->get('auth/profile')->assertStatus(200);
+        $this->assertSame($userId, (int) session('user_id'));
+    }
+
+    /**
+     * @param array<string, mixed> $response
+     */
+    #[DataProvider('provideVerifiedProfiles')]
+    public function testLinkingEndsOtherSessionsOnly(string $provider, array $response): void
+    {
+        $userId = $this->insertUser('member');
+        $this->withSession([])->post('auth/login', ['email' => self::EMAIL, 'password' => 'local-password']);
+        $otherSession = $_SESSION;
+        $this->assertSame($userId, (int) $otherSession['user_id']);
+
+        $this->socialLogin($provider, $response);
+        $linkedSession = $_SESSION;
+
+        $this->withSession($otherSession)->get('auth/profile')->assertRedirectTo('/auth/login');
+        $this->assertNull(session('user_id'));
+
+        // 배포 전에 만들어져 버전 값이 없는 세션도 끊는다
+        $this->withSession(['user_id' => $userId, 'user_nickname' => '기존계정', 'user_role' => 'member'])->get('auth/profile');
+        $this->assertNull(session('user_id'));
+
+        $this->withSession($linkedSession)->get('auth/profile')->assertStatus(200);
+        $this->assertSame($userId, (int) session('user_id'));
+    }
+
+    /**
      * @param array<string, mixed> $response
      */
     #[DataProvider('provideUnverifiedProfiles')]

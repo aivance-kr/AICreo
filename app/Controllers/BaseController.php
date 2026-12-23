@@ -131,9 +131,10 @@ class BaseController extends Controller
     {
         session()->regenerate(true);
         session()->set([
-            'user_id'       => $user['id'],
-            'user_nickname' => $user['nickname'],
-            'user_role'     => $user['role'],
+            'user_id'         => $user['id'],
+            'user_nickname'   => $user['nickname'],
+            'user_role'       => $user['role'],
+            'session_version' => (int) ($user['session_version'] ?? 0),
         ]);
 
         (new UserModel())->updateLastLogin((int) $user['id']);

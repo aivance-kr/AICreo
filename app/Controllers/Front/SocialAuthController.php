@@ -149,12 +149,16 @@ class SocialAuthController extends BaseController
                     throw new SocialLinkRefusedException($provider, (int) $existing['id']);
                 }
 
+                // 먼저 가입한 사람이 이메일 소유자가 아닐 수 있으므로 예전 비밀번호와 로그인 세션을 함께 무효화한다
                 $this->userModel->update($existing['id'], [
                     'social_provider' => $provider,
                     'social_id'       => $profile['social_id'],
                     'social_token'    => $token,
                     'avatar'          => $profile['avatar'],
+                    'password'        => null,
+                    'session_version' => (int) $existing['session_version'] + 1,
                 ]);
+                session()->setFlashdata('success', lang('Auth.socialLinkedNotice'));
 
                 return $this->userModel->find($existing['id']);
             }

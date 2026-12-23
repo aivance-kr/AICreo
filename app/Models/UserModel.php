@@ -11,7 +11,7 @@ class UserModel extends Model
     protected $useTimestamps = true;
     protected $allowedFields = [
         'username', 'email', 'password', 'nickname', 'role', 'is_active', 'last_login',
-        'social_provider', 'social_id', 'social_token', 'avatar',
+        'social_provider', 'social_id', 'social_token', 'avatar', 'session_version',
         'totp_secret', 'totp_enabled_at', 'totp_recovery_codes', 'totp_last_step', 'totp_failures', 'totp_locked_until',
     ];
 
