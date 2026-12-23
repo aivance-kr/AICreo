@@ -49,6 +49,10 @@ class AdminCreateCommand extends BaseCommand
                 'nickname' => '관리자', 'role' => 'admin', 'is_active' => 1,
             ])
             : $users->update((int) $user['id'], [
+                // 연결된 소셜 계정으로 다시 들어오지 못하게 한다
+                'social_provider'     => null,
+                'social_id'           => null,
+                'social_token'        => null,
                 'password'            => $hash,
                 'totp_secret'         => null,
                 'totp_enabled_at'     => null,

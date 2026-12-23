@@ -44,10 +44,12 @@ final class AdminCreateCommandTest extends AdminTestCase
 
     public function testResetReissuesPasswordAndClearsTwoFactor(): void
     {
+        (new UserModel())->update(1, ['social_provider' => 'google', 'social_id' => 'intruder']);
         command('admin:create admin@example.com --reset');
 
         $this->assertTrue(password_verify($this->printedPassword(), (string) $this->admin()['password']));
         $this->assertFalse(TwoFactor::isEnabled($this->admin()));
+        $this->assertNull($this->admin()['social_id'], '연결된 소셜 계정이 남아 있다');
     }
 
     public function testResetRemovesPasskeys(): void
@@ -86,10 +88,12 @@ final class AdminCreateCommandTest extends AdminTestCase
         ]);
         $users->update(1, ['password' => password_hash(self::LEAKED_PASSWORD, PASSWORD_DEFAULT)]);
 
+        (new UserModel())->update(1, ['social_provider' => 'google', 'social_id' => 'intruder']);
         $this->runMigration();
 
         $this->assertFalse(password_verify(self::LEAKED_PASSWORD, (string) $this->admin()['password']));
         $this->assertTrue(password_verify('changed-already', (string) $users->find($safe)['password']));
+        $this->assertNull($this->admin()['social_id'], '연결된 소셜 계정이 남아 있다');
     }
 
     private function runMigration(): void
