@@ -36,12 +36,14 @@ class AuthController extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $throttle = new LoginThrottle((string) $this->request->getPost('email'), $this->request->getIPAddress());
+        $email = (string) $this->request->getPost('email');
+        $user  = $this->userModel->findByEmail($email);
+
+        $account  = $user ? 'id:' . $user['id'] : 'email:' . mb_strtolower(trim($email));
+        $throttle = new LoginThrottle($account, $this->request->getIPAddress());
         if (! $throttle->attempt()) {
             return redirect()->back()->withInput()->with('error', lang('Auth.tooManyAttempts'));
         }
-
-        $user = $this->userModel->findByEmail($this->request->getPost('email'));
 
         if (! $user || ! password_verify($this->request->getPost('password'), (string) $user['password'])) {
             return redirect()->back()->withInput()->with('error', lang('Auth.badCredentials'));

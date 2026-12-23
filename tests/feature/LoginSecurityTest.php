@@ -6,7 +6,11 @@ namespace Tests\Feature;
 
 use App\Libraries\LoginThrottle;
 use App\Models\UserModel;
+use CodeIgniter\Cache\Handlers\FileHandler;
 use CodeIgniter\Test\TestResponse;
+use Config\Cache;
+use Config\Database;
+use Config\Services;
 use Tests\Support\FeatureTestCase;
 
 /**
@@ -44,6 +48,62 @@ final class LoginSecurityTest extends FeatureTestCase
 
         $this->assertNull(session('user_id'));
         $this->assertSame(lang('Auth.tooManyAttempts'), session('error'));
+    }
+
+    /**
+     * MySQL 은 é 와 e 를 같게 보고 계정을 찾는다. 표기를 바꿔도 같은 계정으로 세야 한다.
+     */
+    public function testEmailVariantsShareTheAccountLimit(): void
+    {
+        for ($i = 0; $i < LoginThrottle::MAX_PER_ACCOUNT; $i++) {
+            $this->login('wrong-password');
+        }
+
+        $this->login(self::PASSWORD, 'user990011@éxample.com');
+
+        $this->assertNull(session('user_id'));
+        $this->assertSame(lang('Auth.tooManyAttempts'), session('error'));
+    }
+
+    public function testParallelAttemptsCannotExceedTheLimit(): void
+    {
+        if (! function_exists('pcntl_fork')) {
+            $this->markTestSkipped('pcntl 확장이 필요하다.');
+        }
+
+        $dir = sys_get_temp_dir() . '/login-throttle-' . bin2hex(random_bytes(6));
+        mkdir($dir . '/cache', 0o777, true);
+        // 테스트 기본 캐시는 프로세스 안에만 있어 경쟁이 생기지 않는다. 운영과 같은 파일 캐시를 쓴다
+        $config                    = new Cache();
+        $config->file['storePath'] = $dir . '/cache';
+        Services::injectMock('cache', new FileHandler($config));
+        $startAt  = microtime(true) + 0.3;
+        $children = [];
+
+        for ($i = 0; $i < 30; $i++) {
+            $pid = pcntl_fork();
+            if ($pid === 0) {
+                // 부모의 DB 연결을 닫지 않도록 새 연결을 쓰고, 정리 코드 없이 끝낸다
+                $throttle = new LoginThrottle('race', '203.0.113.7', Database::connect('tests', false));
+                time_sleep_until($startAt);
+                if ($throttle->attempt()) {
+                    touch("{$dir}/{$i}");
+                }
+                posix_kill(getmypid(), SIGKILL);
+            }
+            $children[] = $pid;
+        }
+
+        foreach ($children as $pid) {
+            pcntl_waitpid($pid, $status);
+        }
+
+        $allowed = glob("{$dir}/[0-9]*");
+        array_map(unlink(...), [...$allowed, ...glob("{$dir}/cache/*")]);
+        rmdir($dir . '/cache');
+        rmdir($dir);
+
+        $this->assertCount(LoginThrottle::MAX_PER_ACCOUNT, $allowed);
     }
 
     public function testSuccessfulLoginResetsFailureCount(): void
@@ -86,8 +146,8 @@ final class LoginSecurityTest extends FeatureTestCase
         $this->assertSame(lang('Auth.badRequest'), session('error'));
     }
 
-    private function login(string $password): TestResponse
+    private function login(string $password, string $email = self::EMAIL): TestResponse
     {
-        return $this->post('auth/login', ['email' => self::EMAIL, 'password' => $password]);
+        return $this->post('auth/login', ['email' => $email, 'password' => $password]);
     }
 }
