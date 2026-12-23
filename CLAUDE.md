@@ -58,7 +58,7 @@ Since `feature → dev` goes through a GitHub Squash merge, neither the local ho
 
 #### CI runs on GitHub-hosted runners
 
-All `ci.yml` jobs (`quality`, `notify`) use `runs-on: ubuntu-latest`, so that fork PR code in this public repo does not run on the organization's self-hosted runners — do not move CI jobs back. Only `deploy.yml` uses the self-hosted runners of the `aivance-kr` organization (`runs-on: [self-hosted, Linux, X64, docker]`); the runner notes below apply to deploys.
+All `ci.yml` jobs (`quality`, `notify`) use `runs-on: ubuntu-24.04`, so that fork PR code in this public repo does not run on the organization's self-hosted runners — do not move CI jobs back. Only `deploy.yml` uses the self-hosted runners of the `aivance-kr` organization (`runs-on: [self-hosted, Linux, X64, docker]`); the runner notes below apply to deploys.
 
 **Runner infra (as of 2026-11-20, after the server move):** each runner is a Docker container (`myoung34/github-runner:ubuntu-noble`) started by one `docker-compose.yml` on the runner server (`~/actions-runner`). Settings: `RUNNER_SCOPE=org`, `ORG_NAME=aivance-kr`, `RUNNER_NAME=runner-01|02|03`, `LABELS=docker,linux` (runner-01 also `gpu`), `ACCESS_TOKEN` = PAT of an org Owner (classic, `admin:org`), `/var/run/docker.sock` mounted. The image adds `self-hosted`/`Linux`/`X64` itself. Check status: `gh api orgs/aivance-kr/actions/runners`.
 
