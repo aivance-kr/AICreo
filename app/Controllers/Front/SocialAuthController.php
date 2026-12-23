@@ -3,6 +3,7 @@
 namespace App\Controllers\Front;
 
 use App\Controllers\BaseController;
+use App\Exceptions\SocialLinkRefusedException;
 use App\Libraries\OAuth\OAuthFactory;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -83,7 +84,13 @@ class SocialAuthController extends BaseController
             return redirect()->to('/auth/login')->with('error', lang('Auth.socialError'));
         }
 
-        $user = $this->findOrCreateUser($provider, $profile, $token);
+        try {
+            $user = $this->findOrCreateUser($provider, $profile, $token);
+        } catch (SocialLinkRefusedException $e) {
+            log_message('warning', '[SocialAuth] ' . $e->getMessage());
+
+            return redirect()->to('/auth/login')->with('error', lang('Auth.socialEmailTaken'));
+        }
 
         if (! $user) {
             return redirect()->to('/auth/login')->with('error', lang('Auth.accountError'));
@@ -131,9 +138,17 @@ class SocialAuthController extends BaseController
         }
 
         // 2. 같은 이메일로 일반 가입된 계정 있으면 소셜 연동
+        //
+        // 제공자가 이메일 소유를 검증했다고 명시한 경우에만 붙인다. 그렇지 않으면 제공자에
+        // 남의 이메일을 설정한 것만으로 그 계정에 로그인된다. 관리자 계정은 검증된 이메일이라도
+        // 자동으로 붙이지 않는다.
         if (! empty($profile['email'])) {
             $existing = $this->userModel->where('email', $profile['email'])->first();
             if ($existing) {
+                if (($profile['email_verified'] ?? false) !== true || $existing['role'] === 'admin') {
+                    throw new SocialLinkRefusedException($provider, (int) $existing['id']);
+                }
+
                 $this->userModel->update($existing['id'], [
                     'social_provider' => $provider,
                     'social_id'       => $profile['social_id'],

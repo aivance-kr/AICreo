@@ -32,8 +32,10 @@ class NaverProvider extends AbstractOAuthProvider
         return [
             'social_id' => (string) $r['id'],
             'email'     => $r['email'] ?? null,
-            'nickname'  => $r['nickname'] ?? $r['name'] ?? '네이버유저',
-            'avatar'    => $r['profile_image'] ?? null,
+            // 네이버는 이메일 검증 여부를 알려주지 않으므로 미검증으로 본다
+            'email_verified' => false,
+            'nickname'       => $r['nickname'] ?? $r['name'] ?? '네이버유저',
+            'avatar'         => $r['profile_image'] ?? null,
         ];
     }
 }

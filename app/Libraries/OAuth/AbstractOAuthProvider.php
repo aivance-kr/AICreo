@@ -66,7 +66,8 @@ abstract class AbstractOAuthProvider
 
     /**
      * access_token → 사용자 정보
-     * 반환: ['social_id', 'email', 'nickname', 'avatar']
+     * 반환: ['social_id', 'email', 'email_verified', 'nickname', 'avatar']
+     * email_verified 는 제공자가 이메일 소유를 검증했다고 명시한 경우에만 true
      *
      * @return array<string, mixed>|null
      */
