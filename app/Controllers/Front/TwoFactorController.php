@@ -46,7 +46,7 @@ class TwoFactorController extends BaseController
         if (! is_string($code) || ! (new TwoFactor())->attempt($user, $code)) {
             $locked = TwoFactor::isLocked((new UserModel())->find((int) $user['id']) ?? []);
             if ($locked) {
-                session()->remove(['twofa_user_id', 'twofa_started']);
+                session()->remove(self::PENDING_LOGIN_KEYS);
             }
 
             return $locked
@@ -54,7 +54,7 @@ class TwoFactorController extends BaseController
                 : redirect()->to('/auth/2fa')->with('error', lang('Auth.twoFactorBadCode'));
         }
 
-        session()->remove(['twofa_user_id', 'twofa_started']);
+        session()->remove(self::PENDING_LOGIN_KEYS);
 
         return $this->startSession($user);
     }
@@ -70,14 +70,16 @@ class TwoFactorController extends BaseController
         $started = (int) session()->get('twofa_started');
 
         if ($id === 0 || time() - $started > self::PENDING_TTL) {
-            session()->remove(['twofa_user_id', 'twofa_started']);
+            session()->remove(self::PENDING_LOGIN_KEYS);
 
             return null;
         }
 
         $user = (new UserModel())->find($id);
-        if ($user === null || ! $user['is_active'] || $user['role'] !== 'admin' || ! TwoFactor::isEnabled($user)) {
-            session()->remove(['twofa_user_id', 'twofa_started']);
+        // 기다리는 동안 비밀번호가 바뀌었으면 옛 비밀번호로 시작한 로그인이므로 끝낸다
+        $changed = $user !== null && session()->get('twofa_session_version') !== (int) $user['session_version'];
+        if ($user === null || $changed || ! $user['is_active'] || $user['role'] !== 'admin' || ! TwoFactor::isEnabled($user)) {
+            session()->remove(self::PENDING_LOGIN_KEYS);
 
             return null;
         }

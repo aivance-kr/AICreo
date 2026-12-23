@@ -36,7 +36,11 @@ final class TwoFactorLoginTest extends AdminTestCase
      */
     private function pending(): array
     {
-        return ['twofa_user_id' => 1, 'twofa_started' => time()];
+        return [
+            'twofa_user_id'         => 1,
+            'twofa_started'         => time(),
+            'twofa_session_version' => (int) (new UserModel())->find(1)['session_version'],
+        ];
     }
 
     private function passwordLogin(): void
@@ -59,6 +63,23 @@ final class TwoFactorLoginTest extends AdminTestCase
 
         $this->assertSame(1, (int) session()->get('user_id'));
         $this->assertSame('admin', session()->get('user_role'));
+        $this->assertNull(session()->get('twofa_user_id'));
+    }
+
+    /**
+     * 옛 비밀번호로 2단계 인증 화면까지 간 로그인은 비밀번호가 바뀌면 끝낼 수 없어야 한다.
+     */
+    public function testPendingLoginEndsWhenPasswordChanges(): void
+    {
+        $this->passwordLogin();
+        $pending = array_filter(session()->get(), static fn (string $key): bool => str_starts_with($key, 'twofa_'), ARRAY_FILTER_USE_KEY);
+
+        $users = new UserModel();
+        $users->update(1, ['session_version' => (int) $users->find(1)['session_version'] + 1]);
+
+        $this->withSession($pending)->post('auth/2fa', ['code' => $this->code()])->assertRedirectTo('/auth/login');
+
+        $this->assertNull(session()->get('user_id'));
         $this->assertNull(session()->get('twofa_user_id'));
     }
 
