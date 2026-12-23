@@ -13,8 +13,10 @@ namespace Tests\Support;
  */
 abstract class AdminTestCase extends FeatureTestCase
 {
+    public const ADMIN_PASSWORD = 'fixture-admin-pass';
+
     /**
-     * 시드 관리자 세션 (AuthFilter 는 user_id + user_role 을 확인).
+     * 테스트 관리자 세션 (AuthFilter 는 user_id + user_role 을 확인).
      *
      * @var array<string, mixed>
      */

@@ -83,7 +83,7 @@ php spark migrate
 # app/Config/App.php: appTimezone = 'Asia/Seoul' 설정
 ```
 
-기본 관리자 계정: `admin@example.com` / `admin1234!`
+관리자 계정: 마이그레이션이 만들지 않는다. `php spark admin:create me@example.com` 로 만들고 한 번 출력되는 임시 비밀번호를 쓴다(재발급은 `--reset`).
 
 Linux 업로드 권한: `chmod -R 755 public/uploads writable`
 

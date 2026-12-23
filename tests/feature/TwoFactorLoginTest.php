@@ -41,7 +41,7 @@ final class TwoFactorLoginTest extends AdminTestCase
 
     private function passwordLogin(): void
     {
-        $this->post('auth/login', ['email' => 'admin@example.com', 'password' => 'admin1234!'])
+        $this->post('auth/login', ['email' => 'admin@example.com', 'password' => self::ADMIN_PASSWORD])
             ->assertRedirectTo('/auth/2fa');
     }
 
@@ -102,7 +102,7 @@ final class TwoFactorLoginTest extends AdminTestCase
             ->assertRedirectTo('/admin/security');
         $this->assertTrue(TwoFactor::isEnabled((new UserModel())->find(1)));
 
-        $this->withSession($this->adminSession)->post('admin/security/disable', ['code' => $this->code(), 'password' => 'admin1234!'])
+        $this->withSession($this->adminSession)->post('admin/security/disable', ['code' => $this->code(), 'password' => self::ADMIN_PASSWORD])
             ->assertRedirectTo('/admin/security');
         $this->assertFalse(TwoFactor::isEnabled((new UserModel())->find(1)));
     }
@@ -134,7 +134,7 @@ final class TwoFactorLoginTest extends AdminTestCase
         $setup = (new TwoFactor())->generateSecret();
 
         $this->withSession($this->setupSession($setup))
-            ->post('admin/security/enable', ['code' => TOTP::createFromSecret($setup)->now(), 'password' => 'admin1234!'])
+            ->post('admin/security/enable', ['code' => TOTP::createFromSecret($setup)->now(), 'password' => self::ADMIN_PASSWORD])
             ->assertRedirectTo('/admin/security');
 
         $this->assertTrue(TwoFactor::isEnabled((new UserModel())->find(1)));
@@ -158,7 +158,7 @@ final class TwoFactorLoginTest extends AdminTestCase
             ->assertRedirectTo('/admin/security');
         $before = (new UserModel())->find(1)['totp_recovery_codes'];
 
-        $this->withSession($this->adminSession)->post('admin/security/recovery', ['code' => $this->code(), 'password' => 'admin1234!'])
+        $this->withSession($this->adminSession)->post('admin/security/recovery', ['code' => $this->code(), 'password' => self::ADMIN_PASSWORD])
             ->assertRedirectTo('/admin/security');
 
         $this->assertNotSame($before, (new UserModel())->find(1)['totp_recovery_codes']);

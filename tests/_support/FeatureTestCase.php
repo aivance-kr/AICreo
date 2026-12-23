@@ -19,6 +19,7 @@ use CodeIgniter\Test\FeatureTestTrait;
  */
 abstract class FeatureTestCase extends CIUnitTestCase
 {
+    use CreatesAdmin;
     use DatabaseTestTrait;
     use FeatureTestTrait;
 
@@ -31,6 +32,7 @@ abstract class FeatureTestCase extends CIUnitTestCase
     {
         parent::setUp();
         $this->db->transBegin();
+        $this->createAdmin();
 
         // CSRF 전역 필터 제거 (HTTP 테스트는 토큰을 동봉하지 않음)
         $filters = config('Filters');
