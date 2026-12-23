@@ -169,7 +169,7 @@ final class PasskeyLoginTest extends AdminTestCase
 
     public function testRegisterOptionsNeedTotpCodeWhenEnabled(): void
     {
-        $this->withSession($this->adminSession)->post('admin/security/passkeys/options', ['password' => 'admin1234!'])
+        $this->withSession($this->adminSession)->post('admin/security/passkeys/options', ['password' => self::ADMIN_PASSWORD])
             ->assertStatus(403);
     }
 
@@ -185,7 +185,7 @@ final class PasskeyLoginTest extends AdminTestCase
     public function testRegisterOptionsRequireResidentKeyAndExcludeExisting(): void
     {
         $result = $this->withSession($this->adminSession)
-            ->post('admin/security/passkeys/options', ['password' => 'admin1234!', 'code' => $this->code()]);
+            ->post('admin/security/passkeys/options', ['password' => self::ADMIN_PASSWORD, 'code' => $this->code()]);
 
         $result->assertStatus(200);
         $options = json_decode($result->getJSON(), true)['options'];
@@ -230,7 +230,7 @@ final class PasskeyLoginTest extends AdminTestCase
             ->assertRedirectTo('/admin/security');
         $this->assertNotNull((new PasskeyModel())->find($id));
 
-        $this->withSession($this->adminSession)->post("admin/security/passkeys/{$id}/delete", ['password' => 'admin1234!', 'code' => $this->code()])
+        $this->withSession($this->adminSession)->post("admin/security/passkeys/{$id}/delete", ['password' => self::ADMIN_PASSWORD, 'code' => $this->code()])
             ->assertRedirectTo('/admin/security');
         $this->assertNull((new PasskeyModel())->find($id));
     }
@@ -245,7 +245,7 @@ final class PasskeyLoginTest extends AdminTestCase
         $this->registerPasskey($other, '남의 키');
         $id = (int) (new PasskeyModel())->findByCredentialId($this->rawId)['id'];
 
-        $this->withSession($this->adminSession)->post("admin/security/passkeys/{$id}/delete", ['password' => 'admin1234!', 'code' => $this->code()])
+        $this->withSession($this->adminSession)->post("admin/security/passkeys/{$id}/delete", ['password' => self::ADMIN_PASSWORD, 'code' => $this->code()])
             ->assertRedirectTo('/admin/security');
 
         $this->assertNotNull((new PasskeyModel())->find($id));

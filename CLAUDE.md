@@ -90,7 +90,7 @@ php spark migrate
 # app/Config/App.php: set appTimezone = 'Asia/Seoul'
 ```
 
-Default admin account: `admin@example.com` / `admin1234!`
+Admin account: migrations never create one. Run `php spark admin:create me@example.com` and use the temporary password it prints once (`--reset` reissues it).
 
 Linux upload permissions: `chmod -R 755 public/uploads writable`
 

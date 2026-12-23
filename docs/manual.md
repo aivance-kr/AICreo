@@ -46,12 +46,11 @@
 
 1. **환경 파일 생성** — `cp env .env` 후 DB 접속 정보와 `CI_ENVIRONMENT` 편집
 2. **타임존 설정** — `app/Config/App.php`의 `appTimezone = 'Asia/Seoul'`
-3. **마이그레이션** — `php spark migrate` (테이블 생성 + 기본 데이터: 게시판 3개 · 관리자 계정)
+3. **마이그레이션** — `php spark migrate` (테이블 생성 + 기본 데이터: 게시판 3개)
 4. **업로드 권한** (Linux) — `chmod -R 755 public/uploads writable`
 5. **개발 서버** — `php spark serve` → http://localhost:8080
 
-> **기본 관리자 계정**: `admin@example.com` / `admin1234!`
-> 최초 로그인 후 반드시 비밀번호를 변경하세요.
+> **관리자 계정**: 마이그레이션이 만들지 않는다. `php spark admin:create me@example.com` 로 만들고 한 번 출력되는 임시 비밀번호로 로그인한 뒤 바꾼다(재발급은 `--reset`).
 
 ### 품질 게이트 (커밋 전 필수)
 
