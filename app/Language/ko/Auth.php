@@ -50,6 +50,7 @@ return [
     'passwordHelp'             => '8자 이상 입력해주세요.',
     'passwordTooShort'         => '비밀번호는 8자 이상이어야 합니다.',
     'signUpSubmit'             => '가입하기',
+    'tooManyAttempts'          => '로그인 시도가 너무 많습니다. 15분 뒤 다시 시도해 주세요.',
     'badCredentials'           => '이메일 또는 비밀번호가 올바르지 않습니다.',
     'signupDisabled'           => '현재 회원가입이 비활성화되어 있습니다.',
     'signupDone'               => '회원가입이 완료되었습니다. 로그인해주세요.',

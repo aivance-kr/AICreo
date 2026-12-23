@@ -54,6 +54,7 @@ class AdminCreateCommand extends BaseCommand
                 'social_id'           => null,
                 'social_token'        => null,
                 'password'            => $hash,
+                'session_version'     => (int) $user['session_version'] + 1, // 기존 로그인을 모두 끊는다
                 'totp_secret'         => null,
                 'totp_enabled_at'     => null,
                 'totp_recovery_codes' => null,
