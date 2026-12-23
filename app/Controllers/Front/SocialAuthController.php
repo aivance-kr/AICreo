@@ -59,11 +59,13 @@ class SocialAuthController extends BaseController
         }
 
         // state 검증 (CSRF 방지)
-        if (! $code || $state !== session()->get('oauth_state')) {
+        // 세션에 state 가 없으면(이 브라우저에서 시작하지 않은 로그인) 요청에도 없더라도 거절한다
+        $expected = session()->get('oauth_state');
+        session()->remove('oauth_state');
+
+        if (! is_string($code) || $code === '' || ! is_string($state) || ! is_string($expected) || $expected === '' || ! hash_equals($expected, $state)) {
             return redirect()->to('/auth/login')->with('error', lang('Auth.badRequest'));
         }
-
-        session()->remove('oauth_state');
 
         try {
             $oauth = OAuthFactory::make($provider);

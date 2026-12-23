@@ -22,6 +22,11 @@ use Psr\Log\LoggerInterface;
 class BaseController extends Controller
 {
     /**
+     * 비밀번호만 통과하고 2단계 인증을 기다리는 로그인의 세션 키
+     */
+    protected const array PENDING_LOGIN_KEYS = ['twofa_user_id', 'twofa_started', 'twofa_session_version'];
+
+    /**
      * @var array<string, mixed>
      */
     protected array $viewData = [];
@@ -104,7 +109,11 @@ class BaseController extends Controller
     {
         if ($user['role'] === 'admin' && TwoFactor::isEnabled($user)) {
             session()->regenerate(true);
-            session()->set(['twofa_user_id' => (int) $user['id'], 'twofa_started' => time()]);
+            session()->set([
+                'twofa_user_id'         => (int) $user['id'],
+                'twofa_started'         => time(),
+                'twofa_session_version' => (int) ($user['session_version'] ?? 0),
+            ]);
 
             return redirect()->to('/auth/2fa');
         }

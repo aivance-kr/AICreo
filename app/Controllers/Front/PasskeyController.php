@@ -42,7 +42,7 @@ class PasskeyController extends BaseController
             return $this->response->setStatusCode(401)->setJSON(['error' => lang('Auth.passkeyFailed')]);
         }
 
-        session()->remove(['twofa_user_id', 'twofa_started']);
+        session()->remove(self::PENDING_LOGIN_KEYS);
 
         return $this->response->setJSON(['redirect' => $this->openSession($user)]);
     }

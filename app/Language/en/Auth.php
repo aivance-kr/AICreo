@@ -50,6 +50,7 @@ return [
     'passwordHelp'             => 'Enter at least 8 characters.',
     'passwordTooShort'         => 'Password must be at least 8 characters.',
     'signUpSubmit'             => 'Sign up',
+    'tooManyAttempts'          => 'Too many login attempts. Please try again in 15 minutes.',
     'badCredentials'           => 'Incorrect email or password.',
     'signupDisabled'           => 'Sign-up is currently disabled.',
     'signupDone'               => 'Sign-up complete. Please log in.',
