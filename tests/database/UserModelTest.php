@@ -20,7 +20,7 @@ final class UserModelTest extends DatabaseTestCase
         $this->model = new UserModel();
     }
 
-    public function testFindByEmailReturnsSeededAdmin(): void
+    public function testFindByEmailReturnsAdmin(): void
     {
         $user = $this->model->findByEmail('admin@example.com');
 

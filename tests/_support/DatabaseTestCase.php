@@ -18,6 +18,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
  */
 abstract class DatabaseTestCase extends CIUnitTestCase
 {
+    use CreatesAdmin;
     use DatabaseTestTrait;
 
     protected $migrate     = true;
@@ -29,6 +30,7 @@ abstract class DatabaseTestCase extends CIUnitTestCase
     {
         parent::setUp();
         $this->db->transBegin();
+        $this->createAdmin();
     }
 
     protected function tearDown(): void

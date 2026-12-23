@@ -50,20 +50,11 @@ class SeedBoardData extends Migration
             ],
         ]);
 
-        // 관리자 계정
-        $this->db->table('users')->insert([
-            'username'   => 'admin',
-            'email'      => 'admin@example.com',
-            'password'   => password_hash('admin1234!', PASSWORD_DEFAULT),
-            'nickname'   => '관리자',
-            'role'       => 'admin',
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
+        // 관리자 계정은 여기서 만들지 않는다. 설치 후 `php spark admin:create <이메일>` 로 만든다
     }
 
     public function down(): void
     {
         $this->db->table('boards')->truncate();
-        $this->db->table('users')->truncate();
     }
 }
