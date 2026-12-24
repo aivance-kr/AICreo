@@ -70,7 +70,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold" for="sig-content">내용</label>
-                        <textarea name="content" id="sig-content" class="form-control" rows="8"><?= esc(old('content', $editing['content'] ?? '')) ?></textarea>
+                        <textarea name="content" id="sig-content" class="form-control" rows="8"><?= esc(old('content', $editing['content'] ?? '', false)) ?></textarea>
                         <div class="form-text">HTML 입력 가능. 이미지는 에디터에서 업로드하면 미디어에 저장됩니다.</div>
                     </div>
                     <div class="text-end">

@@ -34,7 +34,7 @@
             <!-- 텍스트 본문 (HugeRTE) -->
             <div class="mb-3">
                 <label for="popup-content-editor" class="form-label fw-semibold">텍스트 본문</label>
-                <textarea name="content" id="popup-content-editor" class="form-control" rows="6"><?= old('content', $popup['content'] ?? '') ?></textarea>
+                <textarea name="content" id="popup-content-editor" class="form-control" rows="6"><?= esc(old('content', $popup['content'] ?? '', false)) ?></textarea>
                 <div class="form-text">이미지와 함께 또는 단독으로 사용 가능합니다.</div>
             </div>
 
@@ -157,6 +157,10 @@ hugerte.init({
     blocks_formats: '문단=p; 제목 2=h2; 제목 3=h3; 제목 4=h4; 인용=blockquote; 코드 블록=pre',
     font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px',
     menubar: 'edit insert format table',
+    // 루트 기준 절대 경로로 저장하고, 예전에 상대 경로로 저장된 이미지도 사이트 루트 기준으로 읽는다
+    document_base_url: <?= json_encode(base_url(), JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+    relative_urls: false,
+    remove_script_host: true,
 });
 
 document.querySelector('form').addEventListener('submit', function () {

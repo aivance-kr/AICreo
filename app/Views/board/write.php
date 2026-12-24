@@ -159,7 +159,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="content-editor"><?= esc(lang('Board.content')) ?></label>
-                <textarea name="content" id="content-editor" class="form-control" rows="12"><?= old('content', $post['content'] ?? '') ?></textarea>
+                <textarea name="content" id="content-editor" class="form-control" rows="12"><?= esc(old('content', $post['content'] ?? '', false)) ?></textarea>
             </div>
 
             <?php if (! empty($signature)): ?>
