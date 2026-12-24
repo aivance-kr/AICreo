@@ -40,7 +40,7 @@
                 </div>
                 <div class="col-12">
                     <label for="editor" class="form-label small">내용</label>
-                    <textarea name="content" id="editor" class="form-control" rows="12"><?= esc(old('content', $page['content'] ?? '')) ?></textarea>
+                    <textarea name="content" id="editor" class="form-control" rows="12"><?= esc(old('content', $page['content'] ?? '', false)) ?></textarea>
                 </div>
                 <div class="col-12"><hr class="my-1"><p class="text-muted small mb-2">SEO 설정</p></div>
                 <div class="col-md-6">
@@ -73,14 +73,12 @@
 
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
-<!-- TinyMCE 에디터 (API 키가 필요 없는 공개 CDN) -->
-<script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+<!-- HugeRTE 에디터 (자체 호스팅) -->
+<script src="<?= asset_url('hugerte/hugerte.min.js') ?>"></script>
 <script>
-tinymce.init({
+hugerte.init({
     selector: '#editor',
-    promotion: false,
     language: 'ko_KR',
-    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@latest/langs6/ko_KR.js',
     height: 400,
     plugins: 'lists link image table code codesample',
     toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist outdent indent | blockquote hr | link image table | removeformat | codesample code',
@@ -88,6 +86,10 @@ tinymce.init({
     blocks_formats: '문단=p; 제목 2=h2; 제목 3=h3; 제목 4=h4; 인용=blockquote; 코드 블록=pre',
     font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px',
     menubar: 'edit insert format table',
+    // 루트 기준 절대 경로로 저장하고, 예전에 상대 경로로 저장된 이미지도 사이트 루트 기준으로 읽는다
+    document_base_url: <?= json_encode(base_url(), JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+    relative_urls: false,
+    remove_script_host: true,
     images_upload_url: '/admin/media/upload',
     automatic_uploads: true,
 });

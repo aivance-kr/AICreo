@@ -31,10 +31,10 @@
                 <div class="form-text">jpg, jpeg, png, gif / 최대 2MB (비워두면 이미지 없이 텍스트만 표시)</div>
             </div>
 
-            <!-- 텍스트 본문 (TinyMCE) -->
+            <!-- 텍스트 본문 (HugeRTE) -->
             <div class="mb-3">
                 <label for="popup-content-editor" class="form-label fw-semibold">텍스트 본문</label>
-                <textarea name="content" id="popup-content-editor" class="form-control" rows="6"><?= old('content', $popup['content'] ?? '') ?></textarea>
+                <textarea name="content" id="popup-content-editor" class="form-control" rows="6"><?= esc(old('content', $popup['content'] ?? '', false)) ?></textarea>
                 <div class="form-text">이미지와 함께 또는 단독으로 사용 가능합니다.</div>
             </div>
 
@@ -145,13 +145,11 @@
 
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
-<script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="<?= asset_url('hugerte/hugerte.min.js') ?>"></script>
 <script>
-tinymce.init({
+hugerte.init({
     selector: '#popup-content-editor',
-    promotion: false,
     language: 'ko_KR',
-    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@latest/langs6/ko_KR.js',
     height: 300,
     plugins: 'lists link image table code codesample',
     toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist outdent indent | blockquote hr | link image table | removeformat | codesample code',
@@ -159,10 +157,14 @@ tinymce.init({
     blocks_formats: '문단=p; 제목 2=h2; 제목 3=h3; 제목 4=h4; 인용=blockquote; 코드 블록=pre',
     font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px',
     menubar: 'edit insert format table',
+    // 루트 기준 절대 경로로 저장하고, 예전에 상대 경로로 저장된 이미지도 사이트 루트 기준으로 읽는다
+    document_base_url: <?= json_encode(base_url(), JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+    relative_urls: false,
+    remove_script_host: true,
 });
 
 document.querySelector('form').addEventListener('submit', function () {
-    tinymce.triggerSave();
+    hugerte.triggerSave();
 });
 
 // 노출 범위 변경 시 특정 페이지 선택 UI 표시/숨김

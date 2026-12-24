@@ -155,6 +155,10 @@ jobs:
         # (실제 작업은 1분 반) 액션 대신 직접 설치한다.
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      # public/hugerte/ 에 커밋된 에디터와 같은 버전을 검사한다(일치 여부는 HugeRteAssetsTest 가 확인).
+      - name: 에디터 취약점 점검 (npm audit)
+        run: npm audit --package-lock-only
+
       - name: Code style (php-cs-fixer)
         run: composer cs
 

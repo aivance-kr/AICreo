@@ -202,7 +202,7 @@ final class BoardControllerTest extends FeatureTestCase
         ])->get('board/free/write')->getBody();
 
         $this->assertStringContainsString('automatic_uploads: true', $body);
-        $this->assertStringContainsString('await tinymce.activeEditor.uploadImages()', $body);
+        $this->assertStringContainsString('await hugerte.activeEditor.uploadImages()', $body);
         $this->assertStringContainsString("fetch('/board/image-upload'", $body);
     }
 

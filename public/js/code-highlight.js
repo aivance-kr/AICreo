@@ -1,4 +1,4 @@
-// 본문의 코드블록(TinyMCE codesample: <pre class="language-xxx">)이 있을 때만 Prism 을 불러와 색을 입힌다
+// 본문의 코드블록(HugeRTE codesample: <pre class="language-xxx">)이 있을 때만 Prism 을 불러와 색을 입힌다
 (function () {
     var blocks = document.querySelectorAll('pre[class*="language-"]');
     if (!blocks.length) return;

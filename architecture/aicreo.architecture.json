@@ -26,7 +26,7 @@
         "id": "external-integrations",
         "label": "외부 연동",
         "focus": ["browser", "theme", "oauth", "operations"],
-        "note": "OAuth, Kakao/TinyMCE SDK, Cron 기반 Tasks가 애플리케이션과 연결됩니다."
+        "note": "OAuth, Kakao/HugeRTE SDK, Cron 기반 Tasks가 애플리케이션과 연결됩니다."
       }
     ]
   },
@@ -42,7 +42,7 @@
     { "id": "models", "type": "backend", "label": "Models", "sublabel": "쿼리 · 콜백 · 캐시 무효화", "pos": [920, 120], "size": [175, 64], "sources": [{ "path": "app/Models/SettingModel.php", "label": "데이터 접근" }] },
     { "id": "mysql", "type": "database", "label": "MySQL", "sublabel": "users · pages · boards · CMS", "pos": [1150, 120], "size": [175, 64], "sources": [{ "path": "app/Database/Migrations/2024-01-01-000001_CreateBoardTables.php", "label": "스키마 / 시딩" }] },
     { "id": "oauth", "type": "external", "label": "OAuth Providers", "sublabel": "Google · Naver · Kakao", "pos": [250, 120], "size": [170, 64], "sources": [{ "path": "app/Libraries/OAuth/AbstractOAuthProvider.php", "label": "OAuth" }] },
-    { "id": "operations", "type": "external", "label": "운영 연동", "sublabel": "Cron Tasks · Kakao · TinyMCE", "pos": [690, 500], "size": [190, 64], "sources": [{ "path": "AGENTS.md", "label": "운영 / 외부 연동" }] }
+    { "id": "operations", "type": "external", "label": "운영 연동", "sublabel": "Cron Tasks · Kakao · HugeRTE", "pos": [690, 500], "size": [190, 64], "sources": [{ "path": "AGENTS.md", "label": "운영 / 외부 연동" }] }
   ],
   "boundaries": [
     { "kind": "region", "label": "AiCreo application", "wraps": ["routes", "base", "theme", "views", "auth", "admin", "models", "operations"] },

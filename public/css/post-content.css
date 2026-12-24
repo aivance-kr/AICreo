@@ -1,5 +1,5 @@
 /* ─── 게시글 본문 공통 스타일 ──────────────────────────────
- * 에디터(TinyMCE content_css)와 게시판 상세(.post-content)가 같이 쓴다.
+ * 에디터(HugeRTE content_css)와 게시판 상세(.post-content)가 같이 쓴다.
  * 글자 크기·줄 간격·여백을 한 곳에서 정해야 쓰는 화면과 보는 화면이 같아진다.
  * 에디터 iframe 에는 Bootstrap·tokens.css 가 없어 var() 는 대체값을 둔다.
  */
