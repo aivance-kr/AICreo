@@ -58,7 +58,9 @@ Since `feature → dev` goes through a GitHub Squash merge, neither the local ho
 
 #### CI runs on GitHub-hosted runners
 
-All `ci.yml` jobs (`quality`, `notify`) use `runs-on: ubuntu-24.04`, so that fork PR code in this public repo does not run on the organization's self-hosted runners — do not move CI jobs back. Only `deploy.yml` uses the self-hosted runners of the `aivance-kr` organization (`runs-on: [self-hosted, Linux, X64, docker]`); the runner notes below apply to deploys.
+All `ci.yml` jobs (`quality`, `notify`) use `runs-on: ubuntu-24.04`, so that fork PR code in this public repo does not run on the organization's self-hosted runners — do not move CI jobs back. `deploy.yml` is also GitHub-hosted (`ubuntu-24.04`): the runner joins the tailnet for the length of the job and connects to the server over SSH. The self-hosted runner notes below only apply to the organization's private repos.
+
+**Deploy connection (Tailscale):** no long-lived key is stored. The Tailscale trust credential (OpenID Connect, GitHub) is shared by the `aivance-kr` repos: subject `repo:aivance-kr@308968254/*:environment:production`, scope `auth_keys` (write), tag `tag:aicopia-deploy` (server port 22 only). Secrets: `SSH_USER`, `SSH_KEY`, `DEPLOY_PATH`, `TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `SSH_TAILNET_HOST` (server's Tailscale IP), `SSH_HOST_FINGERPRINT` (ECDSA, from `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub` on the server). If one of the last four is missing, the deploy fails before connecting. The subject carries no branch, so keep the GitHub `production` environment limited to `main`.
 
 **Runner infra (as of 2026-11-20, after the server move):** each runner is a Docker container (`myoung34/github-runner:ubuntu-noble`) started by one `docker-compose.yml` on the runner server (`~/actions-runner`). Settings: `RUNNER_SCOPE=org`, `ORG_NAME=aivance-kr`, `RUNNER_NAME=runner-01|02|03`, `LABELS=docker,linux` (runner-01 also `gpu`), `ACCESS_TOKEN` = PAT of an org Owner (classic, `admin:org`), `/var/run/docker.sock` mounted. The image adds `self-hosted`/`Linux`/`X64` itself. Check status: `gh api orgs/aivance-kr/actions/runners`.
 
