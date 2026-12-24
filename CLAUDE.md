@@ -82,7 +82,7 @@ All `ci.yml` jobs (`quality`, `notify`) use `runs-on: ubuntu-24.04`, so that for
 
 ```bash
 cp env .env
-# Edit .env: DB connection info, CI_ENVIRONMENT, TinyMCE key, app.baseURL (leave the local default of 8306
+# Edit .env: DB connection info, CI_ENVIRONMENT, app.baseURL (leave the local default of 8306
 #            as-is, but if you run on a different port or deploy, always set the real URL — CI4 throws
 #            an exception instead of auto-detecting if baseURL is missing or empty)
 php spark migrate

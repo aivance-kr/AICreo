@@ -70,7 +70,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold" for="sig-content">내용</label>
-                        <textarea name="content" id="sig-content" class="form-control" rows="8"><?= esc(old('content', $editing['content'] ?? '')) ?></textarea>
+                        <textarea name="content" id="sig-content" class="form-control" rows="8"><?= esc(old('content', $editing['content'] ?? '', false)) ?></textarea>
                         <div class="form-text">HTML 입력 가능. 이미지는 에디터에서 업로드하면 미디어에 저장됩니다.</div>
                     </div>
                     <div class="text-end">
@@ -88,13 +88,11 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="<?= asset_url('hugerte/hugerte.min.js') ?>"></script>
 <script>
-tinymce.init({
+hugerte.init({
     selector: '#sig-content',
-    promotion: false,
     language: 'ko_KR',
-    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@latest/langs6/ko_KR.js',
     height: 300,
     plugins: 'lists link image code',
     toolbar: 'undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | removeformat | code',

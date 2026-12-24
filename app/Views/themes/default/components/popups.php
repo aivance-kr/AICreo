@@ -20,7 +20,7 @@ $imgDims = static function (string $relativePath): string {
     <img src="/<?= esc($p['image_path']) ?>" alt="<?= esc($p['title']) ?>" class="site-popup-img"<?= $imgDims($p['image_path']) ?>>
     <?php endif; ?>
     <?php if ($p['content']): ?>
-    <?php /* TinyMCE 저장 HTML — 관리자 입력이므로 raw 출력 허용 */ ?>
+    <?php /* HugeRTE 저장 HTML — 관리자 입력이므로 raw 출력 허용 */ ?>
     <div class="site-popup-body"><?= $p['content'] ?></div>
     <?php endif; ?>
     <div class="site-popup-footer">

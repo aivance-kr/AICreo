@@ -90,7 +90,7 @@
     });
 
     // 에디터 본문 서체·색을 글 읽기와 맞춘다.
-    if (window.tinymce) {
+    if (window.hugerte) {
         var style = getComputedStyle(document.body);
         var css = "@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');"
             + 'body.post-content{font-family:' + style.fontFamily + ';font-size:17px;line-height:1.95;'
@@ -107,7 +107,7 @@
                 editor.on('init', inject);
             }
         };
-        window.tinymce.get().forEach(apply);
-        window.tinymce.on('AddEditor', function (event) { apply(event.editor); });
+        window.hugerte.get().forEach(apply);
+        window.hugerte.on('AddEditor', function (event) { apply(event.editor); });
     }
 }());

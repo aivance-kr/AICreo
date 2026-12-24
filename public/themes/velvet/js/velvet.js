@@ -50,7 +50,7 @@
     });
 
     // 에디터 본문 서체·색을 글 읽기와 맞춘다.
-    if (window.tinymce) {
+    if (window.hugerte) {
         var style = getComputedStyle(document.body);
         var css = "@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');"
             + 'body.post-content{font-family:' + style.fontFamily + ';font-size:17.5px;line-height:1.95;'
@@ -67,7 +67,7 @@
                 editor.on('init', run);
             }
         };
-        window.tinymce.get().forEach(inject);
-        window.tinymce.on('AddEditor', function (event) { inject(event.editor); });
+        window.hugerte.get().forEach(inject);
+        window.hugerte.on('AddEditor', function (event) { inject(event.editor); });
     }
 }());
