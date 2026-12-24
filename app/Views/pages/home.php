@@ -20,7 +20,7 @@
             <h1 class="visually-hidden"><?= esc($page['title']) ?></h1>
         <?php endif; ?>
         <div class="page-content">
-            <?= $page['content'] /* TinyMCE HTML 콘텐츠 */ ?>
+            <?= $page['content'] /* HugeRTE HTML 콘텐츠 */ ?>
         </div>
     </div>
 </section>

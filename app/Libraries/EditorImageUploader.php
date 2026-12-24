@@ -8,7 +8,7 @@ use App\Exceptions\AimagoException;
 use CodeIgniter\HTTP\Files\UploadedFile;
 
 /**
- * 글쓰기 에디터(TinyMCE) 본문 이미지 업로드.
+ * 글쓰기 에디터(HugeRTE) 본문 이미지 업로드.
  *
  * 원본을 `uploads/board/images/Y/m/` 에 두고 본문 표시용 사본(가로 700px)을 `display/`, 목록용 썸네일(긴 변 400px)을 `thumbs/` 에 만든다.
  * 본문에 넣을 주소로 표시용 사본(가로가 700px 이하라 없으면 원본)을 돌려준다. 원본은 글 보기에서 이미지를 누르면 레이어로 보인다.

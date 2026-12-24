@@ -46,11 +46,11 @@ web
 
 ## Capabilities and Constraints
 
-**확정된 기능** — 동적 페이지(슬러그 라우팅·레이아웃 선택), 다중 게시판(게시판별 비회원/회원/관리자 읽기·쓰기 권한, TinyMCE 6, 첨부 최대 10MB 확장자 화이트리스트, 비회원 작성·수정, 댓글, 비밀글, 공지 상단 고정 최대 5개, 검색), 문의폼(DB 저장 + 메일 발송), 회원 인증 및 Google·Naver·Kakao 소셜 로그인, DB 기반 2단계 GNB, 위치별 배너·기간/좌표 기반 팝업, 미디어 라이브러리, SEO/GEO 엔드포인트.
+**확정된 기능** — 동적 페이지(슬러그 라우팅·레이아웃 선택), 다중 게시판(게시판별 비회원/회원/관리자 읽기·쓰기 권한, HugeRTE 에디터, 첨부 최대 10MB 확장자 화이트리스트, 비회원 작성·수정, 댓글, 비밀글, 공지 상단 고정 최대 5개, 검색), 문의폼(DB 저장 + 메일 발송), 회원 인증 및 Google·Naver·Kakao 소셜 로그인, DB 기반 2단계 GNB, 위치별 배너·기간/좌표 기반 팝업, 미디어 라이브러리, SEO/GEO 엔드포인트.
 
 **기술 제약**
 
-- CodeIgniter 4.7 · MySQL/MariaDB · Bootstrap 5 · TinyMCE 6(CDN, API 키 `.env`) · CI4 세션 인증 · CI4 파일 캐시.
+- CodeIgniter 4.7 · MySQL/MariaDB · Bootstrap 5 · HugeRTE(TinyMCE 6의 MIT 포크, 자체 호스팅) · CI4 세션 인증 · CI4 파일 캐시.
 - 테마는 `views/layouts/main.php` 와 `public/css/style.css` 를 필수로 요구하고, 테마명 `default` 는 예약어다.
 - 게시판 검색이 `LIKE '%키워드%'` 구조라 인덱스를 타지 못한다. 수만 건 이상 쌓이는 사이트에서는 FULLTEXT 전환이 필요하다.
 - 시각 컬럼은 `TIMESTAMP` + 커넥션 세션 타임존 규약을 따른다.

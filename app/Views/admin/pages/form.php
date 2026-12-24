@@ -73,14 +73,12 @@
 
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
-<!-- TinyMCE 에디터 (API 키가 필요 없는 공개 CDN) -->
-<script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+<!-- HugeRTE 에디터 (자체 호스팅) -->
+<script src="<?= asset_url('hugerte/hugerte.min.js') ?>"></script>
 <script>
-tinymce.init({
+hugerte.init({
     selector: '#editor',
-    promotion: false,
     language: 'ko_KR',
-    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@latest/langs6/ko_KR.js',
     height: 400,
     plugins: 'lists link image table code codesample',
     toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist outdent indent | blockquote hr | link image table | removeformat | codesample code',

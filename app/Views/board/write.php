@@ -224,16 +224,14 @@
 
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
-<script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="<?= asset_url('hugerte/hugerte.min.js') ?>"></script>
 <script src="<?= asset_url('js/post-autosave.js') ?>"></script>
 <script>
 let autosave = null;
 
-tinymce.init({
+hugerte.init({
     selector: '#content-editor',
-    promotion: false,
     language: 'ko_KR',
-    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@latest/langs6/ko_KR.js',
     height: 400,
     plugins: 'lists link image table code codesample',
     toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist outdent indent | blockquote hr | link image table | removeformat | codesample code',
@@ -280,8 +278,8 @@ document.querySelector('form').addEventListener('submit', async function (event)
     event.preventDefault();
 
     try {
-        await tinymce.activeEditor.uploadImages();
-        tinymce.triggerSave();
+        await hugerte.activeEditor.uploadImages();
+        hugerte.triggerSave();
         if (autosave) autosave.discard();
         this.submit();
     } catch (error) {
@@ -312,7 +310,7 @@ if (seriesSuggestBtn) {
     const statusBox = document.getElementById('series-suggest-status');
 
     seriesSuggestBtn.addEventListener('click', async function () {
-        const editor = tinymce.activeEditor;
+        const editor = hugerte.activeEditor;
         const body = new URLSearchParams();
         body.set(CSRF_FIELD_NAME, currentCsrfHash());
         body.set('title', document.getElementById('post-title').value);
@@ -380,7 +378,7 @@ if (aiSuggestBtn) {
     };
 
     aiSuggestBtn.addEventListener('click', async function () {
-        const editor = tinymce.activeEditor;
+        const editor = hugerte.activeEditor;
         const body = new URLSearchParams();
         body.set(CSRF_FIELD_NAME, currentCsrfHash());
         body.set('title', document.getElementById('post-title').value);

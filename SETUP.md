@@ -45,7 +45,6 @@ database.default.DBDriver = MySQLi
 | `plugins.allowUpload = true` | 관리자 화면의 플러그인 **ZIP 업로드 허용**. 서버에 임의 PHP 를 올리는 기능이라 기본 꺼짐 |
 | `INDEXNOW_KEY` | IndexNow 색인 제출 |
 | `oauth.{google,naver,kakao}.client_id` · `client_secret` | 소셜 로그인 OAuth 키 (`/admin/settings/oauth` 에 콜백 URL 안내) |
-| `editor.tinymce_api_key` | TinyMCE Cloud 를 쓸 때만. 기본은 키가 필요 없는 jsDelivr CDN |
 
 ## 3. 타임존
 
@@ -138,6 +137,18 @@ git config core.hooksPath .githooks
 - `pre-commit`: 스테이징된 PHP 파일에 PHP-CS-Fixer 자동 적용
 - `pre-push`: `composer ci` 검증 (`main` 직접 푸시는 항상 차단, 문서만 바뀐 푸시는 생략)
 - 긴급 우회: `SKIP_HOOKS=1 git push …`
+
+## 에디터 갱신 (개발자)
+
+위지윅 에디터 HugeRTE는 `public/hugerte/`에 포함되어 있어 설치할 때 할 일이 없습니다.
+버전을 올릴 때만 `package.json`의 `hugerte` 버전을 고친 뒤 아래를 실행하고 결과를 커밋합니다.
+
+```bash
+npm install
+bin/update-hugerte.sh
+```
+
+---
 
 ## 11. 테스트 (PHPUnit)
 

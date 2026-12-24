@@ -39,7 +39,7 @@
 |------|------|
 | 다중 게시판 | 슬러그별 독립 게시판 (공지사항 · 자유 · 문의 등) |
 | 권한 관리 | 읽기·쓰기 권한을 **비회원 / 회원 / 관리자** 단위로 게시판별 설정 |
-| 위지윅 에디터 | TinyMCE 6 기반 글쓰기·수정, 이미지 붙여넣기·업로드 지원 |
+| 위지윅 에디터 | HugeRTE 기반 글쓰기·수정, 이미지 붙여넣기·업로드 지원 |
 | 파일 첨부 | 이미지 + 일반 파일 복수 첨부, 확장자 화이트리스트 보안, 최대 10MB |
 | 비회원 게시 | 이름 + 비밀번호 입력으로 작성·수정·삭제 |
 | 댓글 | 회원·비회원 댓글, 소프트 삭제 |
@@ -88,7 +88,7 @@
 | 메뉴 | 기능 |
 |------|------|
 | 대시보드 | 게시글·회원·문의 통계, 미읽음 문의 알림 |
-| 페이지 관리 | TinyMCE 에디터 기반 페이지 CRUD, SEO 메타 설정 |
+| 페이지 관리 | HugeRTE 에디터 기반 페이지 CRUD, SEO 메타 설정 |
 | 게시판 관리 | 게시판 생성·수정, 권한·첨부 허용 설정 |
 | 전체 게시물 | 전체 게시판 게시물 통합 조회, 게시판 필터·키워드 검색, 강제 삭제 |
 | 배너 관리 | 위치별(메인 상·하단 / 서브 좌·우) 배너 등록, 링크·우선순위·노출 기간 설정 |
@@ -115,7 +115,7 @@
 |------|------|
 | 백엔드 | CodeIgniter 4 (PHP ^8.5) |
 | 프론트 | Bootstrap 5 · Bootstrap Icons |
-| 에디터 | TinyMCE 6 (API 키가 필요 없는 jsDelivr CDN) |
+| 에디터 | HugeRTE (TinyMCE 6의 MIT 포크, `public/hugerte/`에 포함) |
 | DB | MySQL / MariaDB |
 | 인증 | CI4 Session 기반 |
 | 캐시 | CI4 File Cache (설정·메뉴) |
@@ -135,8 +135,7 @@ app/
 │   ├── Routes.php          # 전체 라우팅
 │   ├── Filters.php         # auth:member / auth:admin 필터
 │   ├── Services.php        # ThemeView를 기본 렌더러로 등록
-│   ├── OAuth.php           # 소셜 로그인 설정
-│   └── Editor.php          # TinyMCE API 키 (.env 참조)
+│   └── OAuth.php           # 소셜 로그인 설정
 ├── Controllers/
 │   ├── BaseController.php  # 설정·메뉴·세션 전역 주입
 │   ├── Front/
@@ -253,10 +252,6 @@ database.default.database = your_db_name
 database.default.username = your_db_user
 database.default.password = your_db_password
 database.default.DBDriver = MySQLi
-
-# TinyMCE Cloud를 사용할 때만 API 키를 설정합니다.
-# 현재 에디터는 도메인 등록이 필요 없는 jsDelivr CDN을 사용합니다.
-editor.tinymce_api_key =
 ```
 
 ### 4. 마이그레이션 실행
@@ -569,7 +564,8 @@ app/Views/themes/{테마명}/components/footer.php
 | 카드 테두리 깨짐 | `.card` CSS를 `border-radius` 직접 지정 → `--bs-card-border-radius` / `--bs-card-inner-border-radius` CSS 변수로 교체 |
 | 카드 내부 깨짐 | `.card`에 `overflow: hidden` 추가, 둥근 모서리 밖 배경 삐져나옴 방지 |
 | 게시판 위지윅 에디터 | 글쓰기·수정에 TinyMCE 6 적용, 이미지 붙여넣기·업로드용 `POST board/image-upload` 엔드포인트 추가 (로그인 필수) |
-| TinyMCE 로더 | 도메인 등록 경고를 피하기 위해 API 키가 필요 없는 jsDelivr CDN 사용 |
+| 에디터 교체 | TinyMCE 6(보안 수정판 없음)을 MIT 포크인 HugeRTE로 교체하고 `public/hugerte/`에서 자체 호스팅 |
+| TinyMCE 로더 (이후 HugeRTE로 교체) | 도메인 등록 경고를 피하기 위해 API 키가 필요 없는 jsDelivr CDN 사용 |
 
 ---
 

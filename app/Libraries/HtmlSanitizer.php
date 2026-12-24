@@ -24,7 +24,7 @@ final class HtmlSanitizer
         . 'pre[class],code[class]';
 
     /**
-     * TinyMCE codesample 이 붙이는 언어 클래스 + 흔한 언어
+     * HugeRTE codesample 이 붙이는 언어 클래스 + 흔한 언어
      */
     private const CODE_CLASSES = [
         'language-markup', 'language-css', 'language-javascript', 'language-typescript', 'language-json',
