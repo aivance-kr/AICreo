@@ -6,6 +6,7 @@ namespace App\Libraries;
 
 use HTMLPurifier;
 use HTMLPurifier_Config;
+use HTMLPurifier_HTMLDefinition;
 use Throwable;
 
 /**
@@ -21,7 +22,8 @@ final class HtmlSanitizer
         . 'strong,b,em,i,u,s,sub,sup,span[style],ul,ol,li,blockquote,hr,'
         . 'a[href|title|target|rel],img[src|alt|title|width|height|style],'
         . 'table[style],thead,tbody,tfoot,tr,th[style|colspan|rowspan],td[style|colspan|rowspan],'
-        . 'pre[class],code[class]';
+        . 'pre[class],code[class],'
+        . 'video[controls|preload|playsinline|poster|src|width|height|class|style],source[src|type]';
 
     /**
      * HugeRTE codesample 이 붙이는 언어 클래스 + 흔한 언어
@@ -31,6 +33,11 @@ final class HtmlSanitizer
         'language-php', 'language-ruby', 'language-python', 'language-java', 'language-c', 'language-csharp',
         'language-cpp', 'language-sql', 'language-bash', 'language-go',
     ];
+
+    /**
+     * addVideo() 의 정의를 바꾸면 올린다. 서버에 남은 정의 캐시가 새로 만들어진다
+     */
+    private const DEFINITION_REV = 1;
 
     private static ?HTMLPurifier $purifier = null;
 
@@ -64,6 +71,8 @@ final class HtmlSanitizer
         } else {
             $config->set('Cache.DefinitionImpl', null);
         }
+        $config->set('HTML.DefinitionID', 'aicreo-editor');
+        $config->set('HTML.DefinitionRev', self::DEFINITION_REV);
         $config->set('HTML.Allowed', self::ALLOWED);
         $config->set('Attr.AllowedClasses', self::CODE_CLASSES);
         $config->set('Attr.AllowedFrameTargets', ['_blank']);
@@ -72,7 +81,37 @@ final class HtmlSanitizer
         $config->set('CSS.AllowedProperties', ['text-align', 'width', 'height', 'font-size']);
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
 
+        // 캐시된 정의가 있으면 null 이 온다 (이미 video 가 들어 있음)
+        $definition = $config->maybeGetRawHTMLDefinition();
+        if ($definition instanceof HTMLPurifier_HTMLDefinition) {
+            self::addVideo($definition);
+        }
+
         return self::$purifier = new HTMLPurifier($config);
+    }
+
+    /**
+     * HTMLPurifier 가 모르는 HTML5 video·source 를 등록한다.
+     * autoplay·on* 은 등록하지 않으므로 제거되고, 주소는 https 와 사이트 내부 경로만 남는다.
+     */
+    private static function addVideo(HTMLPurifier_HTMLDefinition $definition): void
+    {
+        $uri = new HttpsOrLocalUri(true);
+
+        // 에디터가 <p> 로 감싸므로 Inline 으로 둔다. Block 이면 문단 밖으로 밀려난다
+        $definition->addElement('video', 'Inline', 'Optional: source', 'Common', [
+            'controls'    => 'Bool',
+            'playsinline' => 'Bool',
+            'preload'     => 'Enum#none,metadata,auto',
+            'poster'      => $uri,
+            'src'         => $uri,
+            'width'       => 'Length',
+            'height'      => 'Length',
+        ]);
+        $definition->addElement('source', false, 'Empty', null, [
+            'src'  => $uri,
+            'type' => 'Enum#video/mp4,video/webm,video/ogg',
+        ]);
     }
 
     private static function writableCacheDir(): ?string
