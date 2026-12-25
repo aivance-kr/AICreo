@@ -14,7 +14,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY . .
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --prefer-dist \
-    && rm -rf tests docs writable/plugin_widget_test docker .claude .github .githooks .trail *.zip
+    && find docs -mindepth 1 ! -name manual.md -delete \
+    && rm -rf tests writable/plugin_widget_test docker .claude .github .githooks .trail *.zip
 
 FROM base
 RUN a2enmod rewrite headers remoteip setenvif \
