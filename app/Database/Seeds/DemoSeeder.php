@@ -188,11 +188,28 @@ final class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * 예시 이미지(PNG). 폰트가 없는 환경(CI 등)에서도 시딩이 되도록 배경만 그린다.
+     */
+    public static function exampleImage(string $title, ?string $font): string
+    {
+        if ($font !== null) {
+            return (new OgImageGenerator($font))->render($title, 'AICreo 데모');
+        }
+
+        $image = imagecreatetruecolor(OgImageGenerator::WIDTH, OgImageGenerator::HEIGHT);
+        imagefill($image, 0, 0, (int) imagecolorallocate($image, 31, 41, 55));
+        ob_start();
+        imagepng($image);
+
+        return (string) ob_get_clean();
+    }
+
     private function seedImages(): void
     {
         $font = OgImageGenerator::findFont();
         if ($font === null) {
-            throw new RuntimeException('예시 이미지를 만들 한글 폰트가 없습니다.');
+            log_message('warning', '한글 폰트가 없어 데모 예시 이미지를 글자 없이 만듭니다.');
         }
 
         foreach (self::IMAGES as $path => $title) {
@@ -200,7 +217,7 @@ final class DemoSeeder extends Seeder
             if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {
                 throw new RuntimeException("업로드 폴더를 만들 수 없습니다: {$directory}");
             }
-            if (file_put_contents(FCPATH . $path, (new OgImageGenerator($font))->render($title, 'AICreo 데모')) === false) {
+            if (file_put_contents(FCPATH . $path, self::exampleImage($title, $font)) === false) {
                 throw new RuntimeException("예시 이미지를 저장할 수 없습니다: {$path}");
             }
         }
