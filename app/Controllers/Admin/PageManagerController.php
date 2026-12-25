@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\DemoContent;
 use App\Libraries\TranslationManager;
 use App\Models\AdminLogModel;
 use App\Models\PageModel;
@@ -125,7 +126,7 @@ class PageManagerController extends BaseController
     {
         $data = [
             'title'      => $this->request->getPost('title'),
-            'content'    => $this->request->getPost('content'),
+            'content'    => DemoContent::html($this->request->getPost('content')),
             'layout'     => $this->request->getPost('layout') ?: 'default',
             'meta_title' => $this->request->getPost('meta_title'),
             'meta_desc'  => $this->request->getPost('meta_desc'),

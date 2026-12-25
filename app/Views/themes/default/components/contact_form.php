@@ -77,7 +77,10 @@ $hasFile       = in_array('file', array_column($inquiryFields, 'field_type'), tr
         <?= view('themes/default/components/contact_extra_fields', ['inquiryFields' => $inquiryFields, 'errors' => $errors]) ?>
 
         <div class="col-12">
-            <button type="submit" class="btn btn-primary px-5"><?= esc(lang('Site.contactSend')) ?></button>
+            <?php if ($isDemo ?? false): ?>
+            <p class="text-muted mb-2" id="contact-demo-note"><?= esc(lang('Site.contactDemoOff')) ?></p>
+            <?php endif; ?>
+            <button type="submit" class="btn btn-primary px-5"<?= ($isDemo ?? false) ? ' disabled aria-describedby="contact-demo-note"' : '' ?>><?= esc(lang('Site.contactSend')) ?></button>
         </div>
     </div>
 </form>

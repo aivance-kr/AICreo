@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\DemoContent;
 use App\Libraries\ImageUploader;
 use App\Libraries\UploadFile;
 use App\Models\MenuModel;
@@ -129,7 +130,7 @@ class PopupController extends BaseController
         return [
             'title'      => $this->request->getPost('title'),
             'image_path' => $imagePath,
-            'content'    => $this->request->getPost('content') ?: null,
+            'content'    => DemoContent::html($this->request->getPost('content')) ?: null,
             'show_scope' => $this->request->getPost('show_scope') ?: 'all',
             'pos_x'      => (int) ($this->request->getPost('pos_x') ?? 20),
             'pos_y'      => (int) ($this->request->getPost('pos_y') ?? 20),

@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\DemoContent;
 use App\Models\MenuModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\I18n;
@@ -56,7 +57,7 @@ class MenuController extends BaseController
             'locale'     => $locale,
             'parent_id'  => $parentId,
             'title'      => $this->request->getPost('title'),
-            'url'        => $this->request->getPost('url') ?: null,
+            'url'        => DemoContent::link($this->request->getPost('url')) ?: null,
             'target'     => $this->request->getPost('target') ?: '_self',
             'sort_order' => (int) $this->request->getPost('sort_order'),
             'is_active'  => 1,
@@ -81,7 +82,7 @@ class MenuController extends BaseController
         $this->menuModel->update($id, [
             'parent_id'  => $parentId,
             'title'      => $this->request->getPost('title'),
-            'url'        => $this->request->getPost('url') ?: null,
+            'url'        => DemoContent::link($this->request->getPost('url')) ?: null,
             'target'     => $this->request->getPost('target') ?: '_self',
             'sort_order' => (int) $this->request->getPost('sort_order'),
             'is_active'  => (int) $this->request->getPost('is_active'),
