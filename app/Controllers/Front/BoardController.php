@@ -5,6 +5,7 @@ namespace App\Controllers\Front;
 use App\Controllers\BaseController;
 use App\Libraries\CommentSpamFilter;
 use App\Libraries\EditorImageUploader;
+use App\Libraries\EditorVideoUploader;
 use App\Libraries\FileUploader;
 use App\Libraries\HtmlSanitizer;
 use App\Libraries\OgImageGenerator;
@@ -33,6 +34,11 @@ class BoardController extends BaseController
      * IP 당 시간당 댓글 작성 상한
      */
     private const COMMENT_IP_HOURLY_LIMIT = 20;
+
+    /**
+     * 회원당 시간당 본문 동영상 업로드 상한 (서버 용량을 채우는 남용 방지)
+     */
+    private const VIDEO_HOURLY_LIMIT = 10;
 
     private readonly BoardModel $boardModel;
     private readonly PostModel $postModel;
@@ -818,6 +824,46 @@ class BoardController extends BaseController
         }
 
         return $this->response->setJSON(['location' => base_url($result['path'])]);
+    }
+
+    // ─── 에디터 동영상 업로드 ───────────────────────────────────────────────
+
+    /**
+     * 본문에 넣을 mp4 를 올린다(로그인 회원). 이미지 업로드와 달리 CSRF 토큰을 확인하고 새 토큰을 돌려준다.
+     */
+    public function videoUpload(): ResponseInterface
+    {
+        $userId = (int) session()->get('user_id');
+        if ($userId === 0) {
+            return $this->videoUploadError(lang('Board.loginRequired'), 403);
+        }
+
+        $file = $this->request->getFile('file');
+        if ($file !== null && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return $this->videoUploadError(lang('Board.fileSizeLimit'), 400);
+        }
+        if ($file === null || ! $file->isValid()) {
+            return $this->videoUploadError(lang('Board.fileNotFound'), 400);
+        }
+
+        $key   = 'video_upload_hour_' . $userId;
+        $count = (int) cache()->get($key);
+        if ($count >= self::VIDEO_HOURLY_LIMIT) {
+            return $this->videoUploadError(lang('Board.videoHourlyLimit', [self::VIDEO_HOURLY_LIMIT]), 429);
+        }
+
+        $result = (new EditorVideoUploader())->upload($file);
+        if (! $result['success']) {
+            return $this->videoUploadError($result['error'], 400);
+        }
+        cache()->save($key, $count + 1, 3600);
+
+        return $this->response->setJSON(['location' => base_url($result['path']), 'csrf_hash' => csrf_hash()]);
+    }
+
+    private function videoUploadError(string $message, int $status): ResponseInterface
+    {
+        return $this->response->setStatusCode($status)->setJSON(['error' => $message, 'csrf_hash' => csrf_hash()]);
     }
 
     // ─── 시리즈 AI 추천 ─────────────────────────────────────────────────────

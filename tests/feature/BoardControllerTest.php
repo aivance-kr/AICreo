@@ -206,6 +206,43 @@ final class BoardControllerTest extends FeatureTestCase
         $this->assertStringContainsString("fetch('/board/image-upload'", $body);
     }
 
+    public function testWriteFormOffersVideoUploadToMembersOnly(): void
+    {
+        $body = (string) $this->withSession([
+            'user_id'       => 1,
+            'user_nickname' => '관리자',
+            'user_role'     => 'admin',
+        ])->get('board/free/write')->getBody();
+
+        $this->assertStringContainsString('link image videoupload table', $body);
+        $this->assertStringContainsString('js/editor-video.js', $body);
+    }
+
+    public function testGuestWriteFormHasNoVideoUpload(): void
+    {
+        $body = (string) $this->get('board/qna/write')->getBody();
+
+        $this->assertStringContainsString('link image table', $body);
+        $this->assertStringNotContainsString('js/editor-video.js', $body);
+    }
+
+    public function testVideoUploadRequiresLogin(): void
+    {
+        $result = $this->post('board/video-upload');
+
+        $result->assertStatus(403);
+        $this->assertArrayHasKey('csrf_hash', json_decode((string) $result->getJSON(), true));
+    }
+
+    public function testVideoUploadWithoutFileReturnsError(): void
+    {
+        $this->withSession([
+            'user_id'       => 1,
+            'user_nickname' => '관리자',
+            'user_role'     => 'admin',
+        ])->post('board/video-upload')->assertStatus(400);
+    }
+
     public function testViewIncrementsViewCount(): void
     {
         $postModel = new PostModel();
