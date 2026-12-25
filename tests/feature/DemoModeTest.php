@@ -38,7 +38,7 @@ final class DemoModeTest extends DemoTestCase
             'GET' => [
                 'auth/register', 'auth/social/naver', 'auth/social/google/callback',
                 'admin/backup', 'admin/settings/theme', 'admin/settings/oauth',
-                'admin/subscribers/export',
+                'admin/subscribers/export', 'admin/inquiries/export',
             ],
             'POST' => [
                 'auth/register', 'auth/profile', 'auth/withdraw', 'my/plugins/bookmark/activate', 'my/plugins/bookmark/cancel',
@@ -170,6 +170,26 @@ final class DemoModeTest extends DemoTestCase
             $this->assertStringContainsString($link, $body);
         }
         $this->assertStringContainsString('subscribers/export', (string) $this->request('GET', 'admin/subscribers')->response()->getBody());
+    }
+
+    public function testVisitorIpIsMaskedOnlyInDemo(): void
+    {
+        // 데모 관리자 계정은 다음 방문자도 쓰므로 앞 방문자의 IP 를 보여 주지 않는다
+        $this->loginAs('관리자');
+        $now = date('Y-m-d H:i:s');
+        db_connect()->table('page_visits')->insert(['ip_address' => '203.0.113.7', 'uri' => '/', 'user_agent' => 'x', 'created_at' => $now]);
+        db_connect()->table('admin_logs')->insert(['action' => 'update', 'target_type' => 'post', 'ip_address' => '203.0.113.7', 'created_at' => $now]);
+        $paths = ['admin/stats/day/' . date('Y-m-d'), 'admin/logs'];
+
+        foreach ($paths as $path) {
+            $this->assertStringNotContainsString('203.0.113.7', (string) $this->request('GET', $path)->response()->getBody(), $path);
+        }
+
+        config(Demo::class)->enabled = false;
+
+        foreach ($paths as $path) {
+            $this->assertStringContainsString('203.0.113.7', (string) $this->request('GET', $path)->response()->getBody(), $path);
+        }
     }
 
     public function testSeederRefusesOutsideDemoMode(): void

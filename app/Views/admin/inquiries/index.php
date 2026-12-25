@@ -17,7 +17,9 @@
         </a>
     </li>
     <li class="nav-item ms-auto d-flex gap-2 align-items-center">
+        <?php if (! ($isDemo ?? false)): ?>
         <a class="btn btn-sm btn-outline-secondary" href="/admin/inquiries/export<?= $filter === 'unread' ? '?filter=unread' : '' ?>"><i class="bi bi-download me-1" aria-hidden="true"></i>CSV</a>
+        <?php endif; ?>
         <a class="btn btn-sm btn-outline-secondary" href="/admin/inquiry-fields">폼 항목 설정</a>
     </li>
 </ul>

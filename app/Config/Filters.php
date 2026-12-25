@@ -81,6 +81,7 @@ class Filters extends BaseConfig
             'admin/backup', 'admin/backup/*',
             'admin/settings/theme', 'admin/settings/theme/*', 'admin/settings/oauth',
             'admin/subscribers/export',
+            'admin/inquiries/export',
         ]],
         // 데모 모드에서 화면은 열고 저장만 막는 경로
         'demo_guard:write' => ['before' => [
