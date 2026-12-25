@@ -31,7 +31,8 @@
 .post-content h4,
 .post-content h5,
 .post-content h6 { font-size: 1rem; }
-.post-content img {
+.post-content img,
+.post-content video {
     max-width: 100%;
     height: auto;
 }

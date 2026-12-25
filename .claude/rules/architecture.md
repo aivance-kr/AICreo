@@ -78,6 +78,11 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 - `/admin/media?source=board` 탭은 `App\Libraries\BoardImageLibrary` 가 `public/uploads/board/images/` 를 직접 훑어(`thumbs/` 제외, 최신순) 글 첨부 이미지(`post_files` 에서 원래 이름·글 번호)와 에디터 본문 이미지(DB 기록 없음)를 함께 보인다. 삭제는 DB id 가 없어 `POST admin/media/board/delete`(`path`)로 하고, 경로는 그 폴더 안 실제 이미지 파일만 허용한다(`normalize()`).
 - 미디어·게시판 이미지 모두 삭제 전 `App\Libraries\ImageUsage::find()` 로 사용처를 찾고, 있으면 삭제하지 않고 사용처를 에러 메시지로 보인다. 대상: 글 본문·서명, 글 첨부(글이 남아 있을 때), 페이지 본문·OG 이미지, 배너, 팝업(이미지·본문), 사이트 설정 값, 서명, 광고 코드. 휴지통 글·페이지도 사용 중으로 본다. 본문은 `uploads/...` 상대 경로(및 썸네일 경로) 문자열 포함 여부로 판단하므로 주소 형태와 무관하다. 이미지 경로를 저장하는 새 테이블·컬럼을 만들면 `ImageUsage` 에도 추가한다.
 
+### 본문 동영상
+
+- 글 본문은 `<video>`·`<source>` 를 허용한다(`HtmlSanitizer`, 저장·출력 두 번 정화). 주소는 https 와 사이트 내부 경로만(`HttpsOrLocalUri`), `autoplay`·`on*` 은 제거한다. 허용 속성을 바꾸면 `HtmlSanitizer::DEFINITION_REV` 를 올리고 `board/write.php` 의 `extended_valid_elements` 도 맞춘다.
+- mp4 업로드 화면은 없다. 서버 `public/uploads/` 에 직접 올리고 에디터 소스 모드로 넣는다. 업로드 파일을 자동으로 지우는 고아 정리는 없고, 게시판 이미지 탭은 이미지 확장자만 다뤄 mp4 를 지우지 않는다.
+
 ### 썸네일
 
 - `App\Libraries\Thumbnail` 이 업로드 시 GD 로 썸네일(긴 변 400px)을 `원본폴더/thumbs/원본파일명` 에 만든다 (jpg·png·webp. gif·svg 제외). 세 업로더와 에디터 본문 업로드(`EditorImageUploader`)가 모두 호출한다.

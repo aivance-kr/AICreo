@@ -243,6 +243,8 @@ hugerte.init({
     content_css: '<?= asset_url('css/post-content.css') ?>',
     body_class: 'post-content',
     content_style: 'body { margin: 1rem; }',
+    // 에디터 기본 스키마에는 playsinline 이 없어 저장 때 빠진다 (iPhone 이 전체 화면으로 재생) — HtmlSanitizer 와 같은 속성만 둔다
+    extended_valid_elements: 'video[controls|preload|playsinline|poster|src|width|height|class|style]',
     automatic_uploads: true,
     // 에디터가 준비되면 임시저장을 시작한다 (본문은 에디터가 정규화한 값을 기준으로 비교)
     init_instance_callback(editor) {

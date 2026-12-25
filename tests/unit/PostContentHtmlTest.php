@@ -175,4 +175,12 @@ final class PostContentHtmlTest extends CIUnitTestCase
         $this->assertStringNotContainsString('<table', $out);
         $this->assertStringContainsString('<p>a | b</p>', $out);
     }
+
+    public function testFixesVideoPaths(): void
+    {
+        $out = post_content_html('<p><video controls poster="../../uploads/a.png" src="../../uploads/a.mp4"></video></p>');
+
+        $this->assertStringContainsString('poster="/uploads/a.png"', $out);
+        $this->assertStringContainsString('src="/uploads/a.mp4"', $out);
+    }
 }
