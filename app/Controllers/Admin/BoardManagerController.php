@@ -8,6 +8,7 @@ use App\Models\BoardCategoryModel;
 use App\Models\BoardModel;
 use App\Models\BoardTranslationModel;
 use App\Models\PostModel;
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\I18n;
 
@@ -112,20 +113,9 @@ class BoardManagerController extends BaseController
     }
 
     // 게시판의 게시글 관리
-    public function posts(int $boardId): string
+    public function posts(int $boardId): RedirectResponse
     {
-        $board = $this->boardModel->find($boardId);
-        $page  = (int) ($this->request->getGet('page') ?? 1);
-        $list  = $this->postModel->getList($boardId, $page, 20, null, null, true);
-        $total = $this->postModel->getTotalCount($boardId, null, null, true);
-
-        return $this->render('admin/board/posts', [
-            'board'       => $board,
-            'posts'       => $list['posts'],
-            'notices'     => $list['notices'],
-            'currentPage' => $page,
-            'totalPages'  => (int) ceil($total / 20),
-        ]);
+        return redirect()->to('/admin/posts?board_id=' . $boardId);
     }
 
     // 게시글 강제 삭제

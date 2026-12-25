@@ -9,9 +9,11 @@
         <a class="nav-link <?= $group === $g ? 'active' : '' ?>" href="/admin/settings/<?= $g ?>"><?= $label ?></a>
     </li>
     <?php endforeach; ?>
+    <?php if (! ($isDemo ?? false)): ?>
     <li class="nav-item">
         <a class="nav-link" href="/admin/settings/oauth">소셜 로그인</a>
     </li>
+    <?php endif; ?>
     <li class="nav-item">
         <a class="nav-link" href="/admin/settings/signatures">글 서명</a>
     </li>
