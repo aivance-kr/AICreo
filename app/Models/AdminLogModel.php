@@ -6,6 +6,7 @@ namespace App\Models;
 
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
+use Config\Demo;
 
 /**
  * 관리자 활동 로그. 누가 언제 무엇을 바꿨는지 남긴다.
@@ -106,9 +107,12 @@ class AdminLogModel extends Model
         if ($keyword !== '') {
             $builder->groupStart()
                 ->like('l.summary', $keyword)
-                ->orLike('l.ip_address', $keyword)
-                ->orLike('u.nickname', $keyword)
-                ->groupEnd();
+                ->orLike('u.nickname', $keyword);
+            // 데모에서는 IP 를 가리므로 검색으로 맞춰 보지도 못하게 한다
+            if (! config(Demo::class)->enabled) {
+                $builder->orLike('l.ip_address', $keyword);
+            }
+            $builder->groupEnd();
         }
 
         $total = (clone $builder)->countAllResults(false);

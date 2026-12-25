@@ -8,6 +8,7 @@ use App\Controllers\BaseController;
 use App\Models\AdminLogModel;
 use App\Models\BlockedIpModel;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Demo;
 
 class BlockedIpController extends BaseController
 {
@@ -20,7 +21,8 @@ class BlockedIpController extends BaseController
 
     public function index(): string
     {
-        $keyword = trim((string) $this->request->getGet('q'));
+        // 데모에서는 IP 를 가리므로 검색으로 맞춰 보지도 못하게 한다
+        $keyword = config(Demo::class)->enabled ? '' : trim((string) $this->request->getGet('q'));
         $page    = max(1, (int) ($this->request->getGet('page') ?? 1));
         $perPage = 20;
         $result  = $this->blockedIpModel->searchActive($keyword, $page, $perPage);

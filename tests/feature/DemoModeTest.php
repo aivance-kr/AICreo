@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Database\Seeds\DemoSeeder;
 use App\Filters\DemoGuardFilter;
+use App\Models\AdminLogModel;
 use App\Models\SettingModel;
 use App\Models\SubscriberModel;
 use Config\Database;
@@ -179,7 +180,10 @@ final class DemoModeTest extends DemoTestCase
         $now = date('Y-m-d H:i:s');
         db_connect()->table('page_visits')->insert(['ip_address' => '203.0.113.7', 'uri' => '/', 'user_agent' => 'x', 'created_at' => $now]);
         db_connect()->table('admin_logs')->insert(['action' => 'update', 'target_type' => 'post', 'ip_address' => '203.0.113.7', 'created_at' => $now]);
-        $paths = ['admin/stats/day/' . date('Y-m-d'), 'admin/logs'];
+        db_connect()->table('blocked_ips')->insert(['ip_address' => '203.0.113.7', 'reason' => 'auto', 'blocked_until' => date('Y-m-d H:i:s', time() + DAY)]);
+        $paths = ['admin/stats/day/' . date('Y-m-d'), 'admin/logs', 'admin/blocked-ips'];
+        $found = static fn (): int => model(AdminLogModel::class)->search('', '', '203.0.113', 1, 20)['total'];
+        $this->assertSame(0, $found());
 
         foreach ($paths as $path) {
             $this->assertStringNotContainsString('203.0.113.7', (string) $this->request('GET', $path)->response()->getBody(), $path);
@@ -190,6 +194,7 @@ final class DemoModeTest extends DemoTestCase
         foreach ($paths as $path) {
             $this->assertStringContainsString('203.0.113.7', (string) $this->request('GET', $path)->response()->getBody(), $path);
         }
+        $this->assertSame(1, $found());
     }
 
     public function testSeederRefusesOutsideDemoMode(): void
