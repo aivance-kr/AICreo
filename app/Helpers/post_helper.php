@@ -35,14 +35,14 @@ if (! function_exists('post_content_html')) {
      * 게시글 본문의 업로드 파일 경로를 루트 기준 절대 경로(/uploads/...)로 보정한다.
      *
      * 에디터가 이미지를 상대 경로(../../uploads/...)로 저장하던 시절의 글은 /index.php/ 주소에서
-     * 열면 /index.php/uploads/... 로 해석돼 이미지가 깨진다. src·href 속성만 대상으로 한다.
+     * 열면 /index.php/uploads/... 로 해석돼 이미지가 깨진다. src·href·poster 속성만 대상으로 한다.
      * 출력 직전에 허용목록 정화도 해, 과거에 저장된 위험한 HTML 도 무력화한다.
      * 마크다운으로 쓴 글(코드 블록·표·제목·목록·인용·구분선·굵게·기울임·코드·링크)은 HTML 태그로 바꾼다.
      */
     function post_content_html(?string $html): string
     {
         return (string) preg_replace(
-            '~(\s(?:src|href)=["\']?)(?:/?(?:\.\./|\./)*)(?:index\.php/)?(uploads/)~i',
+            '~(\s(?:src|href|poster)=["\']?)(?:/?(?:\.\./|\./)*)(?:index\.php/)?(uploads/)~i',
             '$1/$2',
             post_markdown_inline(post_markdown_blocks(post_markdown_headings(post_markdown_tables(post_markdown_fences(HtmlSanitizer::clean($html)))))),
         );

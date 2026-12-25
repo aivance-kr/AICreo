@@ -51,6 +51,8 @@ The following paths accept POST without a CSRF token (editor / media upload), ex
 - `board/image-upload`
 - `admin/media/upload`
 
+`board/video-upload` is **not** exempt: it checks the token and returns the next one as `csrf_hash`.
+
 ## Caching strategy
 
 Uses CI4 file cache for:
@@ -71,12 +73,21 @@ Consists of an `AbstractOAuthProvider` base class and `GoogleProvider`, `NaverPr
 |-------|-------|
 | `FileUploader` | Post attachments — extension whitelist, max 10 MB, random hex filename |
 | `ImageUploader` | Banner / popup images — images only, max 2 MB |
-| `MediaUploader` | Admin media library — drag and drop, stores paths in the `media` table |
+| `MediaUploader` | Admin media library — images max 5 MB, mp4 max 10 MB (library screen only), stores paths in the `media` table |
+| `EditorVideoUploader` | Post body mp4 — logged-in members, max 10 MB |
 
 ### 미디어 라이브러리 — 게시판 이미지 탭·사용 중 삭제 방지
 
 - `/admin/media?source=board` 탭은 `App\Libraries\BoardImageLibrary` 가 `public/uploads/board/images/` 를 직접 훑어(`thumbs/` 제외, 최신순) 글 첨부 이미지(`post_files` 에서 원래 이름·글 번호)와 에디터 본문 이미지(DB 기록 없음)를 함께 보인다. 삭제는 DB id 가 없어 `POST admin/media/board/delete`(`path`)로 하고, 경로는 그 폴더 안 실제 이미지 파일만 허용한다(`normalize()`).
 - 미디어·게시판 이미지 모두 삭제 전 `App\Libraries\ImageUsage::find()` 로 사용처를 찾고, 있으면 삭제하지 않고 사용처를 에러 메시지로 보인다. 대상: 글 본문·서명, 글 첨부(글이 남아 있을 때), 페이지 본문·OG 이미지, 배너, 팝업(이미지·본문), 사이트 설정 값, 서명, 광고 코드. 휴지통 글·페이지도 사용 중으로 본다. 본문은 `uploads/...` 상대 경로(및 썸네일 경로) 문자열 포함 여부로 판단하므로 주소 형태와 무관하다. 이미지 경로를 저장하는 새 테이블·컬럼을 만들면 `ImageUsage` 에도 추가한다.
+
+### 본문 동영상
+
+- 글 본문은 `<video>`·`<source>` 를 허용한다(`HtmlSanitizer`, 저장·출력 두 번 정화). 주소는 https 와 사이트 내부 경로만(`HttpsOrLocalUri`), `autoplay`·`on*` 은 제거한다. 허용 속성을 바꾸면 `HtmlSanitizer::DEFINITION_REV` 를 올리고 `board/write.php` 의 `extended_valid_elements` 도 맞춘다.
+- mp4 는 에디터의 동영상 버튼(`public/js/editor-video.js`, 로그인 회원만 보임)으로 올린다: `POST board/video-upload` → `EditorVideoUploader`(확장자+서버 판별 MIME, 규칙은 `VideoFile`). 회원당 시간당 `BoardController::VIDEO_HOURLY_LIMIT` 개(캐시 카운터). 대표 이미지는 브라우저가 1초 지점(2초보다 짧으면 중간)을 캡처해 `board/image-upload` 로 올리고, 캡처할 수 없는 코덱이면 대표 이미지 없이 넣는다. 본문에는 사이트 안 경로만 넣는다.
+- 파일은 본문 이미지와 같은 `uploads/board/images/Y/m/` 에 두어 `/admin/media?source=board` 에서 보고 지운다(사용 중이면 막음). 글을 지워도 파일은 남고 자동 고아 정리는 없다.
+- 최대 크기 10MB 는 운영 PHP 의 `upload_max_filesize` 에 맞춘 값이다. 올리려면 `VideoFile::MAX_SIZE` 와 안내 문구, 서버 설정을 함께 바꾼다.
+- 미디어 라이브러리 화면만 `allow_video=1` 을 보내 mp4 를 받는다. 이미지를 고르는 화면(설정·서명·페이지)의 업로드는 이미지만 받고, 선택 모달 목록(`admin/media/list`)에서도 동영상을 뺀다.
 
 ### 썸네일
 

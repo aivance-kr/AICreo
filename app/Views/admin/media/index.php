@@ -1,3 +1,4 @@
+<?php use App\Libraries\VideoFile; ?>
 <?= $this->extend('layouts/admin') ?>
 <?php $this->setVar('pageTitle', '미디어 라이브러리') ?>
 <?= $this->section('content') ?>
@@ -5,20 +6,24 @@
 
 <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><a class="nav-link <?= $isBoard ? '' : 'active' ?>" <?= $isBoard ? '' : 'aria-current="page"' ?> href="/admin/media">미디어</a></li>
-    <li class="nav-item"><a class="nav-link <?= $isBoard ? 'active' : '' ?>" <?= $isBoard ? 'aria-current="page"' : '' ?> href="/admin/media?source=board">게시판 이미지</a></li>
+    <li class="nav-item"><a class="nav-link <?= $isBoard ? 'active' : '' ?>" <?= $isBoard ? 'aria-current="page"' : '' ?> href="/admin/media?source=board">게시판 이미지·동영상</a></li>
 </ul>
 
 <?php if ($isBoard): ?>
-<p class="small text-muted">게시글 첨부 이미지와 글 본문(에디터)에 넣은 이미지입니다. 글·페이지·배너·팝업·설정에서 사용 중인 이미지는 삭제할 수 없습니다.</p>
+<p class="small text-muted">게시글 첨부 이미지와 글 본문(에디터)에 넣은 이미지·동영상입니다. 글·페이지·배너·팝업·설정에서 사용 중인 파일은 삭제할 수 없습니다.</p>
 <div class="row g-3" id="boardImageGrid">
     <?php if ($boardImages === []): ?>
-    <div class="col-12 text-muted text-center py-5">게시판 이미지가 없습니다.</div>
+    <div class="col-12 text-muted text-center py-5">게시판 이미지·동영상이 없습니다.</div>
     <?php endif; ?>
     <?php foreach ($boardImages as $i => $img): ?>
     <div class="col-6 col-sm-4 col-md-3 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="ratio ratio-1x1">
+                <?php if (VideoFile::isVideoPath($img['file_path'])): ?>
+                <video src="/<?= esc($img['file_path']) ?>" class="object-fit-cover rounded-top bg-dark" controls preload="metadata" muted playsinline></video>
+                <?php else: ?>
                 <img loading="lazy" src="<?= esc(thumb_url($img['file_path'])) ?>" class="img-fluid object-fit-cover rounded-top" alt="">
+                <?php endif; ?>
             </div>
             <div class="card-body p-2">
                 <div class="small text-truncate text-muted mb-1" title="<?= esc($img['name']) ?>"><?= esc($img['name']) ?></div>
@@ -60,9 +65,9 @@
         <div id="dropZone" class="border border-dashed rounded p-4 text-center text-muted"
              style="border-style:dashed!important; cursor:pointer">
             <i class="bi bi-cloud-upload fs-2" aria-hidden="true"></i>
-            <div>이미지를 드래그하거나 클릭하여 업로드</div>
-            <div class="small text-muted">jpg, png, gif, webp, svg / 최대 5MB</div>
-            <input type="file" id="fileInput" multiple accept="image/*" class="d-none">
+            <div>이미지·동영상을 드래그하거나 클릭하여 업로드</div>
+            <div class="small text-muted">jpg, png, gif, webp, svg / 최대 5MB · mp4 / 최대 10MB</div>
+            <input type="file" id="fileInput" multiple accept="image/*,video/mp4" class="d-none">
         </div>
         <div id="uploadProgress" class="mt-2"></div>
     </div>
@@ -74,7 +79,11 @@
     <div class="col-6 col-sm-4 col-md-3 col-xl-2" id="media-<?= $m['id'] ?>">
         <div class="card border-0 shadow-sm h-100">
             <div class="ratio ratio-1x1">
+                <?php if (VideoFile::isVideoPath($m['file_path'])): ?>
+                <video src="/<?= esc($m['file_path']) ?>" class="object-fit-cover rounded-top bg-dark" controls preload="metadata" muted playsinline></video>
+                <?php else: ?>
                 <img loading="lazy" src="<?= esc(thumb_url($m['file_path'])) ?>" class="img-fluid object-fit-cover rounded-top" alt="<?= esc($m['alt']) ?>">
+                <?php endif; ?>
             </div>
             <div class="card-body p-2">
                 <div class="small text-truncate text-muted mb-1" title="<?= esc($m['original_name']) ?>"><?= esc($m['original_name']) ?></div>
@@ -150,6 +159,7 @@ async function uploadFiles(files) {
     for (const file of files) {
         const fd = new FormData();
         fd.append('file', file);
+        fd.append('allow_video', '1');
         const res  = await fetch('/admin/media/upload', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await res.json();
         if (data.success) {

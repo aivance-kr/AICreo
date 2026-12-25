@@ -11,7 +11,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * 게시판에서 올라온 이미지(글 첨부 + 에디터 본문 삽입) 목록·삭제.
+ * 게시판에서 올라온 이미지(글 첨부 + 에디터 본문 삽입)·본문 동영상 목록·삭제.
  *
  * 에디터 본문 이미지는 DB 기록이 없어 `uploads/board/images/` 폴더를 직접 훑는다.
  * 첨부 이미지는 같은 폴더에 있고 `post_files` 행이 있으므로 원래 파일명·글 번호를 붙인다.
@@ -19,7 +19,7 @@ use RecursiveIteratorIterator;
 final class BoardImageLibrary
 {
     public const BASE_DIR    = 'uploads/board/images';
-    private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', VideoFile::EXTENSION];
 
     /**
      * @var BaseConnection<mixed, mixed>
@@ -84,7 +84,7 @@ final class BoardImageLibrary
 
         $usages = ($this->usage ?? new ImageUsage($this->db))->find($path);
         if ($usages !== []) {
-            return ['deleted' => false, 'error' => '사용 중인 이미지라 삭제할 수 없습니다.', 'usages' => $usages];
+            return ['deleted' => false, 'error' => '사용 중인 파일이라 삭제할 수 없습니다.', 'usages' => $usages];
         }
 
         if (! UploadFile::remove($path)) {
@@ -97,7 +97,7 @@ final class BoardImageLibrary
     }
 
     /**
-     * 게시판 이미지 폴더 안의 실제 이미지 파일이면 상대 경로, 아니면 null
+     * 게시판 이미지 폴더 안의 실제 이미지·동영상 파일이면 상대 경로, 아니면 null
      */
     public function normalize(string $relativePath): ?string
     {
