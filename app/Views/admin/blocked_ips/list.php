@@ -36,7 +36,7 @@
                 <?php endif; ?>
                 <?php foreach ($items as $item): ?>
                 <tr>
-                    <td data-label="IP" class="font-monospace"><?= esc($item['ip_address']) ?></td>
+                    <td data-label="IP" class="font-monospace"><?= ($isDemo ?? false) ? '비공개' : esc($item['ip_address']) ?></td>
                     <td data-label="사유">
                         <span class="badge <?= $item['reason'] === 'auto' ? 'bg-warning text-dark' : 'bg-secondary' ?>">
                             <?= $item['reason'] === 'auto' ? '자동' : '수동' ?>
@@ -46,7 +46,7 @@
                     <td data-label="해제 예정" class="small text-muted"><?= esc(date('Y-m-d H:i', strtotime($item['blocked_until']))) ?></td>
                     <td data-label="" class="cell-actions">
                         <form method="post" action="/admin/blocked-ips/<?= (int) $item['id'] ?>/delete" class="d-inline"
-                              onsubmit="return confirm('<?= esc($item['ip_address'], 'js') ?> 차단을 해제하시겠습니까?')">
+                              onsubmit="return confirm('<?= ($isDemo ?? false) ? '이 IP' : esc($item['ip_address'], 'js') ?> 차단을 해제하시겠습니까?')">
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn-sm btn-outline-secondary">차단 해제</button>
                         </form>

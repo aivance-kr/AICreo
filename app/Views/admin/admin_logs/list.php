@@ -64,7 +64,7 @@ $qs      = $filters === [] ? '' : '&' . http_build_query($filters);
                     </td>
                     <td data-label="동작"><span class="badge bg-secondary"><?= esc(AdminLogModel::ACTIONS[$item['action']] ?? $item['action']) ?></span></td>
                     <td data-label="내용" class="small"><?= esc((string) $item['summary']) ?></td>
-                    <td data-label="IP" class="font-monospace small"><?= esc((string) $item['ip_address']) ?></td>
+                    <td data-label="IP" class="font-monospace small"><?= ($isDemo ?? false) ? '비공개' : esc((string) $item['ip_address']) ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

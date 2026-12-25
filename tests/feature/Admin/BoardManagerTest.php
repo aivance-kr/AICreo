@@ -94,4 +94,10 @@ final class BoardManagerTest extends AdminTestCase
 
         $this->assertSame('gallery', (new BoardModel())->find($boardId)['list_skin']);
     }
+
+    public function testBoardPostsLinkOpensFilteredPostList(): void
+    {
+        $this->withSession($this->adminSession)->get('admin/boards/1/posts')
+            ->assertRedirectTo('/admin/posts?board_id=1');
+    }
 }

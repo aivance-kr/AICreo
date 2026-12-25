@@ -6,6 +6,7 @@ namespace Config;
 
 use App\Filters\AuthFilter;
 use App\Filters\BlockedIpFilter;
+use App\Filters\DemoGuardFilter;
 use App\Filters\EntitlementFilter;
 use App\Filters\LocaleFilter;
 use App\Filters\RedirectFilter;
@@ -34,6 +35,7 @@ class Filters extends BaseConfig
         'entitlement'     => EntitlementFilter::class,
         'staleSession'    => StaleSessionFilter::class,
         'securityHeaders' => SecurityHeadersFilter::class,
+        'demo_guard'      => DemoGuardFilter::class,
     ];
 
     /**
@@ -72,5 +74,24 @@ class Filters extends BaseConfig
     /**
      * @var array<string, array<string, list<string>>>
      */
-    public array $filters = [];
+    public array $filters = [
+        // 데모 모드에서 화면까지 막는 경로
+        'demo_guard' => ['before' => [
+            'auth/register', 'auth/social/*',
+            'admin/backup', 'admin/backup/*',
+            'admin/settings/theme', 'admin/settings/theme/*', 'admin/settings/oauth',
+            'admin/subscribers/export',
+            'admin/inquiries/export',
+        ]],
+        // 데모 모드에서 화면은 열고 저장만 막는 경로
+        'demo_guard:write' => ['before' => [
+            'admin/settings', 'admin/settings/*', 'admin/security', 'admin/security/*',
+            'admin/users/*', 'admin/plugins/*', 'admin/subscribers/*',
+            'admin/stats/*', 'admin/blocked-ips/*', 'admin/redirects', 'admin/redirects/*',
+            // 문의 항목은 첨부파일 칸을, 광고는 임의 스크립트를 넣을 수 있다
+            'admin/inquiry-fields', 'admin/inquiry-fields/*', 'admin/ads', 'admin/ads/*',
+            'auth/profile', 'auth/withdraw', 'my/plugins/*',
+            'board/ai-suggest', 'board/series-suggest', 'newsletter/subscribe',
+        ]],
+    ];
 }

@@ -27,15 +27,17 @@
                         <a href="/admin/redirects?old=<?= esc(rawurlencode((string) $v['uri']), 'attr') ?>" class="small">리다이렉트 등록</a>
                         <?php endif; ?>
                     </td>
-                    <td class="text-nowrap"><?= esc($v['ip_address']) ?></td>
+                    <td class="text-nowrap"><?= ($isDemo ?? false) ? '비공개' : esc($v['ip_address']) ?></td>
                     <td class="text-break"><?= $v['referer'] !== null && $v['referer'] !== '' ? esc($v['referer']) : '<span class="text-muted">직접 접속</span>' ?></td>
                     <td class="text-break"><?= esc((string) $v['user_agent']) ?></td>
                     <td class="text-nowrap">
+                        <?php if (! ($isDemo ?? false)): ?>
                         <form method="post" action="<?= base_url('admin/stats/block-ip') ?>" onsubmit="return confirm('<?= esc($v['ip_address'], 'js') ?> 을(를) 30일간 차단할까요?')">
                             <?= csrf_field() ?>
                             <input type="hidden" name="ip" value="<?= esc($v['ip_address']) ?>">
                             <button type="submit" class="btn btn-sm btn-outline-danger py-0">차단</button>
                         </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; ?>

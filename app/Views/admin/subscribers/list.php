@@ -27,9 +27,11 @@ $filterQs     = http_build_query(array_filter(['q' => $keyword, 'status' => $sta
     </form>
     <div class="d-flex align-items-center gap-3">
         <span class="text-muted small">총 <?= number_format($total) ?>명</span>
+        <?php if (! ($isDemo ?? false)): ?>
         <a href="<?= base_url('admin/subscribers/export') . ($filterQs !== '' ? '?' . esc($filterQs, 'attr') : '') ?>" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-download me-1" aria-hidden="true"></i>CSV 내보내기
         </a>
+        <?php endif; ?>
     </div>
 </div>
 
