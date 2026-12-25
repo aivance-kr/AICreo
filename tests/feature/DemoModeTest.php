@@ -7,6 +7,9 @@ namespace Tests\Feature;
 use App\Database\Seeds\DemoSeeder;
 use App\Filters\DemoGuardFilter;
 use App\Models\AdminLogModel;
+use App\Models\InquiryModel;
+use App\Models\PageModel;
+use App\Models\PopupModel;
 use App\Models\SettingModel;
 use App\Models\SubscriberModel;
 use Config\Database;
@@ -50,7 +53,7 @@ final class DemoModeTest extends DemoTestCase
                 'admin/security/passkeys/options', 'admin/users/1/edit', 'admin/users/1/delete',
                 'admin/plugins/sync', 'admin/plugins/upload', 'admin/plugins/sample/activate', 'admin/plugins/sample/uninstall',
                 'admin/subscribers/1/delete', 'admin/stats/block-ip', 'admin/blocked-ips/1/delete',
-                'admin/redirects', 'admin/redirects/1/delete', 'admin/inquiry-fields', 'admin/inquiry-fields/1/toggle',
+                'inquiry/submit', 'admin/redirects', 'admin/redirects/1/delete', 'admin/inquiry-fields', 'admin/inquiry-fields/1/toggle',
                 'admin/ads/create', 'board/ai-suggest', 'board/series-suggest', 'newsletter/subscribe',
             ],
         ];
@@ -99,6 +102,58 @@ final class DemoModeTest extends DemoTestCase
 
         $this->request('POST', 'board/free/write', ['title' => '데모 새 글', 'content' => '<p>본문입니다</p>']);
         $this->seeInDatabase('posts', ['title' => '데모 새 글']);
+    }
+
+    /**
+     * 데모 관리자는 여러 사람이 차례로 쓰므로, 저장한 스크립트가 다음 사람 화면에서 돌면 안 된다.
+     */
+    public function testScriptsAreStrippedFromPagesAndPopups(): void
+    {
+        $this->loginAs('관리자');
+        $html = '<p>소개 본문</p><script>alert(1)</script><img src="/a.png" onerror="alert(1)"><a href="javascript:alert(1)">링크</a>';
+
+        $this->request('POST', 'admin/pages/create', ['title' => '새 페이지', 'slug' => 'demo-new', 'content' => $html]);
+        $page = (array) model(PageModel::class)->where('slug', 'demo-new')->first();
+        $this->assertSafeContent((string) $page['content']);
+
+        $this->request('POST', 'admin/pages/' . $page['id'] . '/edit', ['title' => '새 페이지', 'content' => '<p>고침</p>' . $html]);
+        $updated = (string) ((array) model(PageModel::class)->find($page['id']))['content'];
+        $this->assertStringContainsString('고침', $updated);
+        $this->assertSafeContent($updated);
+
+        $this->request('POST', 'admin/popups/create', ['title' => '새 팝업', 'content' => $html]);
+        $popup = (array) model(PopupModel::class)->where('title', '새 팝업')->first();
+        $this->assertSafeContent((string) $popup['content']);
+    }
+
+    public function testScriptLinksAreDroppedFromMenus(): void
+    {
+        $this->loginAs('관리자');
+
+        $this->request('POST', 'admin/menus', ['title' => '나쁜 메뉴', 'url' => "java\tscript:alert(1)", 'target' => '_self']);
+
+        $this->seeInDatabase('menus', ['title' => '나쁜 메뉴', 'url' => null]);
+    }
+
+    public function testPageContentIsKeptAsIsOutsideDemoMode(): void
+    {
+        $this->loginAs('관리자');
+        config(Demo::class)->enabled = false;
+        $html                        = '<div class="row"><script>var a = 1;</script></div>';
+
+        $this->request('POST', 'admin/pages/create', ['title' => '일반 페이지', 'slug' => 'plain-new', 'content' => $html]);
+
+        $this->seeInDatabase('pages', ['slug' => 'plain-new', 'content' => $html]);
+    }
+
+    public function testInquiryIsNotStoredAndFormSaysSo(): void
+    {
+        $before = model(InquiryModel::class)->countAllResults();
+
+        $this->request('POST', 'inquiry/submit', ['name' => '방문자', 'email' => 'visitor@example.com', 'message' => '실제 연락처'])->assertStatus(403);
+
+        $this->assertSame($before, model(InquiryModel::class)->countAllResults());
+        $this->request('GET', 'contact')->assertSee('데모 사이트에서는 문의를 접수하지 않습니다.');
     }
 
     public function testBlockedSaveLeavesDataUntouched(): void
@@ -203,5 +258,11 @@ final class DemoModeTest extends DemoTestCase
         $this->expectException(RuntimeException::class);
 
         Database::seeder()->call(DemoSeeder::class);
+    }
+
+    private function assertSafeContent(string $html): void
+    {
+        $this->assertStringContainsString('소개 본문', $html);
+        $this->assertDoesNotMatchRegularExpression('/<script|onerror|javascript:/i', $html);
     }
 }

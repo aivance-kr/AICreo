@@ -79,6 +79,7 @@ return [
     'errSubject'             => 'Please check the subject.',
     'errMessage'             => 'Please enter your message.',
     'contactSend'            => 'Send message',
+    'contactDemoOff'         => 'This demo site does not accept inquiries.',
     'selectOption'           => 'Select',
     'fileMaxSize'            => 'Max 5MB',
     'month1'                 => 'January',

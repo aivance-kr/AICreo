@@ -91,7 +91,7 @@ class Filters extends BaseConfig
             // 문의 항목은 첨부파일 칸을, 광고는 임의 스크립트를 넣을 수 있다
             'admin/inquiry-fields', 'admin/inquiry-fields/*', 'admin/ads', 'admin/ads/*',
             'auth/profile', 'auth/withdraw', 'my/plugins/*',
-            'board/ai-suggest', 'board/series-suggest', 'newsletter/subscribe',
+            'board/ai-suggest', 'board/series-suggest', 'newsletter/subscribe', 'inquiry/submit',
         ]],
     ];
 }
