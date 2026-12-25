@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\DemoContent;
 use App\Libraries\ImageUploader;
 use App\Libraries\UploadFile;
 use App\Models\BannerModel;
@@ -133,7 +134,7 @@ class BannerController extends BaseController
         return [
             'image_path'  => $imagePath,
             'alt_text'    => $this->request->getPost('alt_text') ?: null,
-            'link_url'    => $this->request->getPost('link_url') ?: null,
+            'link_url'    => DemoContent::link($this->request->getPost('link_url')) ?: null,
             'link_target' => $this->request->getPost('link_target') ?: '_self',
             'position'    => $this->request->getPost('position'),
             'priority'    => (int) $this->request->getPost('priority'),

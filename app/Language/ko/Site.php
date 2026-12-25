@@ -79,6 +79,7 @@ return [
     'errSubject'             => '제목을 확인해주세요.',
     'errMessage'             => '문의 내용을 입력해주세요.',
     'contactSend'            => '문의 보내기',
+    'contactDemoOff'         => '데모 사이트에서는 문의를 접수하지 않습니다.',
     'selectOption'           => '선택',
     'fileMaxSize'            => '최대 5MB',
     'month1'                 => '1월',
