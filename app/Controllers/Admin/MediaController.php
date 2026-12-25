@@ -51,21 +51,21 @@ class MediaController extends BaseController
     }
 
     /**
-     * 다른 관리자 화면(사이트 설정 등)에서 쓰는 미디어 선택 모달용 목록 API.
+     * 다른 관리자 화면(사이트 설정 등)에서 쓰는 이미지 선택 모달용 목록 API. 동영상은 뺀다.
      */
     public function pickerList(): ResponseInterface
     {
         $page   = (int) ($this->request->getGet('page') ?? 1);
         $limit  = 24;
         $offset = ($page - 1) * $limit;
-        $total  = $this->mediaModel->countAllResults();
+        $total  = $this->mediaModel->imagesOnly()->countAllResults();
 
         $items = array_map(static fn (array $m): array => [
             'id'   => $m['id'],
             'path' => $m['file_path'],
             'name' => $m['original_name'],
             'alt'  => $m['alt'],
-        ], $this->mediaModel->getList($limit, $offset));
+        ], $this->mediaModel->imagesOnly()->getList($limit, $offset));
 
         return $this->response->setJSON([
             'items'       => $items,
@@ -77,12 +77,15 @@ class MediaController extends BaseController
     public function upload(): ResponseInterface|string
     {
         $file = $this->request->getFile('file');
+        if ($file !== null && $file->getError() === UPLOAD_ERR_INI_SIZE) {
+            return $this->response->setJSON(['success' => false, 'error' => '파일이 서버 업로드 제한보다 큽니다.']);
+        }
         if (! $file || ! $file->isValid()) {
             return $this->response->setJSON(['success' => false, 'error' => '파일 없음']);
         }
 
         $alt    = $this->request->getPost('alt') ?? '';
-        $result = $this->uploader->upload($file, $alt);
+        $result = $this->uploader->upload($file, $alt, $this->request->getPost('allow_video') === '1');
 
         return $this->response->setJSON($result);
     }
@@ -135,6 +138,6 @@ class MediaController extends BaseController
         $shown = array_slice($usages, 0, 5);
         $more  = count($usages) > 5 ? ' 외 ' . (count($usages) - 5) . '곳' : '';
 
-        return '사용 중인 이미지라 삭제할 수 없습니다: ' . implode(', ', $shown) . $more;
+        return '사용 중인 파일이라 삭제할 수 없습니다: ' . implode(', ', $shown) . $more;
     }
 }

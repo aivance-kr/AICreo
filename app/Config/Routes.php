@@ -82,6 +82,7 @@ $routes->get('auth/social/(:segment)/callback', 'Front\SocialAuthController::cal
 
 // ─── 에디터 이미지 업로드 ─────────────────────────────────────────────────────
 $routes->post('board/image-upload', 'Front\BoardController::imageUpload');
+$routes->post('board/video-upload', 'Front\BoardController::videoUpload');
 $routes->post('board/series-suggest', 'Front\BoardController::seriesSuggest');
 $routes->post('board/ai-suggest', 'Front\BoardController::aiSuggest');
 

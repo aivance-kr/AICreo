@@ -1,3 +1,4 @@
+<?php use App\Libraries\VideoFile; ?>
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
@@ -226,15 +227,19 @@
 <?= $this->section('scripts') ?>
 <script src="<?= asset_url('hugerte/hugerte.min.js') ?>"></script>
 <script src="<?= asset_url('js/post-autosave.js') ?>"></script>
+<?php if ($authUser['loggedIn']): ?>
+<script src="<?= asset_url('js/editor-video.js') ?>"></script>
+<?php endif; ?>
 <script>
 let autosave = null;
+let editorVideo = null;
 
 hugerte.init({
     selector: '#content-editor',
     language: 'ko_KR',
     height: 400,
     plugins: 'lists link image table code codesample',
-    toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist outdent indent | blockquote hr | link image table | removeformat | codesample code',
+    toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist outdent indent | blockquote hr | link image<?= $authUser['loggedIn'] ? ' videoupload' : '' ?> table | removeformat | codesample code',
     toolbar_mode: 'wrap',
     blocks_formats: <?= json_encode(lang('Board.editorBlocks'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
     font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px',
@@ -246,6 +251,34 @@ hugerte.init({
     // 에디터 기본 스키마에는 playsinline 이 없어 저장 때 빠진다 (iPhone 이 전체 화면으로 재생) — HtmlSanitizer 와 같은 속성만 둔다
     extended_valid_elements: 'video[controls|preload|playsinline|poster|src|width|height|class|style]',
     automatic_uploads: true,
+    // 동영상 업로드는 로그인 회원만 — 버튼은 toolbar 의 videoupload
+    setup(editor) {
+        if (typeof EditorVideo !== 'function') {
+            return;
+        }
+        editorVideo = EditorVideo(editor, {
+            maxSize: <?= VideoFile::MAX_SIZE ?>,
+            messages: {
+                button: <?= json_encode(lang('Board.videoInsert'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+                onlyMp4: <?= json_encode(lang('Board.videoOnly'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+                tooLarge: <?= json_encode(lang('Board.fileSizeLimit'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+            },
+            async upload(file) {
+                const body = new FormData();
+                body.append(CSRF_FIELD_NAME, currentCsrfHash());
+                body.append('file', file);
+                const response = await fetch('/board/video-upload', { method: 'POST', body, credentials: 'same-origin' });
+                const data = await readJson(response);
+
+                applyCsrfHash(data.csrf_hash);
+                if (!response.ok || !data.location) {
+                    throw new Error(data.error || <?= json_encode(lang('Board.uploadFailed'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>);
+                }
+
+                return data.location;
+            },
+        });
+    },
     // 에디터가 준비되면 임시저장을 시작한다 (본문은 에디터가 정규화한 값을 기준으로 비교)
     init_instance_callback(editor) {
         const form = document.querySelector('form[data-autosave-key]');
@@ -278,6 +311,13 @@ hugerte.init({
 
 document.querySelector('form').addEventListener('submit', async function (event) {
     event.preventDefault();
+
+    // 업로드가 끝나기 전에 저장하면 본문에서 동영상이 빠진다
+    if (editorVideo && editorVideo.isBusy()) {
+        alert(<?= json_encode(lang('Board.videoUploading'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>);
+
+        return;
+    }
 
     try {
         await hugerte.activeEditor.uploadImages();

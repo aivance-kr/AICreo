@@ -48,6 +48,27 @@ final class MediaTest extends AdminTestCase
         ]);
     }
 
+    public function testVideoIsPlayableInLibraryButHiddenFromImagePicker(): void
+    {
+        $imageId = $this->makeMedia();
+        (new MediaModel())->insert([
+            'original_name' => 'clip.mp4',
+            'stored_name'   => 'clip123.mp4',
+            'file_path'     => 'uploads/media/clip123.mp4',
+            'file_size'     => 2048,
+            'mime_type'     => 'video/mp4',
+            'alt'           => '',
+        ]);
+
+        $body = (string) $this->withSession($this->adminSession)->get('admin/media')->getBody();
+        $this->assertStringContainsString('<video src="/uploads/media/clip123.mp4"', $body);
+        $this->assertStringNotContainsString('<img loading="lazy" src="/uploads/media/clip123.mp4"', $body);
+
+        $list = json_decode((string) $this->withSession($this->adminSession)->get('admin/media/list')->getJSON(), true);
+        $this->assertSame([$imageId], array_map(intval(...), array_column($list['items'], 'id')));
+        $this->assertSame(1, $list['totalPages']);
+    }
+
     public function testUploadWithoutFileReturnsError(): void
     {
         $result = $this->withSession($this->adminSession)->post('admin/media/upload');
@@ -152,6 +173,29 @@ final class MediaTest extends AdminTestCase
 
         $result->assertStatus(200);
         $result->assertSee('zz-board-listed.jpg');
+    }
+
+    public function testBoardTabListsAndDeletesVideo(): void
+    {
+        $path = $this->makeBoardImage('zz-board-clip.mp4');
+
+        $body = (string) $this->withSession($this->adminSession)->get('admin/media?source=board')->getBody();
+        $this->assertStringContainsString('<video src="/' . $path . '"', $body);
+
+        $this->withSession($this->adminSession)->post('admin/media/board/delete', ['path' => $path])->assertSessionHas('success');
+        $this->assertFileDoesNotExist(FCPATH . $path);
+    }
+
+    public function testBoardVideoDeleteIsBlockedWhenUsedInPost(): void
+    {
+        $path    = $this->makeBoardImage('zz-board-clip-used.mp4');
+        $boardId = (int) (new BoardModel())->getBySlug('notice')['id'];
+        (new PostModel())->insert([
+            'board_id' => $boardId, 'title' => '제목', 'content' => '<video controls src="/' . $path . '"></video>', 'author_name' => '작성자',
+        ]);
+
+        $this->withSession($this->adminSession)->post('admin/media/board/delete', ['path' => $path])->assertSessionHas('error');
+        $this->assertFileExists(FCPATH . $path);
     }
 
     public function testBoardImageDeleteRemovesUnusedFile(): void

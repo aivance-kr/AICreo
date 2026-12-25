@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Libraries\UploadFile;
+use App\Libraries\VideoFile;
 use CodeIgniter\Model;
 
 class MediaModel extends Model
@@ -22,6 +23,16 @@ class MediaModel extends Model
     public function getList(int $limit = 30, int $offset = 0): array
     {
         return $this->orderBy('id', 'DESC')->findAll($limit, $offset);
+    }
+
+    /**
+     * 다음 조회에서 동영상을 뺀다 (이미지를 고르는 화면용)
+     */
+    public function imagesOnly(): static
+    {
+        $this->notLike('file_path', '.' . VideoFile::EXTENSION, 'before');
+
+        return $this;
     }
 
     public function deleteWithFile(int $id): bool
