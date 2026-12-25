@@ -51,6 +51,17 @@ $navGroups = [
     ]],
 ];
 
+// 데모에서 막힌 화면(DemoGuardFilter)은 메뉴에도 내놓지 않는다.
+if ($isDemo ?? false) {
+    foreach ($navGroups as &$navGroup) {
+        $navGroup['items'] = array_values(array_filter(
+            $navGroup['items'],
+            static fn (array $item): bool => ! in_array($item[0], ['/admin/settings/theme', '/admin/settings/oauth', '/admin/backup'], true),
+        ));
+    }
+    unset($navGroup);
+}
+
 // 항목 하나라도 활성이면 그 그룹이 활성이다(상단바 그룹 버튼 강조용).
 $groupActive = static function (array $group): bool {
     foreach ($group['items'] as $item) {

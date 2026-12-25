@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+vendor
+writable/*
+!writable/.htaccess
+public/uploads/*
+!public/uploads/.htaccess
+.claude
+.worktrees
+node_modules
+build
+.trail
