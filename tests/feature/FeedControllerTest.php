@@ -106,6 +106,36 @@ final class FeedControllerTest extends FeatureTestCase
         $this->assertSame(2, substr_count($body, 'domain="board"'));
     }
 
+    public function testFeedSkipsInactiveOrForeignCategoryAndControlCharacters(): void
+    {
+        $boards  = new BoardModel();
+        $boardId = $boards->insert(['slug' => 'feed-cat-guard', 'name' => "제어\x0B문자 게시판"], true);
+        $otherId = $boards->insert(['slug' => 'feed-cat-other', 'name' => '다른 게시판'], true);
+
+        $categories = new BoardCategoryModel();
+        $inactiveId = $categories->insert(['board_id' => $boardId, 'slug' => 'off', 'name' => '꺼진분류', 'is_active' => 0], true);
+        $foreignId  = $categories->insert(['board_id' => $otherId, 'slug' => 'other', 'name' => '남의분류'], true);
+
+        foreach ([$inactiveId, $foreignId] as $categoryId) {
+            (new PostModel())->insert([
+                'board_id'    => $boardId,
+                'category_id' => $categoryId,
+                'title'       => '분류 가드 글',
+                'content'     => '<p>본문</p>',
+                'author_name' => '작성자',
+                'is_secret'   => 0,
+            ]);
+        }
+        LocaleCache::clearFeed();
+
+        $body = (string) $this->get('feed')->response()->getBody();
+
+        $this->assertStringContainsString('<category domain="board">제어문자 게시판</category>', $body);
+        $this->assertStringNotContainsString('꺼진분류', $body);
+        $this->assertStringNotContainsString('남의분류', $body);
+        $this->assertNotFalse(simplexml_load_string($body), '제어문자가 있어도 올바른 XML 이어야 한다');
+    }
+
     public function testFeedExcludesSecretPost(): void
     {
         $boardId = (new BoardModel())->insert([
