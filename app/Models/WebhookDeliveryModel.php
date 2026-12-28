@@ -47,7 +47,7 @@ class WebhookDeliveryModel extends Model
         try {
             $settings = (new SettingModel())->getAllAsMap();
 
-            if (! isset(self::EVENTS[$event]) || trim((string) ($settings['webhook_url'] ?? '')) === '' || ($settings['webhook_on_' . $event] ?? '1') !== '1') {
+            if (! isset(self::EVENTS[$event]) || trim((string) ($settings['webhook_url'] ?? '')) === '' || ($settings['webhook_on_' . $event] ?? '0') !== '1') {
                 return;
             }
 

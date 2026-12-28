@@ -75,7 +75,7 @@ final class WebhookTest extends DatabaseTestCase
 
     public function testSendCommandRecordsFailureWithoutThrowing(): void
     {
-        $this->configure(['webhook_url' => 'http://127.0.0.1:1/hook']);
+        $this->configure(['webhook_url' => 'https://127.0.0.1:1/hook']);
         $this->queue->enqueue('inquiry', 'x', []);
 
         command('webhook:send');

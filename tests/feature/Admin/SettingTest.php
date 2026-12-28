@@ -57,6 +57,17 @@ final class SettingTest extends AdminTestCase
         $this->assertStringNotContainsString('newsletter/subscribe', $home->getBody());
     }
 
+    public function testWebhookUrlRejectsHttpAndInternalAddress(): void
+    {
+        foreach (['http://8.8.8.8/hook', 'https://10.0.0.5/hook'] as $url) {
+            $this->withSession($this->adminSession)->post('admin/settings/notify', ['webhook_url' => $url]);
+            $this->assertNotSame($url, (new SettingModel())->getAllAsMap()['webhook_url'] ?? '');
+        }
+
+        $this->withSession($this->adminSession)->post('admin/settings/notify', ['webhook_url' => 'https://8.8.8.8/hook']);
+        $this->assertSame('https://8.8.8.8/hook', (new SettingModel())->getAllAsMap()['webhook_url'] ?? '');
+    }
+
     public function testAdminCanToggleLatestHomeNotices(): void
     {
         $result = $this->withSession($this->adminSession)->get('admin/settings/general');

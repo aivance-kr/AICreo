@@ -29,7 +29,7 @@ final class WebhookSender
      */
     public function send(string $url, array $payload): ?string
     {
-        if (! preg_match('#^https?://#i', $url)) {
+        if (! self::isSafeUrl($url)) {
             return 'invalid url';
         }
 
@@ -38,6 +38,8 @@ final class WebhookSender
             'timeout'         => self::TIMEOUT,
             'connect_timeout' => self::CONNECT_TIMEOUT,
             'http_errors'     => false,
+            // 리다이렉트로 검사를 우회해 내부 주소로 가지 못하게 한다
+            'allow_redirects' => false,
         ];
 
         try {
@@ -50,5 +52,31 @@ final class WebhookSender
         }
 
         return $status >= 200 && $status < 300 ? null : 'http ' . $status;
+    }
+
+    /**
+     * 외부 공개 주소의 https URL 인지 본다(SSRF 방지). 저장 시와 발송 직전에 모두 쓴다.
+     * 사용자 정보(user:pass@)가 있거나, 호스트가 사설·예약·루프백 IP 이거나 그런 IP 로 풀리면 거부한다.
+     * 풀리지 않는 호스트는 어차피 발송이 실패하므로 막지 않는다.
+     */
+    public static function isSafeUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+
+        if (! is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https'
+                               || ($parts['host'] ?? '') === '' || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        $host = trim($parts['host'], '[]');
+        $ips  = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : (gethostbynamel($host) ?: []);
+
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
