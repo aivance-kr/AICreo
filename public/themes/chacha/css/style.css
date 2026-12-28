@@ -299,18 +299,22 @@ html { scroll-behavior: smooth; }
 .cc-lead { display:grid;grid-template-columns:repeat(12,1fr);align-items:center;margin-top:clamp(20px,3vw,36px) }
 .cc-lead__figure { grid-column:5 / 13;grid-row:1;z-index:1;padding:12px;border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
 .cc-lead__figure img { display:block;width:100%;aspect-ratio:16 / 10.5;object-fit:contain;border-radius:10px;background:var(--cc-bg) }
-.cc-lead__panel { grid-column:1 / 8;grid-row:1;z-index:2;padding:clamp(24px,3.4vw,44px);border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
-.cc-lead--noimage .cc-lead__panel { grid-column:1 / 13 }
+.cc-lead__panel { grid-column:1 / 8;grid-row:1;z-index:2;display:flex;flex-direction:column;justify-content:center;aspect-ratio:16 / 10.5;padding:clamp(24px,3.4vw,44px);border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
+.cc-lead--noimage .cc-lead__panel { grid-column:1 / 13;aspect-ratio:auto }
 .cc-lead h2 { margin:10px 0 0;font:900 clamp(27px,3.6vw,40px)/1.36 var(--cc-serif);letter-spacing:-.01em }
 .cc-lead h2 a { color:var(--cc-ink) }
 .cc-lead h2 a:hover { color:var(--cc-orange-text) }
+/* 글 영역은 글 길이와 무관하게 이미지와 같은 비율로 고정 — 제목·요약은 줄 수를 잘라 넘치지 않게 */
+.cc-lead h2, .cc-lead__deck { display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden }
+.cc-lead h2 { -webkit-line-clamp:3 }
+.cc-lead__deck { -webkit-line-clamp:4 }
 .cc-lead__deck { margin:14px 0 0;color:var(--cc-muted);font-size:16px;line-height:1.8 }
 .cc-lead__meta { display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--cc-line);color:var(--cc-muted);font-size:13px }
 .cc-lead__read { margin-left:auto }
 @media (max-width: 720px) {
     .cc-lead { grid-template-columns:minmax(0,1fr) }
     .cc-lead__figure { grid-column:1;grid-row:1 }
-    .cc-lead__panel { grid-column:1;grid-row:2;margin:-36px 12px 0 }
+    .cc-lead__panel { grid-column:1;grid-row:2;margin:-36px 12px 0;aspect-ratio:auto }
     .cc-lead--noimage .cc-lead__panel { grid-row:1;margin:0 }
 }
 
