@@ -10,9 +10,9 @@ $dayPart = static fn (string $at): string => date('n월 j일', (int) strtotime($
 $lead   = $latestBlogPosts[0] ?? null;
 $leadId = $lead !== null ? (int) $lead['id'] : 0;
 
-// 함께 읽을 글: 인기 글 우선, 모자라면 최신 글로 채운다(대표 글·같은 글은 제외)
+// 함께 읽을 글: 대표 글과 같은 분류의 최근 글 우선, 모자라면 인기 글·최신 글로 채운다(대표 글·같은 글은 제외)
 $pair = [];
-foreach (array_merge($popularPosts ?? [], $latestBlogPosts) as $candidate) {
+foreach (array_merge($leadCategoryPosts ?? [], $popularPosts ?? [], $latestBlogPosts) as $candidate) {
     if ((int) $candidate['id'] !== $leadId) {
         $pair[(int) $candidate['id']] ??= $candidate;
     }
