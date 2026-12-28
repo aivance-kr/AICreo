@@ -271,6 +271,7 @@ return [
     'chachaShelfNote'          => '시리즈 책등',
     'chachaShelfTitle'         => '기록보관소 서가',
     'chachaShowAll'            => '전체 보기',
+    'chachaRead'               => '읽기',
     'chachaSubscribe'          => '구독',
     'chachaTalkNote'           => '읽고 남긴 말들',
     'chachaTalkTitle'          => '최근 댓글',

@@ -93,6 +93,23 @@ final class ChachaThemeTest extends FeatureTestCase
         $this->assertStringNotContainsString('href="/series/s1"', $body);
     }
 
+    public function testHomeLeadShowsNewestPostWithImageAndExcerptOnce(): void
+    {
+        $this->insertPost(['title' => '예전 글', 'created_at' => '2026-01-01 09:00:00']);
+        $this->insertPost([
+            'title'      => '가장 새 글',
+            'content'    => '<p>차차가 창가에서 낮잠을 잔다.</p><img src="/uploads/editor/nap.jpg" alt="">',
+            'created_at' => '2026-02-01 09:00:00',
+        ]);
+
+        $body = html_entity_decode((string) $this->get('/')->getBody());
+
+        $this->assertMatchesRegularExpression('/<article class="cc-lead">.*?가장 새 글/s', $body);
+        $this->assertStringContainsString('src="/uploads/editor/nap.jpg"', $body);
+        $this->assertStringContainsString('차차가 창가에서 낮잠을 잔다.', $body);
+        $this->assertSame(1, substr_count($body, '>가장 새 글<'));
+    }
+
     public function testHomeShowsRecentPublicCommentsOnly(): void
     {
         $postId   = $this->insertPost(['title' => '댓글 달린 글']);

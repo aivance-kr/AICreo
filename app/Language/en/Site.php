@@ -271,6 +271,7 @@ return [
     'chachaShelfNote'          => 'Series spines',
     'chachaShelfTitle'         => 'Archive shelf',
     'chachaShowAll'            => 'View all',
+    'chachaRead'               => 'Read',
     'chachaSubscribe'          => 'Subscribe',
     'chachaTalkNote'           => 'Words left after reading',
     'chachaTalkTitle'          => 'Recent comments',

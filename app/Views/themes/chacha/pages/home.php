@@ -6,15 +6,24 @@ $postUrl = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
 $ts      = static fn (string $at): int => (int) strtotime($at);
 $dayPart = static fn (string $at): string => date('n월 j일', (int) strtotime($at)) . ' ' . lang((int) date('G', (int) strtotime($at)) < 12 ? 'Site.chachaAm' : 'Site.chachaPm');
 
-// 인기 글 우선, 모자라면 최신 글로 채운다(같은 글은 한 번만)
+// 맨 위 대표 글 = 가장 최신 글 1편
+$lead   = $latestBlogPosts[0] ?? null;
+$leadId = $lead !== null ? (int) $lead['id'] : 0;
+
+// 함께 읽을 글: 인기 글 우선, 모자라면 최신 글로 채운다(대표 글·같은 글은 제외)
 $pair = [];
 foreach (array_merge($popularPosts ?? [], $latestBlogPosts) as $candidate) {
-    $pair[(int) $candidate['id']] ??= $candidate;
+    if ((int) $candidate['id'] !== $leadId) {
+        $pair[(int) $candidate['id']] ??= $candidate;
+    }
 }
-$pair  = array_slice(array_values($pair), 0, 2);
-$index = array_slice($latestBlogPosts, 0, 5);
+$pair    = array_slice(array_values($pair), 0, 2);
+$shownId = array_merge([$leadId], array_map(static fn (array $p): int => (int) $p['id'], $pair));
 
-$ids          = array_map(static fn (array $p): int => (int) $p['id'], array_merge($pair, $index));
+// 최신 글 목차: 위에서 이미 보인 글은 빼고 5편
+$index = array_slice(array_values(array_filter($latestBlogPosts, static fn (array $p): bool => ! in_array((int) $p['id'], $shownId, true))), 0, 5);
+
+$ids          = array_map(static fn (array $p): int => (int) $p['id'], array_merge($lead !== null ? [$lead] : [], $pair, $index));
 $seriesTitles = $ids === [] ? [] : (new \App\Models\SeriesModel())->titlesForPosts($ids);
 $kicker       = static fn (array $p): string => (string) ($seriesTitles[(int) $p['id']] ?? $p['category_name'] ?? $p['board_name'] ?? '');
 
@@ -30,6 +39,26 @@ $tailRule = static fn (bool $green): string => $green
     : '<div class="cc-tail-rule" aria-hidden="true"><svg class="cc-tail-rule__line" viewBox="0 0 600 16" preserveAspectRatio="none"><path d="M0 10 C 110 2, 220 15, 330 8 S 520 3, 600 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".65"/></svg><svg class="cc-paw-end"><use href="#cc-paw" fill="currentColor"/></svg></div>';
 $listHref = isset($latestBlogPosts[0]) ? '/board/' . $latestBlogPosts[0]['board_slug'] : '';
 ?>
+
+<?php if ($lead !== null): ?>
+    <?php $leadThumb = \App\Models\PostModel::extractThumbnail($lead['content']); ?>
+<article class="cc-lead<?= $leadThumb ? '' : ' cc-lead--noimage' ?>">
+    <?php if ($leadThumb): ?>
+    <a class="cc-lead__figure" href="<?= esc($postUrl($lead), 'attr') ?>" tabindex="-1" aria-hidden="true"><img src="<?= esc($leadThumb, 'attr') ?>" alt=""></a>
+    <?php endif; ?>
+    <div class="cc-lead__panel">
+        <?php if ($kicker($lead) !== ''): ?><div class="cc-kicker"><?= esc($kicker($lead)) ?></div><?php endif; ?>
+        <h2><a href="<?= esc($postUrl($lead), 'attr') ?>"><?= esc($lead['title']) ?></a></h2>
+        <?php if (empty($lead['is_secret'])): ?><p class="cc-lead__deck"><?= esc(post_excerpt($lead['content'] ?? '', 140)) ?></p><?php endif; ?>
+        <p class="cc-lead__meta">
+            <time datetime="<?= esc(date('Y-m-d', $ts((string) $lead['created_at'])), 'attr') ?>"><?= esc(date('Y년 n월 j일', $ts((string) $lead['created_at']))) ?></time>
+            <span><?= esc(lang('Site.readingTime', [(string) post_read_minutes($lead['content'] ?? '')])) ?></span>
+            <a class="cc-btn cc-btn--primary cc-lead__read" href="<?= esc($postUrl($lead), 'attr') ?>" aria-label="<?= esc(lang('Site.chachaRead') . ' — ' . $lead['title'], 'attr') ?>"><?= esc(lang('Site.chachaRead')) ?> →</a>
+        </p>
+    </div>
+</article>
+<?= $tailRule(false) ?>
+<?php endif; ?>
 
 <?= view('components/ad_slot', ['ads' => $homeTopAds ?? [], 'slot' => 'home_top']) ?>
 
