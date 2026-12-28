@@ -110,6 +110,21 @@ final class ChachaThemeTest extends FeatureTestCase
         $this->assertSame(1, substr_count($body, '>가장 새 글<'));
     }
 
+    public function testHomeLeadHidesSecretPostImageAndExcerpt(): void
+    {
+        $this->insertPost([
+            'title'     => '비밀 새 글',
+            'content'   => '<p>숨길 본문</p><img src="/uploads/editor/secret.jpg" alt="">',
+            'is_secret' => 1,
+        ]);
+
+        $body = html_entity_decode((string) $this->get('/')->getBody());
+
+        $this->assertStringNotContainsString('비밀 새 글', $body);
+        $this->assertStringNotContainsString('secret.jpg', $body);
+        $this->assertStringNotContainsString('숨길 본문', $body);
+    }
+
     public function testHomeShowsRecentPublicCommentsOnly(): void
     {
         $postId   = $this->insertPost(['title' => '댓글 달린 글']);

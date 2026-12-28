@@ -41,7 +41,7 @@ $listHref = isset($latestBlogPosts[0]) ? '/board/' . $latestBlogPosts[0]['board_
 ?>
 
 <?php if ($lead !== null): ?>
-    <?php $leadThumb = \App\Models\PostModel::extractThumbnail($lead['content']); ?>
+    <?php $leadThumb = empty($lead['is_secret']) ? \App\Models\PostModel::extractThumbnail($lead['content']) : null; // 비밀글은 본문 이미지도 감춘다 ?>
 <article class="cc-lead<?= $leadThumb ? '' : ' cc-lead--noimage' ?>">
     <?php if ($leadThumb): ?>
     <a class="cc-lead__figure" href="<?= esc($postUrl($lead), 'attr') ?>" tabindex="-1" aria-hidden="true"><img src="<?= esc($leadThumb, 'attr') ?>" alt=""></a>
