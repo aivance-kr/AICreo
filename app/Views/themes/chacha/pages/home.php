@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <?php
-// 시안 순서: 함께 읽을 글(2편) → 최신 글 목차 → 광고 → 기록보관소 서가 → 최근 댓글. 데이터가 없으면 구역째 숨긴다.
+// 순서: 대표 글(최신 1편, 사용자 요청) → 함께 읽을 글(2편) → 최신 글 목차 → 광고 → 기록보관소 서가 → 최근 댓글. 데이터가 없으면 구역째 숨긴다.
 $postUrl = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . $p['id'];
 $ts      = static fn (string $at): int => (int) strtotime($at);
 $dayPart = static fn (string $at): string => date('n월 j일', (int) strtotime($at)) . ' ' . lang((int) date('G', (int) strtotime($at)) < 12 ? 'Site.chachaAm' : 'Site.chachaPm');
