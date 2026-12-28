@@ -81,9 +81,9 @@ p { margin-bottom: 0; }
 .post-toc { background: var(--vl-card); border: 1.5px solid var(--vl-line); border-radius: 16px; padding: 18px 20px; }
 .post-toc summary { font-size: 13px; font-weight: 800; letter-spacing: .06em; }
 .post-toc a { color: var(--vl-ink2); font-size: 14px; }
-/* 1400~1603px 에서는 고정 목차가 우측 레일을 덮으므로, 겹치는 만큼 글 영역을 왼쪽으로 옮긴다. */
-@media (min-width: 1400px) and (max-width: 1603.98px) {
-    .vl-article:has(.post-toc) { position: relative; right: calc(802px - 50vw); }
+/* 글 영역이 전체 폭이라 1400~1659px 에서는 고정 목차가 본문을 덮으므로, 이 구간은 목차를 본문 위에 둔다. */
+@media (min-width: 1400px) and (max-width: 1659.98px) {
+    .vl-article .post-toc { margin-bottom: 1rem; max-height: none; overflow: visible; position: static; width: auto; }
 }
 .velvet-main .post-progress__bar { background: var(--vl-gold); }
 
@@ -264,7 +264,7 @@ section{margin-top:44px}
 .vl-pagination button:disabled,.vl-pagination a:disabled{opacity:.4;cursor:default}
 .vl-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--vl-wine-text),var(--vl-gold)); width:0;z-index:80;display:none}
 body.vl-reading .vl-progress{display:block}
-.vl-article{max-width:760px;margin:38px auto 0}
+.vl-article{margin:38px 0 0}
 .vl-article .vl-cat-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .vl-article h2,.vl-article h1.post-title{font-family:"Noto Serif KR",serif;font-weight:900;letter-spacing:-.01em;line-height:1.3; font-size:clamp(30px,4.6vw,46px);margin:14px 0 12px}
 .vl-article .vl-subtitle{font-size:17px;color:var(--vl-muted);margin:0 0 18px}
