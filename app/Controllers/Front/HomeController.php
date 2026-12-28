@@ -38,6 +38,12 @@ class HomeController extends BaseController
         $blogPostLimit   = min(100, max(1, (int) ($this->viewData['settings']['blog_home_post_limit'] ?? 10)));
         $latestBlogPosts = $isBlogTheme ? $postModel->getLatestPublic($blogPostLimit, $this->request->getLocale()) : [];
 
+        // 대표 글(최신 1편)과 같은 분류의 최근 공개 글 — 차차 테마 "함께 읽을 글"에 쓴다. 분류가 없거나 꺼져 있으면 빈 배열.
+        $lead              = $latestBlogPosts[0] ?? null;
+        $leadCategoryPosts = ($lead !== null && $lead['category_id'] !== null && ($lead['category_name'] ?? null) !== null)
+            ? $postModel->getLatestPublic(2, $this->request->getLocale(), (int) $lead['category_id'], (int) $lead['id'])
+            : [];
+
         // 블로그형 테마의 홈에 공급하는 공개 시리즈 (최근 글 순). 가공·개수 제한은 테마가 한다.
         $homeSeries = $isBlogTheme ? (new SeriesModel())->listPublic() : [];
 
@@ -76,6 +82,7 @@ class HomeController extends BaseController
             ],
             'latestPosts'       => $latestPosts,
             'latestBlogPosts'   => $latestBlogPosts,
+            'leadCategoryPosts' => $leadCategoryPosts,
             'homeSeries'        => $homeSeries,
             'recentComments'    => $recentComments,
             'showLatestNotices' => $showLatestNotices,
