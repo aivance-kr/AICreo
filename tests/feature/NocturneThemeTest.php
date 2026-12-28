@@ -150,6 +150,26 @@ final class NocturneThemeTest extends FeatureTestCase
         $this->assertStringContainsString('id="comments"', $body);
     }
 
+    public function testSeriesRailStartsBesideTitleAndHoldsEverySeries(): void
+    {
+        $id = $this->insertPost(['title' => '두 시리즈 글']);
+        $this->makeSeries('파는 일', 'sell', [$id]);
+        $this->makeSeries('만드는 일', 'make', [$id]);
+
+        $body = (string) $this->get('/board/notice/' . $id)->getBody();
+
+        // 글 머리가 격자 안에 있어야 레일이 제목 높이에서 시작한다
+        $grid = strpos($body, 'class="nc-artgrid"');
+        $head = strpos($body, 'class="nc-arthead"');
+        $this->assertIsInt($grid);
+        $this->assertIsInt($head);
+        $this->assertLessThan($head, $grid);
+
+        // 시리즈가 여럿이어도 고정되는 레일은 하나다
+        $this->assertSame(1, substr_count($body, 'class="nc-rail"'));
+        $this->assertSame(2, substr_count($body, 'class="nc-railbox"'));
+    }
+
     private function boardId(): int
     {
         return (int) (new BoardModel())->getBySlug('notice')['id'];
