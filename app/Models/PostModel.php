@@ -86,7 +86,7 @@ class PostModel extends Model
      *
      * @return list<array<string, mixed>>
      */
-    public function getLatestPublic(int $limit, ?string $locale = null): array
+    public function getLatestPublic(int $limit, ?string $locale = null, ?int $categoryId = null, int $excludeId = 0): array
     {
         $builder = $this->select('posts.*, ' . self::BOARD_NAME_SQL . ' AS board_name, boards.slug AS board_slug, users.nickname AS user_nickname, board_categories.name AS category_name', false)
             ->join('boards', 'boards.id = posts.board_id', 'inner')
@@ -98,6 +98,14 @@ class PostModel extends Model
             ->where('boards.is_active', 1)
             ->where('boards.read_permission', 'guest');
         $this->filterLocale($builder, $locale);
+
+        // 같은 분류 글만(차차 테마 "함께 읽을 글") — 꺼진 분류는 위 join 에서 빠지므로 이름으로 확인
+        if ($categoryId !== null) {
+            $builder->where('posts.category_id', $categoryId)->where('board_categories.id IS NOT NULL', null, false);
+        }
+        if ($excludeId > 0) {
+            $builder->where('posts.id !=', $excludeId);
+        }
 
         return $builder->orderBy('posts.id', 'DESC')->findAll($limit);
     }

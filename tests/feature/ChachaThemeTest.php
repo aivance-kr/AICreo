@@ -93,6 +93,41 @@ final class ChachaThemeTest extends FeatureTestCase
         $this->assertStringNotContainsString('href="/series/s1"', $body);
     }
 
+    public function testHomePairShowsNewestPostsInLeadCategory(): void
+    {
+        $nap   = (int) (new BoardCategoryModel())->insert(['board_id' => $this->boardId(), 'name' => '낮잠']);
+        $other = (int) (new BoardCategoryModel())->insert(['board_id' => $this->boardId(), 'name' => '산책']);
+        $this->insertPost(['title' => '낮잠 오래된 글', 'category_id' => $nap]);
+        $this->insertPost(['title' => '낮잠 둘째 글', 'category_id' => $nap]);
+        $this->insertPost(['title' => '낮잠 첫째 글', 'category_id' => $nap]);
+        $this->insertPost(['title' => '산책 글', 'category_id' => $other]);
+        $this->insertPost(['title' => '분류 없는 글']);
+        $this->insertPost(['title' => '대표 낮잠 글', 'category_id' => $nap]);
+
+        $body = html_entity_decode((string) $this->get('/')->getBody());
+        $this->assertSame(1, preg_match('/<div class="cc-pair">(.*?)<\/section>/s', $body, $m));
+
+        $this->assertStringContainsString('낮잠 첫째 글', $m[1]);
+        $this->assertStringContainsString('낮잠 둘째 글', $m[1]);
+        $this->assertStringNotContainsString('산책 글', $m[1]);
+        $this->assertStringNotContainsString('분류 없는 글', $m[1]);
+        $this->assertStringNotContainsString('대표 낮잠 글', $m[1]);
+    }
+
+    public function testHomePairFillsWithOtherPostsWhenCategoryIsShort(): void
+    {
+        $nap = (int) (new BoardCategoryModel())->insert(['board_id' => $this->boardId(), 'name' => '낮잠']);
+        $this->insertPost(['title' => '분류 없는 글']);
+        $this->insertPost(['title' => '낮잠 이전 글', 'category_id' => $nap]);
+        $this->insertPost(['title' => '대표 낮잠 글', 'category_id' => $nap]);
+
+        $body = html_entity_decode((string) $this->get('/')->getBody());
+        $this->assertSame(1, preg_match('/<div class="cc-pair">(.*?)<\/section>/s', $body, $m));
+
+        $this->assertSame(2, substr_count($m[1], '<article class="cc-pair-card'));
+        $this->assertMatchesRegularExpression('/낮잠 이전 글.*분류 없는 글/s', $m[1]);
+    }
+
     public function testHomeLeadShowsNewestPostWithImageAndExcerptOnce(): void
     {
         $this->insertPost(['title' => '예전 글', 'created_at' => '2026-01-01 09:00:00']);
