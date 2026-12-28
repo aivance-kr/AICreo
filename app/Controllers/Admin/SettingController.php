@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Libraries\ThemeContentInspector;
+use App\Libraries\WebhookSender;
 use App\Models\AdminLogModel;
 use App\Models\SettingModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -221,8 +222,8 @@ class SettingController extends BaseController
         if (array_key_exists('webhook_url', $postData)) {
             $url = trim((string) $postData['webhook_url']);
 
-            if ($url !== '' && (! preg_match('#^https?://#i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false)) {
-                return redirect()->back()->withInput()->with('error', '웹훅 URL 은 http:// 또는 https:// 로 시작하는 올바른 주소여야 합니다.');
+            if ($url !== '' && ! WebhookSender::isSafeUrl($url)) {
+                return redirect()->back()->withInput()->with('error', '웹훅 URL 은 https:// 로 시작하는 공개된 외부 주소여야 합니다(내부망·사용자 정보 포함 주소, 조회되지 않는 도메인 불가).');
             }
             $postData['webhook_url'] = $url;
         }

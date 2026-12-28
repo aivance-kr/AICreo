@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Controllers\Front\NewsletterController;
+use App\Models\SettingModel;
 use App\Models\SubscriberModel;
+use App\Models\WebhookDeliveryModel;
 use CodeIgniter\Config\Factories;
 use Tests\Support\FeatureTestCase;
 
@@ -38,6 +40,17 @@ final class NewsletterControllerTest extends FeatureTestCase
         $row = $this->model->where('email', 'reader@example.com')->first();
         $this->assertNotNull($row);
         $this->assertSame(SubscriberModel::STATUS_PENDING, $row['status']);
+    }
+
+    public function testWebhookPayloadMasksSubscriberEmail(): void
+    {
+        (new SettingModel())->saveSettings(['webhook_url' => 'https://hooks.example/x', 'webhook_on_subscriber' => '1']);
+
+        $this->post('newsletter/subscribe', ['email' => 'reader@example.com']);
+
+        $payload = (string) (new WebhookDeliveryModel())->first()['payload'];
+        $this->assertStringContainsString('r***@example.com', $payload);
+        $this->assertStringNotContainsString('reader@example.com', $payload);
     }
 
     public function testInvalidEmailIsRejected(): void
