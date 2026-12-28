@@ -297,9 +297,9 @@ html { scroll-behavior: smooth; }
 }
 /* 홈 대표 글 — 가장 최신 글 1편 (이미지 매트 + 겹치는 글 패널) */
 .cc-lead { display:grid;grid-template-columns:repeat(12,1fr);align-items:center;gap:clamp(16px,2vw,24px);margin-top:clamp(20px,3vw,36px) }
-.cc-lead__figure { grid-column:6 / 13;grid-row:1;z-index:1;padding:12px;border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
+.cc-lead__figure { grid-column:8 / 13;grid-row:1;z-index:1;padding:12px;border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
 .cc-lead__figure img { display:block;width:100%;aspect-ratio:16 / 10.5;object-fit:contain;border-radius:10px;background:var(--cc-bg) }
-.cc-lead__panel { grid-column:1 / 6;grid-row:1;z-index:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,3.4vw,44px);border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
+.cc-lead__panel { grid-column:1 / 8;grid-row:1;z-index:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,3.4vw,44px);border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
 .cc-lead--noimage .cc-lead__panel { grid-column:1 / 13;aspect-ratio:auto }
 .cc-lead h2 { margin:10px 0 0;font:900 clamp(27px,3.6vw,40px)/1.36 var(--cc-serif);letter-spacing:-.01em }
 .cc-lead h2 a { color:var(--cc-ink) }
