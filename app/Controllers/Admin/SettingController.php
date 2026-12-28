@@ -223,7 +223,7 @@ class SettingController extends BaseController
             $url = trim((string) $postData['webhook_url']);
 
             if ($url !== '' && ! WebhookSender::isSafeUrl($url)) {
-                return redirect()->back()->withInput()->with('error', '웹훅 URL 은 https:// 로 시작하는 공개된 외부 주소여야 합니다(내부망·사용자 정보 포함 주소 불가).');
+                return redirect()->back()->withInput()->with('error', '웹훅 URL 은 https:// 로 시작하는 공개된 외부 주소여야 합니다(내부망·사용자 정보 포함 주소, 조회되지 않는 도메인 불가).');
             }
             $postData['webhook_url'] = $url;
         }
