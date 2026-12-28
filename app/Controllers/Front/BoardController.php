@@ -11,6 +11,7 @@ use App\Libraries\HtmlSanitizer;
 use App\Libraries\OgImageGenerator;
 use App\Libraries\Seo\Alternates;
 use App\Libraries\Seo\JsonLdBuilder;
+use App\Libraries\ThemeView;
 use App\Libraries\TranslationManager;
 use App\Models\AdminLogModel;
 use App\Models\AdModel;
@@ -271,6 +272,11 @@ class BoardController extends BaseController
             ];
         }
 
+        // 블로그형 테마의 글 읽기 레일(블로그 전체 최신 댓글)
+        $recentComments = ThemeView::isBlogTheme($this->viewData['settings']['active_theme'] ?? 'default')
+            ? model(PostCommentModel::class)->getRecentPublic(4, $this->request->getLocale())
+            : [];
+
         return $this->render('board/view', [
             'board'               => $board,
             'post'                => $post,
@@ -284,6 +290,7 @@ class BoardController extends BaseController
             'nextPost'            => $nextPost,
             'seriesNavs'          => $seriesNavs,
             'relatedPosts'        => $noindex ? [] : $this->postModel->getRelated($postId),
+            'recentComments'      => $recentComments,
             'postTopAds'          => $adModel->getActiveByPosition('post_top'),
             'postBotAds'          => $adModel->getActiveByPosition('post_bottom'),
             'guestCommentCaptcha' => $guestCommentCaptcha,
