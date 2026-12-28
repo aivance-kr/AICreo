@@ -223,9 +223,9 @@ p { margin-bottom: 0; }
 .post-toc { background: var(--nc-card); border: 1.5px solid var(--nc-line); border-radius: 16px; padding: 18px 20px; }
 .post-toc summary { font-size: 13px; font-weight: 800; letter-spacing: .06em; }
 .post-toc a { color: var(--nc-ink2); font-size: 14px; }
-/* 1400~1603px 에서는 고정 목차가 우측 레일을 덮으므로, 겹치는 만큼 글 영역을 왼쪽으로 옮긴다. */
-@media (min-width: 1400px) and (max-width: 1603.98px) {
-    .nc-article:has(.post-toc) { position: relative; right: calc(802px - 50vw); }
+/* 1400~1719px 에서는 고정 목차가 우측 시리즈 레일을 덮으므로, 레일이 있으면 목차를 본문 위에 둔다. */
+@media (min-width: 1400px) and (max-width: 1719.98px) {
+    .nc-article:has(.nc-railbox) .post-toc { margin-bottom: 1rem; max-height: none; overflow: visible; position: static; width: auto; }
 }
 .nocturne-main .post-progress__bar { background: var(--nc-ochre); }
 
@@ -497,7 +497,7 @@ body { --nc-line-soft: #e9e2d2; --nc-btn: #22314a; --nc-btn-ink: #f7f3ea; --nc-s
 .nc-actionbar form { display: inline-flex; }
 
 /* 글 머리 */
-.nc-arthead { margin-top: 0; max-width: 820px; padding: 26px 0 0; }
+.nc-arthead { grid-area: head; margin-top: 0; min-width: 0; max-width: 820px; padding: 26px 0 0; }
 .nc-arthead .nc-cat a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .nc-arthead .post-title { font: 700 clamp(30px, 4.6vw, 46px)/1.35 var(--nc-serif); letter-spacing: -.01em; margin: 14px 0 0; }
 .nc-arthead__meta { align-items: center; display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
@@ -508,7 +508,8 @@ body { --nc-line-soft: #e9e2d2; --nc-btn: #22314a; --nc-btn-ink: #f7f3ea; --nc-s
 .nc-arttags a:hover { border-color: var(--nc-ochre); color: var(--nc-ochre-text); }
 
 /* 본문·레일 격자 */
-.nc-artgrid { gap: 0 56px; grid-template-columns: minmax(0, 1fr) 272px; justify-content: stretch; margin-top: 14px; }
+.nc-artgrid { gap: 0 56px; grid-template-columns: minmax(0, 1fr) 272px; justify-content: stretch; margin-top: 0; }
+.nc-artgrid__top { margin-top: 14px; }
 .nocturne-main .post-content { color: var(--nc-ink2); counter-reset: nc-h; font-size: 17px; line-height: 1.95; max-width: 44em; }
 .nocturne-main .post-content p { margin-bottom: 1.35em; }
 .nocturne-main .post-content > p:first-of-type::first-letter { color: var(--nc-smoke); font: 900 2.6em/1 var(--nc-serif); padding: 6px 12px 0 0; }
@@ -521,8 +522,9 @@ body { --nc-line-soft: #e9e2d2; --nc-btn: #22314a; --nc-btn-ink: #f7f3ea; --nc-s
 .nocturne-main .post-content :not(pre) > code { background: var(--nc-ochre-pale); border-radius: 6px; color: var(--nc-ochre-text); font-family: var(--nc-mono); font-size: .86em; padding: 2px 7px; }
 [data-bs-theme="dark"] .nocturne-main .post-content :not(pre) > code { background: #2a2417; }
 .nocturne-main .post-content pre { box-shadow: var(--nc-shadow-sm); font-family: var(--nc-mono); font-size: 13.5px; line-height: 1.75; margin: 2em 0; padding: 20px 22px; }
-.nc-rail { background: none; display: block; max-height: none; overflow: visible; padding-top: 34px; position: static; top: auto; }
-.nc-railbox { position: sticky; top: 86px; }
+/* 시리즈가 여럿이면 상자끼리 겹치므로 상자가 아니라 레일 전체를 고정하고, 화면보다 길면 레일 안에서 스크롤한다. */
+.nc-rail { background: none; display: flex; gap: 34px; margin-top: 26px; max-height: calc(100vh - 110px); overflow-y: auto; position: sticky; scrollbar-color: var(--nc-line) transparent; scrollbar-width: thin; top: 86px; }
+.nc-railbox { flex: none; }
 .nc-railbox h4 { color: var(--nc-ochre-text); font-size: 12.5px; font-weight: 700; letter-spacing: .16em; margin: 0 0 6px; }
 .nc-railbox__name { font: 700 19px/1.45 var(--nc-serif); margin: 0 0 16px; }
 .nc-railbox__name a:hover { color: var(--nc-ochre-text); }
@@ -559,10 +561,6 @@ body { --nc-line-soft: #e9e2d2; --nc-btn: #22314a; --nc-btn-ink: #f7f3ea; --nc-s
 .nc-comment-form__row { display: flex; justify-content: flex-end; margin-top: 10px; }
 .nc-comment-form__row button { background: var(--nc-btn); border: 0; border-radius: 999px; color: var(--nc-btn-ink); font-size: 14px; font-weight: 700; min-height: 40px; padding: 9px 22px; }
 
-@media (max-width: 900px) {
-    .nc-artgrid { gap: 10px; grid-template-columns: minmax(0, 1fr); }
-    .nc-railbox { position: static; }
-}
 @media (max-width: 760px) {
     .nc-rows li.nc-row { gap: 6px; grid-template-columns: 1fr; padding: 20px 4px; }
     .nc-row__tag { justify-self: start; }
@@ -627,8 +625,11 @@ body { --nc-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospac
 .nc-footer .site-footer__newsletter + .site-footer__info { margin-top: 18px; }
 
 /* 글 하단 — 시안: 이전/다음 글 → 목록·글쓰기 줄 순서, 둘 다 레일 밑 전체폭. 관련 글·댓글은 820px */
-.nc-artgrid { grid-template-areas: "top rail"; }
-@media (max-width: 1020px) { .nc-artgrid { grid-template-areas: "top" "rail"; } }
+.nc-artgrid { grid-template-areas: "head rail" "top rail"; grid-template-rows: auto 1fr; }
+@media (max-width: 1020px) {
+    .nc-artgrid { gap: 10px; grid-template-areas: "head" "top" "rail"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    .nc-rail { max-height: none; overflow: visible; position: static; }
+}
 .nc-artbottom { min-width: 0; }
 .nc-artbottom > .nc-actionbar--foot { margin-top: 26px; }
 .nc-artbottom > .post-section { max-width: 820px; }

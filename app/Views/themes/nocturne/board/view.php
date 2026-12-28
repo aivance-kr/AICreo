@@ -51,6 +51,7 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
     <?= $postActions ?>
 </div>
 
+<div class="nc-artgrid">
 <header class="nc-arthead">
     <p class="nc-cat">
         <?php $catParts = []; ?>
@@ -78,7 +79,6 @@ $pUrl    = static fn (array $p): string => '/board/' . $p['board_slug'] . '/' . 
     <?php endif; ?>
 </header>
 
-<div class="nc-artgrid">
     <div class="nc-artgrid__top">
 <article class="post">
     <div class="post-body">
