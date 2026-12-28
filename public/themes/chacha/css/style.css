@@ -321,6 +321,8 @@ html { scroll-behavior: smooth; }
 
 /* ───── 시안에 없는 앱 요소 (드롭다운·토글·갤러리·폼 등) — 시안 토큰만 사용 ───── */
 .cc-menubar { position: relative; z-index: 40; }
+/* 시트 자식이 모두 z-index:1 이라 뒤에 오는 본문이 드롭다운을 덮는다 — 헤더를 위로 */
+.cc-sheet > .cc-header { z-index: 2; }
 .cc-nav__item { flex: none; position: relative; display: inline-flex; align-items: center; }
 .cc-drop { background: var(--cc-surface); border: 1px solid var(--cc-line); border-radius: 12px; box-shadow: var(--cc-shadow); left: 0; opacity: 0; padding: 8px; pointer-events: none; position: absolute; top: calc(100% + 8px); transform: translateY(-4px); transition: opacity .16s, transform .16s, visibility .16s; visibility: hidden; width: 232px; z-index: 45; }
 .cc-drop::before { content: ""; height: 10px; left: 0; position: absolute; right: 0; top: -10px; }
