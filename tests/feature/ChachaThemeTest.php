@@ -194,6 +194,67 @@ final class ChachaThemeTest extends FeatureTestCase
         $this->assertStringNotContainsString('cc-latest-block', $body);
     }
 
+    public function testViewShowsListLinkAndPrevBeforeNext(): void
+    {
+        $prev = $this->insertPost(['title' => '앞 글']);
+        $id   = $this->insertPost(['title' => '가운데 글']);
+        $this->insertPost(['title' => '뒤 글']);
+
+        $body = (string) $this->get('/board/notice/' . $id)->getBody();
+
+        $this->assertStringContainsString('class="cc-list-back"', $body);
+        $this->assertMatchesRegularExpression('#class="cc-list-back">\s*<a class="cc-action-btn" href="/board/notice"#', $body);
+        $prevAt = strpos($body, 'rel="prev"');
+        $nextAt = strpos($body, 'rel="next"');
+        $this->assertIsInt($prevAt);
+        $this->assertIsInt($nextAt);
+        // 이전 글이 왼쪽(먼저), 다음 글이 오른쪽
+        $this->assertLessThan($nextAt, $prevAt);
+        $this->assertStringContainsString('/board/notice/' . $prev, $body);
+    }
+
+    public function testViewShowsOwnerActionsForAdmin(): void
+    {
+        $id = $this->insertPost(['title' => '수정할 글']);
+
+        $body = (string) $this->withSession(['user_id' => 1, 'user_nickname' => '웅파', 'user_role' => 'admin'])
+            ->get('/board/notice/' . $id)->getBody();
+
+        // 제목 아래·본문 끝 행동줄 두 곳에 수정·삭제
+        $this->assertSame(2, substr_count($body, 'href="/board/notice/' . $id . '/edit'));
+        $this->assertSame(2, substr_count($body, 'action="/board/notice/' . $id . '/delete'));
+    }
+
+    public function testListShowsWriteButtonOnlyWhenLoggedIn(): void
+    {
+        $this->assertStringNotContainsString('href="/board/notice/write"', (string) $this->get('/board/notice')->getBody());
+
+        $body = (string) $this->withSession(['user_id' => 1, 'user_nickname' => '웅파', 'user_role' => 'admin'])
+            ->get('/board/notice')->getBody();
+        $this->assertStringContainsString('href="/board/notice/write"', $body);
+    }
+
+    /**
+     * 닫히지 않은 주석이 뒤따르는 @media 시작을 삼키면 모바일 규칙이 데스크톱에 새어 나온다(#802).
+     */
+    public function testThemeStylesheetsHaveNoUnclosedComments(): void
+    {
+        foreach (glob(FCPATH . 'themes/*/css/*.css') ?: [] as $file) {
+            $css = (string) file_get_contents($file);
+            $this->assertDoesNotMatchRegularExpression('#/\*(?:(?!\*/).)*?/\*#s', $css, basename(dirname($file, 2)) . ': 주석 안에 /* 가 다시 열림');
+
+            $stripped = (string) preg_replace('#/\*.*?\*/#s', '', $css);
+            $depth    = 0;
+            $min      = 0;
+
+            foreach (str_split($stripped) as $ch) {
+                $depth += $ch === '{' ? 1 : ($ch === '}' ? -1 : 0);
+                $min = min($min, $depth);
+            }
+            $this->assertSame([0, 0], [$min, $depth], basename(dirname($file, 2)) . ': 중괄호 짝이 맞지 않음');
+        }
+    }
+
     private function boardId(): int
     {
         return (int) (new BoardModel())->getBySlug('notice')['id'];

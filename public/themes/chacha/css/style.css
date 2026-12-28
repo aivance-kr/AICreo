@@ -236,7 +236,7 @@ html { scroll-behavior: smooth; }
 .cc-tag-row { display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 4px }
 .cc-prev-next { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px }
 .cc-pn-card { border:1px solid var(--cc-line-soft);background:var(--cc-surface);border-radius:12px;padding:20px 22px }
-.cc-pn-card--next { text-align:right }
+.cc-pn-card--next { grid-column:2 }
 .cc-pn-card__dir { font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--cc-green-text) }
 .cc-pn-card__t { font-family:"Noto Serif KR",serif;font-weight:700;font-size:17.5px;line-height:1.55;margin-top:6px }
 .cc-related { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px }
@@ -290,7 +290,7 @@ html { scroll-behavior: smooth; }
     .cc-cmt-count { display:none }
     .cc-post-row h3 { font-size:19.5px }
     .cc-prev-next, .cc-related { grid-template-columns:1fr }
-    .cc-pn-card--next { text-align:left }
+    .cc-pn-card--next { grid-column:auto }
     .cc-guest-grid { grid-template-columns:1fr }
     .cc-board-tools { margin-left:0 }
     .cc-foot-cat { margin-left:0 }
@@ -299,18 +299,22 @@ html { scroll-behavior: smooth; }
 .cc-lead { display:grid;grid-template-columns:repeat(12,1fr);align-items:center;margin-top:clamp(20px,3vw,36px) }
 .cc-lead__figure { grid-column:5 / 13;grid-row:1;z-index:1;padding:12px;border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
 .cc-lead__figure img { display:block;width:100%;aspect-ratio:16 / 10.5;object-fit:contain;border-radius:10px;background:var(--cc-bg) }
-.cc-lead__panel { grid-column:1 / 8;grid-row:1;z-index:2;padding:clamp(24px,3.4vw,44px);border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
-.cc-lead--noimage .cc-lead__panel { grid-column:1 / 13 }
+.cc-lead__panel { grid-column:1 / 8;grid-row:1;z-index:2;display:flex;flex-direction:column;justify-content:center;aspect-ratio:16 / 10.5;padding:clamp(24px,3.4vw,44px);border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-surface);box-shadow:var(--cc-shadow) }
+.cc-lead--noimage .cc-lead__panel { grid-column:1 / 13;aspect-ratio:auto }
 .cc-lead h2 { margin:10px 0 0;font:900 clamp(27px,3.6vw,40px)/1.36 var(--cc-serif);letter-spacing:-.01em }
 .cc-lead h2 a { color:var(--cc-ink) }
 .cc-lead h2 a:hover { color:var(--cc-orange-text) }
+/* 글 영역은 글 길이와 무관하게 이미지와 같은 비율로 고정 — 제목·요약은 줄 수를 잘라 넘치지 않게 */
+.cc-lead h2, .cc-lead__deck { display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden }
+.cc-lead h2 { -webkit-line-clamp:3 }
+.cc-lead__deck { -webkit-line-clamp:4 }
 .cc-lead__deck { margin:14px 0 0;color:var(--cc-muted);font-size:16px;line-height:1.8 }
 .cc-lead__meta { display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--cc-line);color:var(--cc-muted);font-size:13px }
 .cc-lead__read { margin-left:auto }
 @media (max-width: 720px) {
     .cc-lead { grid-template-columns:minmax(0,1fr) }
     .cc-lead__figure { grid-column:1;grid-row:1 }
-    .cc-lead__panel { grid-column:1;grid-row:2;margin:-36px 12px 0 }
+    .cc-lead__panel { grid-column:1;grid-row:2;margin:-36px 12px 0;aspect-ratio:auto }
     .cc-lead--noimage .cc-lead__panel { grid-row:1;margin:0 }
 }
 
@@ -321,6 +325,8 @@ html { scroll-behavior: smooth; }
 
 /* ───── 시안에 없는 앱 요소 (드롭다운·토글·갤러리·폼 등) — 시안 토큰만 사용 ───── */
 .cc-menubar { position: relative; z-index: 40; }
+/* 시트 자식이 모두 z-index:1 이라 뒤에 오는 본문이 드롭다운을 덮는다 — 헤더를 위로 */
+.cc-sheet > .cc-header { z-index: 2; }
 .cc-nav__item { flex: none; position: relative; display: inline-flex; align-items: center; }
 .cc-drop { background: var(--cc-surface); border: 1px solid var(--cc-line); border-radius: 12px; box-shadow: var(--cc-shadow); left: 0; opacity: 0; padding: 8px; pointer-events: none; position: absolute; top: calc(100% + 8px); transform: translateY(-4px); transition: opacity .16s, transform .16s, visibility .16s; visibility: hidden; width: 232px; z-index: 45; }
 .cc-drop::before { content: ""; height: 10px; left: 0; position: absolute; right: 0; top: -10px; }
@@ -337,6 +343,7 @@ html { scroll-behavior: smooth; }
 .cc-block--tight { padding-top: 26px; }
 .chacha-main { min-height: 40vh; }
 .cc-after-title { font-family: var(--cc-serif); font-size: 21px; font-weight: 900; margin: 40px 0 0; }
+.cc-list-back { display: flex; justify-content: center; margin-top: 22px; }
 .cc-board-reset { align-self: center; font-size: 13.5px; font-weight: 700; color: var(--cc-muted); padding: 6px 4px; }
 .cc-post-row--text { grid-template-columns: 1fr auto; }
 .cc-post-row h3 a:hover { color: var(--cc-orange-text); }
@@ -389,6 +396,16 @@ html { scroll-behavior: smooth; }
 /* ───── 팝업 (default 테마의 팝업 마크업) ───── */
 .site-popup { background: var(--cc-surface); border: 1px solid var(--cc-line); border-radius: 16px; box-shadow: var(--cc-shadow); color: var(--cc-ink); display: none; max-width: min(380px, calc(100vw - 40px)); position: fixed; width: max-content; z-index: 9999; }
 /* 관리자가 지정한 left/top 은 데스크톱 화면을 기준으로 잡은 절대 좌표라
+   좁은 화면에서는 화면 밖으로 나갈 수 있다. 그 폭에서는 좌표를 무시하고
+   가운데로 고정한다 — !important 없이는 인라인 style="left:...;top:..."
+   을 이길 수 없다. */
+@media (max-width: 480px) {
+    .site-popup {
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%);
+    }
+}
 
 
 @media (max-width: 760px), (hover: none) {

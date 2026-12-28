@@ -38,6 +38,7 @@ $longDate     = static fn (string $at): string => date('Y년 n월 j일', (int) s
         <input type="search" name="keyword" id="search-keyword" value="<?= esc($keyword ?? '') ?>" placeholder="<?= esc(lang('Site.chachaBoardSearch'), 'attr') ?>">
         <?php if ($keyword): ?><a class="cc-board-reset" href="<?= esc($boardUrl, 'attr') ?>"><?= esc(lang('Board.reset')) ?></a><?php endif; ?>
         <button class="cc-btn" type="submit"><?= esc(lang('Board.search')) ?></button>
+        <?php if (session()->get('user_id')): ?><a class="cc-btn cc-btn--primary" href="<?= esc($boardUrl, 'attr') ?>/write<?= $currentCategory ? '?category=' . $currentCategory : '' ?>"><?= esc(lang('Board.writePost')) ?></a><?php endif; ?>
     </form>
 </div>
 

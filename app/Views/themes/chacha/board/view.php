@@ -146,7 +146,7 @@ $actionRow = static function (string $shareAttr) use ($preview, $postBase, $list
 
         <?php if ($prevPost || $nextPost): ?>
         <nav class="cc-prev-next" aria-label="<?= esc(lang('Board.prevNextPost'), 'attr') ?>">
-            <?php foreach (['next' => $nextPost, 'prev' => $prevPost] as $dir => $other): ?>
+            <?php foreach (['prev' => $prevPost, 'next' => $nextPost] as $dir => $other): ?>
             <?php if ($other): ?>
             <a class="cc-pn-card<?= $dir === 'next' ? ' cc-pn-card--next' : '' ?>" href="/board/<?= esc($board['slug']) ?>/<?= $other['id'] ?><?= esc($listQs, 'attr') ?>" rel="<?= $dir ?>">
                 <span class="cc-pn-card__dir"><?= $dir === 'next' ? esc(lang('Board.nextPost')) . ' →' : '← ' . esc(lang('Board.prevPost')) ?></span>
@@ -156,6 +156,12 @@ $actionRow = static function (string $shareAttr) use ($preview, $postBase, $list
             <?php endif; ?>
             <?php endforeach; ?>
         </nav>
+        <?php endif; ?>
+
+        <?php if (! $preview): ?>
+        <div class="cc-list-back">
+            <a class="cc-action-btn" href="/board/<?= esc($board['slug']) ?><?= esc($listQs, 'attr') ?>" title="<?= esc(lang('Board.backToList', [$board['name']]), 'attr') ?>"><?= esc(lang('Board.list')) ?></a>
+        </div>
         <?php endif; ?>
 
         <?php if (! empty($relatedPosts)): ?>
