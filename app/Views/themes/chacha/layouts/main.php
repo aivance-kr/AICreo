@@ -87,7 +87,9 @@ $catsHtml = trim($this->renderSection('cats'));
                 </div>
             </a>
             <div class="cc-hero">
-                <img src="/themes/chacha/img/chacha-hero.webp" alt="<?= esc(lang('Site.chachaHeroAlt'), 'attr') ?>" width="900" height="900" decoding="async" fetchpriority="high">
+                <?php // 낮·밤 그림은 data-bs-theme 에 따라 CSS 가 한 장만 보여 준다. 밤 그림은 lazy 라 낮에는 내려받지 않는다. ?>
+                <img class="cc-hero__day" src="/themes/chacha/img/chacha-hero-day.webp" alt="<?= esc(lang('Site.chachaHeroAlt'), 'attr') ?>" width="900" height="900" decoding="async" fetchpriority="high">
+                <img class="cc-hero__night" src="/themes/chacha/img/chacha-hero.webp" alt="<?= esc(lang('Site.chachaHeroAlt'), 'attr') ?>" width="900" height="900" loading="lazy" decoding="async" fetchpriority="high">
             </div>
             <div class="cc-account">
                 <?php if ($siteDesc !== ''): ?><p class="cc-tagline"><?= esc($siteDesc) ?></p><?php endif; ?>
