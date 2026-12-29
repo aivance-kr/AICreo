@@ -339,6 +339,10 @@ html { scroll-behavior: smooth; }
 .cc-theme-toggle__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cc-orange); }
 [data-bs-theme="dark"] .cc-theme-toggle__dot { background: var(--cc-pink); }
 .cc-hero img { width: 100%; height: 100%; display: block; object-fit: contain; }
+/* 낮(라이트)은 낮잠 차차, 밤(다크)은 기존 차차 */
+.cc-hero .cc-hero__night { display: none; }
+[data-bs-theme="dark"] .cc-hero .cc-hero__day { display: none; }
+[data-bs-theme="dark"] .cc-hero .cc-hero__night { display: block; }
 .cc-masthead a, .cc-brand:hover { color: inherit; }
 .cc-block--tight { padding-top: 26px; }
 .chacha-main { min-height: 40vh; }

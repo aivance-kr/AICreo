@@ -61,6 +61,21 @@ final class ChachaThemeTest extends FeatureTestCase
         $this->assertStringNotContainsString('cc-cat-group', $body);
     }
 
+    public function testHeroHasDayImageForLightAndKeepsNightImageForDark(): void
+    {
+        $body = (string) $this->get('/')->getBody();
+
+        $this->assertMatchesRegularExpression('#<img class="cc-hero__day" src="/themes/chacha/img/chacha-hero-day\.webp"#', $body);
+        $this->assertMatchesRegularExpression('#<img class="cc-hero__night" src="/themes/chacha/img/chacha-hero\.webp"#', $body);
+        $this->assertSame([900, 900], array_slice((array) getimagesize(FCPATH . 'themes/chacha/img/chacha-hero-day.webp'), 0, 2));
+
+        // head 가 정한 data-bs-theme 값만 보고 한 장을 고른다
+        $css = (string) file_get_contents(FCPATH . 'themes/chacha/css/style.css');
+        $this->assertStringContainsString('.cc-hero .cc-hero__night { display: none; }', $css);
+        $this->assertStringContainsString('[data-bs-theme="dark"] .cc-hero .cc-hero__day { display: none; }', $css);
+        $this->assertStringContainsString('[data-bs-theme="dark"] .cc-hero .cc-hero__night { display: block; }', $css);
+    }
+
     public function testMenubarHasHomeAndSearchButNoAdmin(): void
     {
         $body = (string) $this->withSession(['user_id' => 1, 'user_nickname' => '웅파', 'user_role' => 'admin'])
