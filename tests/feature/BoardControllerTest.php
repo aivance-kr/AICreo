@@ -503,7 +503,7 @@ final class BoardControllerTest extends FeatureTestCase
         $this->assertSame(1, (new PostCommentModel())->where('post_id', $postId)->countAllResults());
     }
 
-    public function testGuestCommentWithTooManyLinksGoesToPending(): void
+    public function testGuestCommentWaitsForApproval(): void
     {
         $postId = $this->guestCommentPostId();
 
@@ -512,31 +512,35 @@ final class BoardControllerTest extends FeatureTestCase
         ])->post("board/qna/{$postId}/comment", [
             'author_name'     => '비회원',
             'author_password' => '1234',
-            'content'         => 'https://a.example http://b.example www.c.example',
+            'content'         => '평범한 비회원 댓글',
             'captcha_answer'  => '5',
-        ]);
+        ])->assertSessionHas('success', lang('Board.commentPending'));
 
         $comment = (new PostCommentModel())->where('post_id', $postId)->first();
         $this->assertNotNull($comment);
         $this->assertSame(1, (int) $comment['is_pending']);
         $this->assertSame(0, (int) $comment['is_active']);
         $this->assertSame([], (new PostCommentModel())->getByPost($postId));
+
+        (new PostCommentModel())->approve((int) $comment['id']);
+        $this->assertCount(1, (new PostCommentModel())->getByPost($postId));
     }
 
-    public function testGuestCommentWithBannedWordGoesToPending(): void
+    public function testMemberCommentIsPublishedImmediately(): void
     {
         $postId = $this->guestCommentPostId();
 
         $this->withSession([
-            'guest_comment_captcha_' . $postId => $this->guestCommentCaptcha(5),
+            'user_id'       => 2,
+            'user_nickname' => '회원',
+            'user_role'     => 'member',
         ])->post("board/qna/{$postId}/comment", [
-            'author_name'     => '비회원',
-            'author_password' => '1234',
-            'content'         => '온라인 카지노 추천',
-            'captcha_answer'  => '5',
-        ]);
+            'content' => '회원 댓글',
+        ])->assertSessionHas('success', lang('Board.commentPosted'));
 
-        $this->assertSame(1, (new PostCommentModel())->countPending());
+        $comments = (new PostCommentModel())->getByPost($postId);
+        $this->assertCount(1, $comments);
+        $this->assertSame(0, (int) $comments[0]['is_pending']);
     }
 
     public function testCommentRejectedWhenIpHourlyLimitExceeded(): void

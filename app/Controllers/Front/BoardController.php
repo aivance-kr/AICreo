@@ -3,7 +3,6 @@
 namespace App\Controllers\Front;
 
 use App\Controllers\BaseController;
-use App\Libraries\CommentSpamFilter;
 use App\Libraries\EditorImageUploader;
 use App\Libraries\EditorVideoUploader;
 use App\Libraries\FileUploader;
@@ -688,8 +687,8 @@ class BoardController extends BaseController
             return redirect()->back()->with('error', lang('Board.commentTooFrequent'));
         }
 
-        // 비회원 댓글이 스팸으로 의심되면 공개하지 않고 승인 대기로 둔다
-        $pending = $isGuest && (new CommentSpamFilter())->isSuspicious((string) $this->request->getPost('content'));
+        // 회원 댓글은 바로 공개하고, 비회원 댓글은 모두 관리자 승인 후 공개한다
+        $pending = $isGuest;
 
         $commentId = (int) $this->commentModel->insert([
             'post_id'         => $postId,
