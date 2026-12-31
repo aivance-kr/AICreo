@@ -322,6 +322,7 @@ class SeriesModel extends Model
             ->join('posts', 'posts.id = post_series.post_id AND posts.deleted_at IS NULL AND posts.is_active = 1 AND posts.is_secret = 0', 'inner')
             ->join('boards', 'boards.id = posts.board_id AND boards.is_active = 1 AND boards.read_permission = \'guest\'', 'inner')
             ->groupBy('series.id')
+            ->orderBy('last_post_at', 'DESC')
             ->orderBy('last_post_id', 'DESC')
             ->findAll();
     }
