@@ -225,6 +225,8 @@ final class ChachaThemeTest extends FeatureTestCase
         $this->assertStringContainsString('class="cc-article-layout"', $body);
         $this->assertSame(1, substr_count($body, '<aside class="cc-article-rail"'));
         $this->assertSame(2, substr_count($body, 'cc-series-block'));
+        // 모바일에서 그리드 한 칸에 겹치지 않도록 묶음은 하나여야 한다
+        $this->assertSame(1, substr_count($body, 'class="cc-series-group"'));
         $this->assertStringContainsString('aria-current="page"', $body);
         $this->assertStringContainsString('cc-latest-block', $body);
         $this->assertStringContainsString('레일 댓글', $body);
