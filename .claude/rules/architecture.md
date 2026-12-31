@@ -224,7 +224,7 @@ post_series         — 글↔시리즈 다대다 피벗 (PK series_id+post_id, 
 
 ## 댓글 스팸 방지
 
-- 비회원 댓글 방어선: 허니팟(`website`) → 1분 1회 제한 → 산수 캡차 → `CommentSpamFilter`(링크 `MAX_LINKS`=2개 초과·금칙어 포함이면 의심). 의심 댓글은 거절하지 않고 `post_comments.is_pending=1`·`is_active=0` 으로 저장해 공개하지 않는다(회원 댓글은 필터 제외). 금칙어는 `CommentSpamFilter::DEFAULT_BANNED_WORDS`.
+- 회원 댓글은 바로 공개하고, 비회원 댓글은 내용과 무관하게 모두 `post_comments.is_pending=1`·`is_active=0` 으로 저장해 관리자 승인 후 공개한다. 승인 전 방어선: 허니팟(`website`) → 1분 1회 제한 → 산수 캡차.
 - 모든 작성자 공통으로 IP당 시간당 20건(`BoardController::COMMENT_IP_HOURLY_LIMIT`, 캐시 카운터)을 넘으면 거절한다.
 - 관리자 `/admin/comments?status=pending` 에서 승인(`POST comments/{id}/approve`)·삭제(휴지통)한다. 노출 토글은 대기 상태를 해제한다.
 

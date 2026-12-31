@@ -236,6 +236,9 @@ $actionRow = static function (string $shareAttr) use ($preview, $postBase, $list
             <ol class="cc-toc-list"></ol>
         </details>
 
+        <?php if ($seriesNavs !== []): ?>
+        <?php // 모바일은 레일이 display:contents 라, 시리즈가 여럿이어도 그리드 한 칸에 겹치지 않게 묶는다?>
+        <div class="cc-series-group">
         <?php foreach ($seriesNavs as $seriesNav): ?>
         <?php
         // 시안처럼 현재 글까지 최대 5편을 보인다
@@ -260,6 +263,8 @@ $actionRow = static function (string $shareAttr) use ($preview, $postBase, $list
             <a class="cc-rail-more" href="/series/<?= esc($seriesNav['series']['slug'], 'attr') ?>"><?= esc(lang('Site.chachaAllSeries')) ?> →</a>
         </section>
         <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
 
         <?php if ($railComments !== []): ?>
         <section class="cc-rail-block cc-latest-block" aria-label="<?= esc(lang('Site.chachaLatestComments'), 'attr') ?>">
