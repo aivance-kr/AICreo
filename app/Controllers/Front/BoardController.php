@@ -550,8 +550,7 @@ class BoardController extends BaseController
                 $changes['publish_at'] = $publishAt;
                 $changes['is_active']  = 0;
             } elseif ($post['publish_at'] !== null) {
-                $changes['publish_at'] = null;
-                $changes['is_active']  = 1;
+                $changes = array_merge($changes, PostModel::releaseChanges($post));
             }
         }
 

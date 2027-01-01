@@ -31,7 +31,7 @@ class DashboardController extends BaseController
                 ->select('posts.*, boards.slug as board_slug, boards.name as board_name, users.nickname as user_nickname')
                 ->join('boards', 'boards.id = posts.board_id', 'left')
                 ->join('users', 'users.id = posts.user_id', 'left')
-                ->orderBy('posts.id', 'DESC')
+                ->newestFirst()
                 ->findAll(5),
             'recentComments' => $commentModel->getRecent(5),
         ]);

@@ -31,7 +31,7 @@ class HomeController extends BaseController
             $latestPosts = $postModel
                 ->where('board_id', $noticeBoard['id'])
                 ->where('is_active', 1)
-                ->orderBy('id', 'DESC')
+                ->newestFirst()
                 ->findAll(3);
         }
 
