@@ -174,6 +174,7 @@ post_series         — 글↔시리즈 다대다 피벗 (PK series_id+post_id, 
 - `posts.publish_at`(TIMESTAMP NULL)이 있으면 예약 글이다. 저장 시 `is_active=0` 이라 공개 목록·RSS·sitemap 쿼리에는 원래 걸러진다. 예약 입력은 운영자 전용(글쓰기·수정 화면의 `publish_at`), 미래 시각만 유효하다(`PostModel::normalizePublishAt()`).
 - 이 저장소에는 `Config/Tasks.php` 스케줄러가 없다. `php spark posts:publish-scheduled` 가 시각이 지난 글을 공개하고 `publish_at` 을 비운다. **서버 crontab에 1분마다 등록해야 한다** (예: `* * * * * cd /path/to/app && php spark posts:publish-scheduled`).
 - 공개 처리는 `PostModel::update()` 경유라 `seo_sitemap`·`seo_feed`·관련 글·시리즈 캐시 훅이 돈다. 관리자 숨기기/노출 토글은 예약을 풀고 즉시 반영한다.
+- 화면·RSS·JSON-LD·아카이브의 날짜는 모두 `posts.created_at` 이다. 예약 시각이 지나 공개되면 `created_at` 을 예약 시각으로 바꾼다(`PostModel::releaseChanges()`). 그래서 목록과 이전/다음 글은 글 번호가 아니라 `created_at`, `id` 순이다 — 새 목록 쿼리는 `PostModel::newestFirst()` 를 쓴다.
 
 ## 뉴스레터 구독
 

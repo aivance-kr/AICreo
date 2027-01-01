@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Database;
 
+use App\Database\Migrations\FixScheduledPostDisplayDate;
 use App\Libraries\Seo\LocaleCache;
 use App\Models\BoardCategoryModel;
 use App\Models\BoardModel;
@@ -461,6 +462,58 @@ final class PostModelTest extends DatabaseTestCase
         $this->assertNotNull($this->model->find($later)['publish_at']);
         $this->assertSame(0, (int) $this->model->find($hidden)['is_active']);
         $this->assertNull(cache()->get(LocaleCache::feedKey('ko')));
+    }
+
+    public function testPublishDueSetsDisplayDateToScheduledTimeAndKeepsListOrder(): void
+    {
+        $publishAt = date('Y-m-d H:i:00', strtotime('-10 minutes'));
+        $scheduled = $this->makePost(['title' => '예약글', 'is_active' => 0, 'created_at' => date('Y-m-d H:i:s', strtotime('-3 hours')), 'publish_at' => $publishAt]);
+        $between   = $this->makePost(['title' => '사이글', 'created_at' => date('Y-m-d H:i:s', strtotime('-1 hour'))]);
+
+        $this->model->publishDue();
+
+        $this->assertSame($publishAt, $this->model->find($scheduled)['created_at']);
+
+        $expected = [$scheduled, $between];
+        $ids      = static fn (array $rows): array => array_map('intval', array_column($rows, 'id'));
+        $this->assertSame($expected, $ids($this->model->getList($this->boardId, 1, 10)['posts']));
+        $this->assertSame($expected, $ids($this->model->getLatestPublic(10)));
+        $this->assertSame($expected, $ids($this->model->search($this->boardId, '글', 'title', 1, 10)['posts']));
+
+        $this->assertSame($between, (int) $this->model->getPrevious($this->boardId, $scheduled)['id']);
+        $this->assertNull($this->model->getNext($this->boardId, $scheduled));
+        $this->assertSame($scheduled, (int) $this->model->getNext($this->boardId, $between)['id']);
+        $this->assertNull($this->model->getPrevious($this->boardId, $between));
+    }
+
+    public function testDisplayDateFixMigrationTouchesOnlyTheMisdatedPost(): void
+    {
+        $up0   = (int) (new BoardModel())->insert(['name' => 'up0', 'slug' => 'up0']);
+        $other = $this->makePost(['board_id' => $up0, 'created_at' => '2026-12-31 21:59:30']);
+        $this->db->table('posts')->insert([
+            'id'                     => 2009, 'board_id' => $up0, 'title' => '예약글', 'content' => '본문',
+            'created_at'             => '2026-12-31 21:59:30', 'updated_at' => '2027-01-01 08:00:00',
+            'newsletter_enqueued_at' => '2027-01-01 00:10:05',
+        ]);
+
+        require_once APPPATH . 'Database/Migrations/2027-01-01-000002_FixScheduledPostDisplayDate.php';
+        (new FixScheduledPostDisplayDate())->up();
+
+        $post = $this->model->find(2009);
+        $this->assertSame('2027-01-01 00:10:00', $post['created_at']);
+        $this->assertSame('2027-01-01 08:00:00', $post['updated_at']);
+        $this->assertSame('2027-01-01 00:10:05', $post['newsletter_enqueued_at']);
+        $this->assertSame('2026-12-31 21:59:30', $this->model->find($other)['created_at']);
+    }
+
+    public function testReleasingBeforeScheduledTimeKeepsDisplayDate(): void
+    {
+        $createdAt = date('Y-m-d H:i:s', strtotime('-3 hours'));
+        $id        = $this->makePost(['is_active' => 0, 'created_at' => $createdAt, 'publish_at' => date('Y-m-d H:i:s', strtotime('+1 hour'))]);
+
+        $this->model->toggleActive($id);
+
+        $this->assertSame($createdAt, $this->model->find($id)['created_at']);
     }
 
     public function testScheduledPostIsHiddenFromPublicQueries(): void

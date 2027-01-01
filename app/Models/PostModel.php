@@ -82,6 +82,17 @@ class PostModel extends Model
     }
 
     /**
+     * 최신 글 먼저 — 화면에 찍히는 날짜(created_at) 기준, 같으면 나중에 등록한 글 먼저.
+     * 예약 글은 공개될 때 created_at 이 예약 시각으로 바뀌므로 글 번호만으로 정렬하면 날짜와 어긋난다.
+     */
+    public function newestFirst(): static
+    {
+        $this->orderBy('posts.created_at', 'DESC')->orderBy('posts.id', 'DESC');
+
+        return $this;
+    }
+
+    /**
      * 블로그 메인에 표시할 공개 최신 글을 반환한다.
      *
      * @return list<array<string, mixed>>
@@ -107,7 +118,7 @@ class PostModel extends Model
             $builder->where('posts.id !=', $excludeId);
         }
 
-        return $builder->orderBy('posts.id', 'DESC')->findAll($limit);
+        return $builder->newestFirst()->findAll($limit);
     }
 
     /**
@@ -220,7 +231,7 @@ class PostModel extends Model
         $this->filterLocale($builder, $locale);
 
         $total = (clone $builder)->countAllResults(false);
-        $posts = $builder->orderBy('posts.id', 'DESC')->findAll($perPage, ($page - 1) * $perPage);
+        $posts = $builder->newestFirst()->findAll($perPage, ($page - 1) * $perPage);
 
         return ['posts' => $posts, 'total' => $total];
     }
@@ -266,7 +277,7 @@ class PostModel extends Model
         $this->filterLocale($builder, $locale);
 
         $total = (clone $builder)->countAllResults(false);
-        $posts = $builder->orderBy('posts.id', 'DESC')->findAll($perPage, ($page - 1) * $perPage);
+        $posts = $builder->newestFirst()->findAll($perPage, ($page - 1) * $perPage);
 
         return ['posts' => $posts, 'total' => $total];
     }
@@ -341,7 +352,7 @@ class PostModel extends Model
         $this->filterLocale($builder, $locale);
 
         $total = (clone $builder)->countAllResults(false);
-        $posts = $builder->orderBy('posts.id', 'DESC')->findAll($perPage, ($page - 1) * $perPage);
+        $posts = $builder->newestFirst()->findAll($perPage, ($page - 1) * $perPage);
 
         return ['posts' => $posts, 'total' => $total];
     }
@@ -742,7 +753,7 @@ class PostModel extends Model
         }
         $this->filterSecret($noticeBuilder, $includeSecret, $viewerId);
         $this->filterLocale($noticeBuilder, $locale);
-        $notices = $noticeBuilder->orderBy('posts.id', 'DESC')->findAll(5);
+        $notices = $noticeBuilder->newestFirst()->findAll(5);
 
         $postBuilder = $this->select('posts.*, users.nickname as user_nickname, board_categories.name as category_name, ' . self::COUNT_SUBQUERIES)
             ->join('users', 'users.id = posts.user_id', 'left')
@@ -755,7 +766,7 @@ class PostModel extends Model
         }
         $this->filterSecret($postBuilder, $includeSecret, $viewerId);
         $this->filterLocale($postBuilder, $locale);
-        $posts = $postBuilder->orderBy('posts.id', 'DESC')->findAll($perPage, $offset);
+        $posts = $postBuilder->newestFirst()->findAll($perPage, $offset);
 
         return ['notices' => $notices, 'posts' => $posts];
     }
@@ -818,15 +829,15 @@ class PostModel extends Model
             ->where('board_id', $boardId)
             ->where('is_notice', 0)
             ->where('is_secret', 0)
-            ->where('is_active', 1)
-            ->where('id <', $postId);
+            ->where('is_active', 1);
+        $this->filterAdjacent($builder, $postId, '<');
 
         if ($categoryId !== null) {
             $builder->where('category_id', $categoryId);
         }
         $this->filterLocale($builder, $locale, 'locale');
 
-        return $builder->orderBy('id', 'DESC')->first();
+        return $builder->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')->first();
     }
 
     /**
@@ -840,15 +851,38 @@ class PostModel extends Model
             ->where('board_id', $boardId)
             ->where('is_notice', 0)
             ->where('is_secret', 0)
-            ->where('is_active', 1)
-            ->where('id >', $postId);
+            ->where('is_active', 1);
+        $this->filterAdjacent($builder, $postId, '>');
 
         if ($categoryId !== null) {
             $builder->where('category_id', $categoryId);
         }
         $this->filterLocale($builder, $locale, 'locale');
 
-        return $builder->orderBy('id', 'ASC')->first();
+        return $builder->orderBy('created_at', 'ASC')->orderBy('id', 'ASC')->first();
+    }
+
+    /**
+     * 목록 순서(newestFirst)에서 기준 글보다 앞(>)이나 뒤(<)에 있는 글만 남긴다.
+     *
+     * @param '<'|'>' $operator
+     */
+    private function filterAdjacent(self $builder, int $postId, string $operator): void
+    {
+        $createdAt = $this->db->table($this->table)->select('created_at')->where('id', $postId)->get()->getRowArray()['created_at'] ?? null;
+        if ($createdAt === null) {
+            $builder->where("id {$operator}", $postId);
+
+            return;
+        }
+
+        $builder->groupStart()
+            ->where("created_at {$operator}", $createdAt)
+            ->orGroupStart()
+            ->where('created_at', $createdAt)
+            ->where("id {$operator}", $postId)
+            ->groupEnd()
+            ->groupEnd();
     }
 
     /**
@@ -863,7 +897,7 @@ class PostModel extends Model
         }
 
         // 예약 글은 토글하면 즉시 공개하고 예약을 푼다
-        $this->update($id, ['is_active' => $post['is_active'] ? 0 : 1, 'publish_at' => null]);
+        $this->update($id, $post['publish_at'] !== null ? self::releaseChanges($post) : ['is_active' => $post['is_active'] ? 0 : 1]);
     }
 
     /**
@@ -894,23 +928,38 @@ class PostModel extends Model
     }
 
     /**
-     * 예약 시각이 지난 글을 공개 처리하고 예약을 비운다.
+     * 예약 글을 공개할 때의 변경값 — 예약을 비우고, 예약 시각이 지났으면 표시 날짜(created_at)를 예약 시각으로 맞춘다.
+     * 예약 시각 전에 손으로 앞당겨 공개하면 표시 날짜는 그대로 둔다(미래 날짜가 찍히지 않게).
+     *
+     * @param array<string, mixed> $post publish_at 이 채워진 예약 글
+     *
+     * @return array<string, int|string|null>
+     */
+    public static function releaseChanges(array $post): array
+    {
+        $changes = ['is_active' => 1, 'publish_at' => null];
+        if (strtotime((string) $post['publish_at']) <= time()) {
+            $changes['created_at'] = (string) $post['publish_at'];
+        }
+
+        return $changes;
+    }
+
+    /**
+     * 예약 시각이 지난 글을 공개 처리하고 예약을 비운다. 표시 날짜는 예약 시각이 된다.
      * update() 경유로 사이트맵·RSS·관련 글·시리즈 캐시 훅이 실행된다.
      *
      * @return int 공개 처리한 글 수
      */
     public function publishDue(): int
     {
-        $ids = array_column(
-            $this->select('id')->where('publish_at IS NOT NULL')->where('publish_at <=', date('Y-m-d H:i:s'))->findAll(),
-            'id',
-        );
+        $posts = $this->select('id, publish_at')->where('publish_at IS NOT NULL')->where('publish_at <=', date('Y-m-d H:i:s'))->findAll();
 
-        foreach ($ids as $id) {
-            $this->update($id, ['is_active' => 1, 'publish_at' => null]);
+        foreach ($posts as $post) {
+            $this->update($post['id'], self::releaseChanges($post));
         }
 
-        return count($ids);
+        return count($posts);
     }
 
     /**
@@ -974,7 +1023,7 @@ class PostModel extends Model
         }
 
         $total = (clone $builder)->countAllResults(false);
-        $posts = $builder->orderBy('posts.id', 'DESC')
+        $posts = $builder->newestFirst()
             ->findAll($perPage, ($page - 1) * $perPage);
 
         return ['posts' => $posts, 'total' => $total];
@@ -1012,7 +1061,7 @@ class PostModel extends Model
         }
 
         $total = (clone $builder)->countAllResults(false);
-        $posts = $builder->orderBy('posts.id', 'DESC')->findAll($perPage, $offset);
+        $posts = $builder->newestFirst()->findAll($perPage, $offset);
 
         return ['posts' => $posts, 'total' => $total];
     }
